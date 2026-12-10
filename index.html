@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智策 Copilot · 企业经营因果推演中枢</title>
+    <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
+    <link rel="stylesheet" href="css/style.css?v=20261207z">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="lib/echarts.min.js"></script>
+    <script src="lib/xlsx.full.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+
+<body class="landing-mode">
+
+    <!-- ==============================================================
+     平台首页（Landing）
+     ============================================================== -->
+    <section id="landingView">
+        <div class="l-hero">
+            <div class="l-hero-bg"></div>
+            <nav class="l-nav">
+                <div class="l-brand"><span class="l-logo">智</span>智策 Copilot</div>
+                <button class="l-nav-enter" id="lIntroToggle" type="button">平台简介</button>
+            </nav>
+            <div class="l-hero-inner">
+                <div class="l-hero-badge">企业经营 · 数智决策平台</div>
+                <h1>让经营指标 <span class="l-accent1">看得懂</span> · <span class="l-accent2">拆得开</span> · <span class="l-accent3">算得准</span></h1>
+                <p class="l-hero-sub">以北极星指标为纲，把经营结果拆解成可解释的因果树；支持公式与数据拟合混合建模、参数联动推演、目标达标反推，并自动生成结构化经营报告。</p>
+                <div class="l-hero-cta">
+                    <button class="l-btn-primary" id="enterWorkbenchBtn">进入工作台</button>
+                </div>
+                <div class="l-hero-stats">
+                    <div class="l-stat"><b>因果树拆解</b><span>公式 + 拟合 + 混合建模</span></div>
+                    <div class="l-stat"><b>归因透明</b><span>利好 / 利空全程可追溯</span></div>
+                    <div class="l-stat"><b>目标反推</b><span>单项 + 多参数组合达标</span></div>
+                    <div class="l-stat"><b>智能助手</b><span>一键自动分析 + 执行型 Agent</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 平台简介：01-04 整块，点击展开 -->
+        <div id="lIntroSections" style="display:none;">
+        <!-- 平台是什么 -->
+        <section class="l-section" id="l-what">
+            <div class="l-kicker">01 · 平台是什么</div>
+            <h2>企业经营“因果推演中枢”</h2>
+            <p class="l-lead">智策 Copilot 把分散在 Excel 里的经营指标，变成一棵从北极星出发、逐层可追溯到底层参数的可解释因果树，让每一次测算都有公式依据和数据回测支撑。</p>
+            <div class="l-feature-grid">
+                    <div class="l-feature"><div class="l-f-head"><div class="l-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12v7c0 1.66 3.58 3 8 3s8-1.34 8-3v-7"/></svg></div><h3>数据集管理</h3></div><p>多源数据接入与指标口径管理，支持数据概览与趋势对比。</p></div>
+                    <div class="l-feature"><div class="l-f-head"><div class="l-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div><h3>指标体系设计</h3></div><p>纯公式、纯拟合、混合模式等多种搭建方式，经营罗盘可视化查看指标树，逐期回测校验。</p></div>
+                    <div class="l-feature"><div class="l-f-head"><div class="l-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><h3>指标库</h3></div><p>自动汇总所有已配置公式 / 拟合方程的指标，标注来源数据集与体系方案，支持搜索筛选。</p></div>
+                    <div class="l-feature"><div class="l-f-head"><div class="l-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div><h3>参数联动测算</h3></div><p>拖动底层参数实时联动整棵树，瀑布图归因拆解各因子贡献。</p></div>
+                    <div class="l-feature"><div class="l-f-head"><div class="l-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg></div><h3>目标达标反推</h3></div><p>设定目标值，反推单项或组合参数需达到的水平，并给出可行区间。</p></div>
+                    <div class="l-feature"><div class="l-f-head"><div class="l-f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg></div><h3>经营报告</h3></div><p>周期对比、参数联动、目标反推一键生成经营报告，统一归档并导出 PDF。</p></div>
+                </div>
+</section>
+
+        <!-- 解决什么问题 -->
+        <section class="l-section l-section-alt" id="l-problems">
+            <div class="l-section-inner">
+                <div class="l-kicker">02 · 解决什么问题</div>
+                <h2>从“只看到结果”到“看得清原因”</h2>
+                <p class="l-lead">传统经营分析常常停留在报表数字，难以回答“为什么变、谁能拉动、如何达标”。智策 Copilot 把这些问题拆成可操作的步骤。</p>
+                <div class="l-problems">
+                    <div class="l-problem">
+                        <div class="l-p-pain"><div class="l-p-tag">痛点</div><b>指标结果“黑盒”</b><p>只知道利润涨跌，不清楚是哪个成本或收入项在驱动。</p></div>
+                        <div class="l-p-arrow">→</div>
+                        <div class="l-p-fix"><div class="l-p-tag">方案</div><b>因果树 + 归因拆解</b><p>把北极星变动拆成每个底层因子的贡献金额与占比，利好利空一目了然。</p></div>
+                    </div>
+                    <div class="l-problem">
+                        <div class="l-p-pain"><div class="l-p-tag">痛点</div><b>手工测算繁琐易错</b><p>Excel 里改一个数要手工联动多处，容易漏算、错算。</p></div>
+                        <div class="l-p-arrow">→</div>
+                        <div class="l-p-fix"><div class="l-p-tag">方案</div><b>参数联动实时重算</b><p>拖动任一底层参数，整棵指标树与瀑布图实时联动，一键对比多情景。</p></div>
+                    </div>
+                    <div class="l-problem">
+                        <div class="l-p-pain"><div class="l-p-tag">痛点</div><b>目标达成路径不清</b><p>定了目标值，却不知道要调哪些参数、调到什么水平才能实现。</p></div>
+                        <div class="l-p-arrow">→</div>
+                        <div class="l-p-fix"><div class="l-p-tag">方案</div><b>目标达标反推</b><p>单项反推 + 多参数组合达标，给出可行区间内的具体调整动作。</p></div>
+                    </div>
+                    <div class="l-problem">
+                        <div class="l-p-pain"><div class="l-p-tag">痛点</div><b>决策与口径缺少沉淀</b><p>每次分析散落各处，公式口径难以复用和追溯。</p></div>
+                        <div class="l-p-arrow">→</div>
+                        <div class="l-p-fix"><div class="l-p-tag">方案</div><b>报告 + 指标库沉淀</b><p>核心结论自动整理成报告；公式指标自动进指标库，统一标注来源，便于复用。</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 效果如何 -->
+        <section class="l-section" id="l-results">
+            <div class="l-kicker">03 · 效果如何</div>
+            <h2>可量化、可解释、可执行的测算闭环</h2>
+            <p class="l-lead">把北极星指标逐层拆解为可操作因子，让建模有依据、测算可解释、结论可落地，每一步都能被验证和追溯。</p>
+            <div class="l-metrics">
+                <div class="l-metric"><div class="l-num">≈ 0</div><div class="l-lab">公式闭环误差</div><div class="l-desc">纯公式结构逐期回测相对误差接近于 0，口径严格闭环。</div></div>
+                <div class="l-metric"><div class="l-num">R² / MAPE</div><div class="l-lab">拟合可信度</div><div class="l-desc">拟合节点给出 R²、调整 R²、RMSE、MAPE、AICc 多指标佐证。</div></div>
+                <div class="l-metric"><div class="l-num">可追溯</div><div class="l-lab">结论可回溯</div><div class="l-desc">每个测算结论都能回溯到对应的数据、公式与参数，透明可核验。</div></div>
+                <div class="l-metric"><div class="l-num">5 步</div><div class="l-lab">一键自动分析</div><div class="l-desc">体检 → 诊断 → 敏感度 → 反推 → 报告，智能助手自动跑完。</div></div>
+            </div>
+        </section>
+
+        </div><!-- /#lIntroSections -->
+
+        <footer class="l-footer">
+            <div style="display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin-bottom:12px;">
+                <h2 style="margin:0;">从案例开始，看懂全流程</h2>
+                <button class="l-btn-primary" id="loadAllCasesBtn" style="padding:9px 20px; font-size:13.5px;">加载案例</button>
+            </div>
+            <p>三个内置案例，一键体验「数据 → 指标体系 → 测算 → 报告」的完整闭环。</p>
+            <div class="l-case-grid" id="landingCaseGrid"></div>
+        </footer>
+
+        <footer class="l-page-footer">
+            <div class="l-page-footer-inner">
+                <span>智策 Copilot · 企业经营因果推演中枢</span>
+                <span class="l-page-footer-dot">·</span>
+                <span>让经营指标看得懂 · 拆得开 · 算得准</span>
+            </div>
+        </footer>
+    </section>
+
+    <div class="agent-shell ai-collapsed">
+
+        <!-- 顶部栏 -->
+        <header class="topbar">
+            <div class="brand" id="brandHomeBtn" title="返回首页" role="button" tabindex="0">
+                <div class="brand-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2" fill="rgba(26,60,94,0.16)"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-title-wrap">
+                    <h1>智策 Copilot</h1>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <span class="cloud-status-pill" id="cloudStatusPill" title="数据存储方式：本地浏览器 / 服务器数据库">本地模式</span>
+                <button class="ai-assist-btn" id="toggleAiBtn" title="展开 / 收起智能助手">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
+                    </svg>
+                    <span>智能助手</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 左侧二级子导航栏（存储列表 + 使用流程） -->
+        <aside class="nav-rail">
+            <div class="nav-section">数据集管理</div>
+            <a class="nav-link active" data-nav="ds-list"><span class="nav-dot"></span><span>数据集列表</span></a>
+            <a class="nav-link" data-nav="ds-explore"><span class="nav-dot"></span><span>数据概览</span></a>
+
+            <div class="nav-section">指标体系管理</div>
+            <a class="nav-link" data-nav="tree-list"><span class="nav-dot"></span><span>指标体系列表</span></a>
+            <a class="nav-link" data-nav="tree-design"><span class="nav-dot"></span><span>指标体系设计</span></a>
+            <a class="nav-link" data-nav="metric-library"><span class="nav-dot"></span><span>指标库</span></a>
+
+            <div class="nav-section">经营测算</div>
+            <a class="nav-link" data-nav="calc-compare"><span class="nav-dot"></span><span>经营测算报告</span></a>
+            <a class="nav-link" data-nav="calc-period"><span class="nav-dot"></span><span>周期变动对比</span></a>
+            <a class="nav-link" data-nav="calc-sim"><span class="nav-dot"></span><span>参数联动测算</span></a>
+            <a class="nav-link" data-nav="calc-goal"><span class="nav-dot"></span><span>目标达标反推</span></a>
+
+            <div class="nav-section">系统与支持</div>
+            <a class="nav-link" data-nav="ai-config"><span class="nav-dot"></span><span>AI 配置</span></a>
+            <a class="nav-link" data-nav="faq"><span class="nav-dot"></span><span>FAQ 指南</span></a>
+        </aside>
+
+        <!-- 中间主内容区 -->
+        <main class="main-pane">
+
+            <!-- ==============================================================
+             1.1 数据集管理：数据集列表（存储列表）
+             ============================================================== -->
+            <section id="view-ds-list" class="module-view active">
+                <div class="bento-card">
+                    <div class="card-head-row" style="margin-bottom:12px; padding-bottom:8px;">
+                        <div>
+                            <h3>已保存数据集列表</h3>
+                            <p class="card-sub">点击任意数据集切换为当前分析对象，或点击「查看」在数据概览中检视指标分布与趋势</p>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                            <button class="aux-action-btn" id="downloadTemplateBtn" title="下载多时间格式 Excel 模板（按月/周/日/年/季分别存放在不同 sheet）">下载模板</button>
+                            <button class="ai-copilot-btn" id="openImportFileBtn">+ 新建数据</button>
+                            <input type="file" id="dataFileInput" accept=".xlsx,.xls,.csv" style="display:none;">
+                        </div>
+                    </div>
+
+                    <div class="studio-table-wrap" style="max-height:560px; overflow:auto;">
+                        <table class="studio-table" id="datasetListTable">
+                            <thead>
+                                <tr>
+                                    <th>数据集名称</th>
+                                    <th>数据期数</th>
+                                    <th>时间维度列</th>
+                                    <th>时间粒度</th>
+                                    <th>指标数量</th>
+                                    <th>已存体系数</th>
+                                    <th>更新时间</th>
+                                    <th style="width:185px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="datasetListTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             1.2 数据集管理：数据概览（平铺展示）
+             ============================================================== -->
+            <section id="view-ds-explore" class="module-view">
+                <!-- 全局筛选与导入确认栏（参考往返航线趋势分析样式） -->
+                <div class="slicer-container-box pending-import-bar" id="pendingImportBar"
+                    style="display:none; margin-bottom:14px; border-color:#1a3c5e;">
+                    <div class="slicer-single-row">
+                        <div class="slicer-item">
+                            <span class="slicer-label">数据集名称：</span>
+                            <input type="text" id="pendingDsNameInput" class="modern-input"
+                                style="width:165px; height:32px;" placeholder="输入数据集名称">
+                        </div>
+                        <div class="slicer-item" id="pendingSheetWrap" style="display:none;">
+                            <span class="slicer-label">工作表：</span>
+                            <select id="pendingSheetSelect" class="modern-select"
+                                style="width:120px; height:32px;"></select>
+                        </div>
+                        <div class="slicer-item">
+                            <span class="slicer-label">时间范围：</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <input type="date" id="pendingStartDateInput" class="modern-input"
+                                    style="width:130px; height:32px; display:none;">
+                                <input type="month" id="pendingStartMonthInput" class="modern-input"
+                                    style="width:130px; height:32px; display:none;">
+                                <input type="week" id="pendingStartWeekInput" class="modern-input"
+                                    style="width:130px; height:32px; display:none;">
+                                <input type="number" id="pendingStartYearInput" class="modern-input"
+                                    style="width:110px; height:32px; display:none;" min="1900" max="2200" step="1">
+                                <select id="pendingStartPeriodSelect" class="modern-select"
+                                    style="width:120px; height:32px;"></select>
+                                <span style="color:var(--text-muted);">至</span>
+                                <input type="date" id="pendingEndDateInput" class="modern-input"
+                                    style="width:130px; height:32px; display:none;">
+                                <input type="month" id="pendingEndMonthInput" class="modern-input"
+                                    style="width:130px; height:32px; display:none;">
+                                <input type="week" id="pendingEndWeekInput" class="modern-input"
+                                    style="width:130px; height:32px; display:none;">
+                                <input type="number" id="pendingEndYearInput" class="modern-input"
+                                    style="width:110px; height:32px; display:none;" min="1900" max="2200" step="1">
+                                <select id="pendingEndPeriodSelect" class="modern-select"
+                                    style="width:120px; height:32px;"></select>
+                            </div>
+                        </div>
+                        <div class="slicer-item">
+                            <span class="slicer-label">保留指标：</span>
+                            <div class="filter-multiselect" id="pendingMetricsDropdown" style="width:200px;"></div>
+                        </div>
+                        <div class="slicer-action-group">
+                            <button class="reset-btn" id="cancelPendingImportBtn"
+                                style="padding:6px 12px; font-size:12px;">取消导入</button>
+                            <button class="ai-copilot-btn" id="confirmPendingImportBtn"
+                                style="padding:6px 14px; font-size:12px;">确认保存为数据集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-card empty-state" id="dsExploreEmptyState">
+                    <div class="empty-state-title" id="dsExploreEmptyTitle">尚未导入或选中任何数据集</div>
+                    <div class="empty-state-desc" id="dsExploreEmptyText">请点击下方「+ 新建数据」导入 Excel /
+                        CSV 数据文件（如《航线效益构成.xlsx》），即可在此平铺查看数据概况、趋势对比并筛选保存。</div>
+                    <div class="empty-state-select" id="dsExploreSelectWrap" style="display:none;">
+                        <span class="empty-state-select-label">选择数据集：</span>
+                        <select id="dsExploreDatasetSelect" class="modern-select" style="width:280px;"></select>
+                        <button class="ai-copilot-btn" id="dsExploreLoadBtn" style="padding:7px 16px; font-size:12.5px;">查看数据概览</button>
+                    </div>
+                    <button class="ai-copilot-btn" id="openImportFileBtnEmpty">+ 新建数据</button>
+                </div>
+
+                <div id="dsExploreContent" style="display:none; flex-direction:column; gap:14px;">
+                    <!-- 数据集基本信息条 -->
+                    <div class="bento-card dataset-info-bar" id="datasetInfoBar" style="display:none;">
+                        <div class="dataset-info-top">
+                            <div class="dataset-info-name-wrap">
+                                <span class="dataset-info-kicker">当前数据集</span>
+                                <select id="datasetInfoSelect" class="dataset-info-select"></select>
+                                <span class="dataset-info-name" id="datasetInfoName" style="display:none;">-</span>
+                                <span class="dataset-info-status saved" id="datasetInfoStatus">已保存</span>
+                            </div>
+                            <span class="dataset-info-updated" id="datasetInfoUpdated">-</span>
+                        </div>
+                        <div class="profile-kpi-grid dataset-info-kpi-grid" id="datasetInfoKpis"></div>
+                        <div class="dataset-info-meta" id="datasetInfoMeta"></div>
+                    </div>
+
+                    <!-- 数据集级指标口径设定 -->
+                    <div class="bento-card">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3>指标口径设定（数据集级）</h3>
+                                <p class="card-sub">业务方向 / 统计口径 / 单位备注只需设置一次，保存后该数据集下的所有体系方案自动共用。统计口径仅影响底层输入项的汇总/均值计算；公式或拟合节点由关系计算，不参与口径换算。</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                                <span id="datasetMetaDirty" class="pill-badge-warn" style="display:none;">未保存</span>
+                                <button class="reset-btn" id="resetDatasetMetaBtn" style="padding:5px 12px; font-size:12px;">重置</button>
+                                <button class="ai-copilot-btn" id="saveDatasetMetaBtn" style="padding:6px 16px; font-size:12px;">保存口径设定</button>
+                            </div>
+                        </div>
+                        <div class="studio-table-wrap" style="max-height:360px; overflow:auto;">
+                            <table class="studio-table" id="datasetMetaTable">
+                                <thead>
+                                    <tr>
+                                        <th>指标名称</th>
+                                        <th style="width:210px;">业务方向（正向 / 负向 / 中性）</th>
+                                        <th style="width:170px;">统计口径</th>
+                                        <th style="width:230px;">单位 / 口径备注（可选）</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="datasetMetaTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 区块 1: 数据明细预览（放在最前面） -->
+                    <div class="bento-card">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3>1. 数据明细预览（前 25 行）</h3>
+                                <p class="card-sub">核对导入或筛选后的字段与数值记录</p>
+                            </div>
+                            <span id="dataSummaryBadge" class="pill-badge-blue"></span>
+                        </div>
+                        <div class="studio-table-wrap" style="max-height:360px; overflow:auto;">
+                            <table class="studio-table" id="previewDataTable"></table>
+                        </div>
+                    </div>
+
+                    <!-- 区块 2: 概况与分布 -->
+                    <div class="bento-card">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3>2. 指标统计与分布</h3>
+                                <p class="card-sub">各指标的数值统计与分布（点击表格任意行可切换右侧分布直方图）</p>
+                            </div>
+                        </div>
+                        <div class="profile-split-layout">
+                            <div>
+                                <div class="studio-table-wrap" style="max-height:360px; overflow:auto;">
+                                    <table class="studio-table" id="profileMetricTable"></table>
+                                </div>
+                            </div>
+                            <div class="dist-chart-card">
+                                <div style="font-size:12px; font-weight:700; color:var(--text-primary); margin-bottom:6px;"
+                                    id="distChartTitle">指标分布直方图</div>
+                                <div id="chartDistribution" style="width:100%; height:330px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 区块 3: 多指标趋势对比 -->
+                    <div class="bento-card">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3>3. 多指标趋势对比</h3>
+                                <p class="card-sub">自由选择对比指标与周期区间，支持原始数值与指数化对比切换及 Y 轴滑块缩放</p>
+                            </div>
+                            <div class="mode-pill-group" id="trendScaleGroup" style="flex-shrink:0;">
+                                <button type="button" class="mode-pill active" data-scale="raw">原始数值</button>
+                                <button type="button" class="mode-pill" data-scale="index">指数化（首期=100）</button>
+                                <button type="button" class="mode-pill" data-scale="minmax">归一化（0~100）</button>
+                                <button type="button" class="mode-pill" data-scale="zscore">标准化（Z-score）</button>
+                            </div>
+                        </div>
+                        <div class="trend-index-note" id="trendIndexNote">
+                            <strong>标准化方式说明：</strong>
+                            <span>指数化：<code>当期值 ÷ |首期非零基准| × 100</code>；</span>
+                            <span>归一化：<code>(当期值 − 区间最小值) ÷ (区间最大值 − 区间最小值) × 100</code>；</span>
+                            <span>标准化：<code>(当期值 − 区间均值) ÷ 区间标准差</code>。三者均可消除量纲差异，便于不同指标同图对比趋势。</span>
+                        </div>
+                        <div class="trend-metric-bar" style="margin-bottom:8px;">
+                            <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">勾选对比指标（最多 8 个）：
+                            </div>
+                            <div class="trend-metric-chips" id="trendMetricChips"></div>
+                        </div>
+                        <div id="chartTrend" class="trend-chart" style="height:380px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             2.1 指标体系管理：指标体系列表（存储列表）
+             ============================================================== -->
+            <section id="view-tree-list" class="module-view">
+                <div class="bento-card">
+                    <div class="card-head-row">
+                        <div>
+                            <h3>北极星指标体系列表</h3>
+                            <p class="card-sub" id="treeListSummary">集中存档所有已保存的指标体系方案，支持跨数据集筛选与查看详情（按更新时间倒序）</p>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                            <select id="treeListDatasetFilter" class="modern-select" style="width:180px;"></select>
+                            <button class="ai-copilot-btn" id="createNewTreeSchemeBtn">+ 新建体系方案</button>
+                        </div>
+                    </div>
+                    <div class="studio-table-wrap" style="max-height:560px; overflow:auto;">
+                        <table class="studio-table" id="treeSchemesTable">
+                            <thead>
+                                <tr>
+                                    <th>方案名称</th>
+                                    <th>所属数据集</th>
+                                    <th>北极星指标</th>
+                                    <th>搭建方式</th>
+                                    <th>节点构成</th>
+                                    <th>校验结果</th>
+                                    <th>更新时间</th>
+                                    <th style="width:140px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="treeSchemesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             2.2 指标体系管理：指标体系设计（4步流程化工作流）
+             ============================================================== -->
+            <section id="view-tree-design" class="module-view">
+                <!-- 空态：当前数据集尚未创建体系方案 -->
+                <div class="bento-card empty-state" id="treeDesignEmptyState" style="display:none;">
+                    <div class="empty-state-title" id="treeDesignEmptyTitle">当前数据集还没有指标体系方案</div>
+                    <div class="empty-state-desc" id="treeDesignEmptyText">
+                        指标体系方案用于定义北极星指标及其拆分关系。请先新建一套体系方案，确认方案名称、北极星指标与搭建方式后，再进入体系设计流程。
+                    </div>
+                    <div class="empty-state-select" id="treeDesignSelectWrap" style="display:none;">
+                        <span class="empty-state-select-label">选择体系方案：</span>
+                        <select id="treeDesignSchemeSelect" class="modern-select" style="width:320px;"></select>
+                        <button class="ai-copilot-btn" id="treeDesignSchemeLoadBtn" style="padding:7px 16px; font-size:12.5px;">查看 / 继续编辑</button>
+                    </div>
+                    <button class="ai-copilot-btn" id="createFirstTreeSchemeBtn">+ 新建体系方案</button>
+                </div>
+
+                <div id="treeDesignMain">
+                <!-- 顶部方案管理栏 -->
+                <div class="bento-card tree-toolbar-card">
+                    <div class="tree-toolbar-row">
+                        <div class="tree-toolbar-group">
+                            <label>当前方案</label>
+                            <input type="text" id="treeSchemeNameInput" class="modern-input" style="width:190px; height:32px;" placeholder="输入当前方案名称">
+                            <span id="treeDirtyBadge" class="pill-badge-warn" style="display:none;">未保存</span>
+                        </div>
+                        <div class="tree-toolbar-group">
+                            <label>搭建方式</label>
+                            <span class="tree-mode-current" id="treeModeCurrent">混合模式（先公式后拟合）</span>
+                        </div>
+                        <div class="tree-toolbar-group">
+                            <button class="aux-action-btn" id="saveTreeSchemeBtn">保存</button>
+                            <button class="reset-btn" id="deleteTreeSchemeBtn" style="padding:5px 9px;">删除</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 步节点流程条 -->
+                    <div class="tree-stepper-bar" id="treeWorkflowStepper">
+                        <button type="button" class="tree-step-pill active" data-treestep="1">
+                            <span class="step-num">1</span><span>选定北极星与方式</span>
+                        </button>
+                        <span class="step-arrow" id="treeStepArrow2">→</span>
+                        <button type="button" class="tree-step-pill" data-treestep="2">
+                            <span class="step-num">2</span><span>计算公式搭建</span>
+                        </button>
+                        <span class="step-arrow" id="treeStepArrow3">→</span>
+                        <button type="button" class="tree-step-pill" data-treestep="3">
+                            <span class="step-num">3</span><span>数据拟合建模</span>
+                        </button>
+                        <span class="step-arrow" id="treeStepArrow4">→</span>
+                        <button type="button" class="tree-step-pill" data-treestep="4">
+                            <span class="step-num">4</span><span>全景罗盘与检验</span>
+                        </button>
+                    </div>
+
+                    <!-- 搭建进度条 -->
+                    <div class="tree-progress-row" id="treeWorkflowProgressWrap">
+                        <div class="tree-progress-track">
+                            <div class="tree-progress-fill" id="treeWorkflowProgressFill" style="width:25%;"></div>
+                        </div>
+                        <span class="tree-progress-label" id="treeWorkflowProgressLabel">搭建进度：1 / 4（25%）</span>
+                    </div>
+
+                    <!-- 当前环节指导说明 -->
+                    <div class="tree-step-guide-bar" id="treeStepGuideBanner">
+                        <div class="guide-text-wrap">
+                            <strong id="treeStepGuideTitle">环节 1 · 选定北极星与方式</strong>
+                            <span id="treeStepGuideText">选定顶层北极星指标、搭建方式（纯公式/纯拟合/混合）及各指标的正负向业务属性。</span>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-shrink:0;">
+                            <button class="ai-copilot-btn" id="treeStepNextBtn"
+                                style="padding:5px 14px; font-size:12px;">执行下一步 →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 节点 1：选定北极星、搭建方式与业务属性 -->
+                <div id="treeStepPanel1" class="tree-step-panel active" style="margin-top:14px;">
+                    <div class="bento-card">
+                        <div class="step1-config-row">
+                            <div class="form-group" style="min-width:190px; margin-bottom:0;">
+                                <label>所属数据集：</label>
+                                <select id="treeStepDatasetSelect" class="modern-select"></select>
+                            </div>
+                            <div class="form-group" style="min-width:190px; margin-bottom:0;">
+                                <label>方案名称：</label>
+                                <input type="text" id="treeStepSchemeNameInput" class="modern-input"
+                                    placeholder="输入体系方案名称">
+                            </div>
+                            <div class="form-group" style="flex:1; min-width:220px; margin-bottom:0;">
+                                <label>北极星核心指标：</label>
+                                <select id="treeNorthStarSelect" class="modern-select"></select>
+                            </div>
+                        </div>
+                        <div class="tuner-info-box" id="treeModeDesc" style="margin-top:12px;">
+                            混合模式：已知口径用公式计算，未知关联用历史数据拟合，共同组成指标树。
+                        </div>
+
+                        <div style="margin-top:14px;">
+                            <div
+                                style="font-size:12.5px; font-weight:700; color:var(--text-primary); margin-bottom:8px;">
+                                指标口径设定（数据集级，只读）
+                                <span class="pill-badge-warn" style="font-size:10px; margin-left:6px;">请到「数据概览」修改并保存</span>：
+                            </div>
+                            <div class="studio-table-wrap" style="max-height:360px; overflow:auto;">
+                                <table class="studio-table" id="polarityConfigTable">
+                                    <thead>
+                                        <tr>
+                                            <th>指标名称</th>
+                                            <th style="width:210px;">业务方向（正向 / 负向 / 中性）</th>
+                                            <th style="width:170px;">统计口径</th>
+                                            <th style="width:230px;">单位 / 口径备注（可选）</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="polarityConfigTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 节点 2：计算公式搭建（独立面板） -->
+                <div id="treeStepPanel2" class="tree-step-panel" style="display:none; margin-top:14px;">
+                    <div class="step2-grid">
+                        <div class="bento-card builder-panel">
+                            <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                                <div>
+                                    <h3>计算公式配置</h3>
+                                    <p class="card-sub">为有明确财务/业务口径的指标配置四则运算公式</p>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>选择要配置公式的指标：</label>
+                                <select id="formulaTargetSelect" class="modern-select"></select>
+                            </div>
+                            <div class="tuner-info-box">点击下方指标标签可直接插入表达式，下方实时核对解析到的变量。</div>
+                            <div class="metric-chips-wrap" id="formulaMetricChips"></div>
+                            <div class="form-group" style="margin-top:10px;">
+                                <label>计算表达式（支持 <code>+ - * / ( )</code>）：</label>
+                                <input type="text" id="formulaExprInput" class="modern-input"
+                                    placeholder="例如：总收入 - 总成本">
+                            </div>
+                            <div id="formulaDepsPreview" class="formula-deps-box"></div>
+                            <div style="display:flex; gap:8px; margin-top:10px;">
+                                <button class="ai-copilot-btn" id="applyFormulaNodeBtn"
+                                    style="flex:1; justify-content:center; padding:9px;">
+                                    应用公式到该节点
+                                </button>
+                                <button class="aux-action-btn" id="applyFormulaLeafBtn" title="清除该指标的计算公式，恢复为独立输入项">清除公式</button>
+                            </div>
+                        </div>
+
+                        <div class="bento-card">
+                            <div class="card-head-row">
+                                <div>
+                                    <h3>当前指标树结构（点击卡片切换编辑）</h3>
+                                    <p class="card-sub">蓝色为已配置公式节点，紫色为拟合节点，绿色为底层输入</p>
+                                </div>
+                            </div>
+                            <div id="formulaTreePreview" class="tree-preview-area"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 节点 3：数据拟合建模（独立面板，全部拟合方案同屏并排对比） -->
+                <div id="treeStepPanel3" class="tree-step-panel" style="display:none; margin-top:14px;">
+                    <div class="bento-card" style="margin-bottom:14px;">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3>数据拟合建模与多方案并排对比</h3>
+                                <p class="card-sub">选定目标指标与影响因素后，同屏展示全部候选函数模型的方程、精度与拟合曲线，自主选择最优方案</p>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button class="aux-action-btn" id="applyFitLeafBtn" title="清除该指标的拟合方程，恢复为独立输入项">清除当前拟合</button>
+                                <button class="ai-copilot-btn" id="runFitPreviewBtn"
+                                    style="background:#5b21b6; border-color:#5b21b6;">
+                                    生成全部拟合方案对比
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="fit-setup-row">
+                            <div class="form-group" style="width:210px; flex-shrink:0; margin-bottom:0;">
+                                <label>目标指标（因变量 Y）：</label>
+                                <select id="fitTargetSelect" class="modern-select"></select>
+                            </div>
+                            <div class="form-group" style="width:230px; flex-shrink:0; margin-bottom:0;">
+                                <label>数据集划分（训练集 / 测试集）：</label>
+                                <select id="fitSplitRatioSelect" class="modern-select">
+                                    <option value="0.8" selected>80% 训练集 / 20% 测试集（推荐）</option>
+                                    <option value="0.7">70% 训练集 / 30% 测试集</option>
+                                    <option value="0.9">90% 训练集 / 10% 测试集</option>
+                                    <option value="1">100% 全量拟合（不划分）</option>
+                                </select>
+                            </div>
+                            <div class="form-group fit-feature-group" style="flex:1; min-width:260px; margin-bottom:0;">
+                                <div class="fit-feature-head">
+                                    <span class="fit-feature-label">勾选影响因素（自变量 X）：</span>
+                                    <span id="fitFeatureSelectedSummary" class="fit-feature-count">已选 0 个</span>
+                                </div>
+                                <div class="filter-multiselect" id="fitFeaturesDropdown"
+                                    style="width:100%; max-width:460px;"></div>
+                                <div class="fit-feature-tip">下拉多选，支持关键字搜索；求解前自动标准化、输出时反标准化还原；勾选多个影响因素时会自动改用对应的多元回归形式。</div>
+                            </div>
+                        </div>
+
+                        <details style="margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px 12px;">
+                            <summary style="font-size:11.5px; font-weight:700; color:#1a3c5e; cursor:pointer;">查看内置回归方法原理与适用场景说明</summary>
+                            <div style="margin-top:8px; font-size:11.5px; color:#334155; line-height:1.65;">
+                                <div><b>1. 线性回归（OLS）/ 多元线性回归：</b>假设因变量与自变量呈等比例线性关系，可解释性最强，适合业务口径近似加减组合的场景。</div>
+                                <div><b>2. 岭回归（Ridge）：</b>在标准化最小二乘中加入 L2 正则惩罚，专门解决多因素之间高度相关（多重共线性）导致系数震荡失真的问题。</div>
+                                <div><b>3. 二次 / 三次多项式：</b>引入平方/立方项捕捉「先增后减、加速上升或拐点饱和」等非线性弯曲特征（注意高阶项在样本外易过拟合）。</div>
+                                <div><b>4. 符号平方根 / 反双曲正弦（asinh）：</b>对任意正负/零值均成立的平滑非线性变换，专门捕捉「边际效应递减」规律（如利润或成本的规模收敛）。</div>
+                                <div><b>5. 多元交互效应回归：</b>在主因素线性项基础上加入 <code>X₁ × X₂</code> 乘积项，适合「两个因素共同作用放大/抵消彼此效果」的场景（如运量 × 运价）。</div>
+                                <div><b>6. 幂律（弹性）/ 指数 / 对数回归：</b>分别刻画恒定百分比弹性、复利式指数增长、饱和递减曲线（要求相关指标严格为正）。</div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- 全部拟合候选方案同屏并排展示 -->
+                    <div id="fitCandidatesSection" class="bento-card" style="display:none; margin-bottom:14px;">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3 id="fitCandidatesTitle">候选拟合方案对比</h3>
+                                <p class="card-sub" id="fitCandidatesSub">系统按 AICc 标出推荐模型，请直接对比各方案方程、R²、误差与曲线后点击「选用此方案」
+                                </p>
+                            </div>
+                        </div>
+                        <div class="fit-metric-guide">
+                            <span><b>训练 R² / 调整 R²</b>：≥80% 优秀 · 60%~80% 良好 · &lt;50% 偏弱（100% 全量拟合时即样本内 R²）</span>
+                            <span><b>RMSE</b>：越小越好，建议 &lt; 目标均值 10%</span>
+                            <span><b>MAPE</b>：&lt;10% 优秀 · 10%~20% 可接受 · &gt;20% 偏差大</span>
+                            <span><b>AICc</b>：仅用于同数据模型间比较，越小越好（差&lt;2 视为相近）</span>
+                            <span><b>测试 R²</b>：&lt;0 表示样本外预测还不如直接取均值；显示「≤-100%」为触及下限</span>
+                        </div>
+                        <div id="fitRejectedNote" class="fit-rejected-note" style="display:none;"></div>
+                        <div id="fitCandidatesGrid" class="fit-candidates-grid"></div>
+                    </div>
+
+                    <!-- 已生效的拟合节点清单 -->
+                    <div class="bento-card">
+                        <div class="card-head-row" style="margin-bottom:8px; padding-bottom:6px;">
+                            <div>
+                                <h3>当前体系已采纳的拟合节点</h3>
+                                <p class="card-sub">点击任意行可重新调整其影响因素或切换函数形式</p>
+                            </div>
+                        </div>
+                        <div id="appliedFittedSummary"></div>
+                    </div>
+                </div>
+
+                <!-- 节点 4：回测检验与经营罗盘 -->
+                <div id="treeStepPanel4" class="tree-step-panel" style="display:none; margin-top:14px;">
+                    <div class="bento-card compass-shell-card" style="margin-bottom:14px;">
+                        <div class="card-head-row" style="margin-bottom:10px;">
+                            <div>
+                                <h3>北极星经营罗盘</h3>
+                                <p class="card-sub">交互式因果拓扑画布：支持滚轮缩放、画布平移与手动拖拽调整任意节点位置；双击节点可跳回对应步骤编辑</p>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                                <div class="mode-pill-group" id="compassOrientGroup">
+                                    <button type="button" class="mode-pill active" data-orient="LR">横向布局</button>
+                                    <button type="button" class="mode-pill" data-orient="TB">纵向布局</button>
+                                </div>
+                                <button class="aux-action-btn" id="compassResetLayoutBtn">重置布局</button>
+                            </div>
+                        </div>
+                        <div class="tree-canvas-summary" id="compassSummaryStrip"
+                            style="border-radius:6px; border:1px solid #e2e8f0; margin-bottom:10px;"></div>
+                        <div class="tree-canvas-legend" style="margin-bottom:8px;">
+                            <span class="tcl-item"><i class="tcl-dot" style="background:#1a3c5e;"></i>北极星指标</span>
+                            <span class="tcl-item"><i class="tcl-dot tcl-formula"></i>公式计算</span>
+                            <span class="tcl-item"><i class="tcl-dot tcl-fitted"></i>数据拟合</span>
+                            <span class="tcl-item"><i class="tcl-dot tcl-leaf"></i>底层输入</span>
+                            <span class="tcl-hint">提示：可直接拖动任意节点卡片调整位置，避免连线与文字重叠</span>
+                        </div>
+                        <div id="compassCanvasViewport"
+                            style="width:100%; overflow-x:auto; overflow-y:visible; border:1px solid #e2e8f0; border-radius:6px; background:radial-gradient(circle at 1px 1px, #e2e8f0 1px, transparent 0); background-size:20px 20px; background-color:#fbfcfd;">
+                            <div id="compassCanvasChart" style="width:100%; height:720px;"></div>
+                        </div>
+                    </div>
+
+                    <div id="backtestSection" class="bento-card" style="display:none;">
+                        <div class="card-head-row" style="margin-bottom:10px;">
+                            <div>
+                                <h3>全树历史回测检验</h3>
+                                <p class="card-sub">将各期历史底层实际值代入整棵指标树，透明核对模型推演与历史真实数据的逐期偏差</p>
+                            </div>
+                            <div id="backtestSummaryBadges" class="fit-stats-row"></div>
+                        </div>
+                        <div id="chartBacktest" class="backtest-chart"></div>
+                        <div class="studio-table-wrap" style="max-height:220px; overflow:auto; margin-top:10px;">
+                            <table class="studio-table" id="backtestDetailTable"></table>
+                        </div>
+                    </div>
+                </div>
+                </div><!-- /#treeDesignMain -->
+            </section>
+
+            <!-- ==============================================================
+             2.3 指标库（跨数据集 / 跨体系的公式指标登记与检索）
+             ============================================================== -->
+            <section id="view-metric-library" class="module-view">
+                <div class="bento-card" style="margin-bottom:14px;">
+                    <div class="card-head-row">
+                        <div>
+                            <h3>指标库</h3>
+                            <p class="card-sub">自动汇总所有已配置公式 / 拟合方程的指标，并标注其来源数据集与体系方案</p>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px;">
+                        <input type="text" id="metricLibrarySearch" class="modern-input"
+                            placeholder="搜索指标名称 / 公式内容" style="width:260px; height:32px;">
+                        <select id="metricLibraryTypeFilter" class="modern-select" style="width:140px; height:32px;">
+                            <option value="all">全部类型</option>
+                            <option value="formula">公式节点</option>
+                            <option value="fitted">拟合节点</option>
+                        </select>
+                        <span id="metricLibrarySummary" style="font-size:12px; color:var(--text-muted);"></span>
+                    </div>
+                </div>
+                <div class="bento-card">
+                    <div class="studio-table-wrap" style="max-height:600px; overflow:auto;">
+                        <table class="studio-table" id="metricLibraryTable">
+                            <thead>
+                                <tr>
+                                    <th>指标名称</th>
+                                    <th>节点类型</th>
+                                    <th>公式 / 拟合方程</th>
+                                    <th>业务方向</th>
+                                    <th>统计口径</th>
+                                    <th>所属数据集</th>
+                                    <th>所属体系方案</th>
+                                </tr>
+                            </thead>
+                            <tbody id="metricLibraryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             3.1 经营测算：参数联动测算
+             ============================================================== -->
+            <section id="view-calc-sim" class="module-view">
+                <div class="bento-card tree-toolbar-card" style="margin-bottom:14px;">
+                    <div class="tree-toolbar-row">
+                        <div class="tree-toolbar-group">
+                            <label>测算所用体系方案</label>
+                            <select id="sandboxTreeSchemeSelect" class="modern-select" style="width:230px;"></select>
+                        </div>
+                        <span id="sandboxSchemeMeta" style="font-size:12px; color:var(--text-muted);"></span>
+                    </div>
+                </div>
+
+                <div id="simEmptyGuard" class="bento-card empty-state"
+                    style="display:none; margin-bottom:14px;">
+                    <h3 class="empty-state-title">当前北极星指标尚未配置下级拆分关系</h3>
+                    <p class="empty-state-desc">请先在「指标体系设计」中为北极星指标设置公式或拟合关系，然后再进行参数联动测算。</p>
+                    <button class="ai-copilot-btn" id="simGoBuilderBtn">前往关系编排 →</button>
+                </div>
+
+                <div id="simMainContent">
+                    <!-- 情景操作栏（放在北极星概览上方，便于发现） -->
+                    <div class="sim-scenario-bar">
+                        <div class="sim-scenario-actions">
+                            <button class="quick-action-pill" id="saveSchemeBtn"
+                                style="background: var(--badge-blue-bg); color: var(--badge-blue-text); border-color: var(--badge-blue-border);">
+                                保存为测算情景
+                            </button>
+                            <button class="quick-action-pill" id="saveCompareReportBtn"
+                                style="background: var(--badge-green-bg); color: var(--badge-green-text); border-color: var(--badge-green-border);">
+                                保存测算报告
+                            </button>
+                        </div>
+                        <div id="schemeListWrap" class="scheme-list-wrap sim-scenario-list"></div>
+                    </div>
+
+                    <section class="route-banner">
+                        <div class="banner-left">
+                            <span class="route-badge" id="bannerNsBadge">北极星指标</span>
+                            <div>
+                                <div class="banner-name" id="bannerNsName">尚未选定</div>
+                                <div class="banner-desc" id="bannerNsDesc">调节左侧细分项参数，整棵指标树将实时联动重算</div>
+                            </div>
+                        </div>
+                        <div class="banner-kpis">
+                            <div class="banner-kpi-item">
+                                <div class="banner-kpi-label">基准值 → 测算值</div>
+                                <div class="banner-kpi-val tabular-num" id="kpiNsValue">--</div>
+                            </div>
+                            <div class="banner-kpi-item">
+                                <div class="banner-kpi-label">净变动</div>
+                                <div class="banner-kpi-val tabular-num" id="kpiNsDelta">--</div>
+                            </div>
+                            <div class="banner-kpi-item">
+                                <div class="banner-kpi-label">公式 / 拟合节点</div>
+                                <div class="banner-kpi-val tabular-num" id="kpiNodeCounts">0 / 0</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="polaris-layout">
+                        <aside class="polaris-tuner-card">
+                            <div class="tuner-header">
+                                <h3><span>细分项参数调节</span></h3>
+                                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                    <span style="font-size:11px; color:var(--text-muted);">统一调整</span>
+                                    <select id="globalPctSelect" class="modern-select" style="width:118px; height:28px; font-size:11.5px;">
+                                        <option value="0">基准（重置）</option>
+                                        <option value="5">全部 +5%</option>
+                                        <option value="10">全部 +10%</option>
+                                        <option value="20">全部 +20%</option>
+                                        <option value="30">全部 +30%</option>
+                                        <option value="50">全部 +50%</option>
+                                        <option value="-5">全部 -5%</option>
+                                        <option value="-10">全部 -10%</option>
+                                        <option value="-20">全部 -20%</option>
+                                        <option value="-30">全部 -30%</option>
+                                        <option value="-50">全部 -50%</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="tuner-info-box">拖动滑块或直接输入数值，右侧全树卡片与归因图实时联动。</div>
+                            <div id="step3LeafSliders"></div>
+                        </aside>
+
+                        <div class="polaris-tree-section">
+                            <div class="tree-card-container" style="order:3;">
+                                <div class="tree-card-header">
+                                    <h3><span>全树联动测算结果</span></h3>
+                                </div>
+                                <div id="step3TreeCards"></div>
+                            </div>
+
+                            <div class="tree-card-container" style="order:2;">
+                                <div class="tree-card-header">
+                                    <div>
+                                        <h3 style="font-size: 15px;">变动归因拆解（瀑布图）</h3>
+                                        <div id="waterfallSummary" style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                                            拆解各参数调整对北极星指标变动的净贡献</div>
+                                    </div>
+                                </div>
+                                <div id="chartWaterfall" style="width: 100%; height: 320px;"></div>
+                            </div>
+
+                            <div class="tree-card-container" style="order:1;">
+                                <div class="tree-card-header">
+                                    <div>
+                                        <h3 style="font-size: 15px;">参数敏感性分析</h3>
+                                        <div id="sensitivitySummary" style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                                            各底层参数单独变动对北极星指标的影响，按影响幅度排序</div>
+                                    </div>
+                                    <select id="sensitivityPctSelect" class="modern-select" style="width:120px; height:30px; font-size:12px;">
+                                        <option value="5">±5%</option>
+                                        <option value="10">±10%</option>
+                                        <option value="20" selected>±20%</option>
+                                        <option value="30">±30%</option>
+                                        <option value="50">±50%</option>
+                                    </select>
+                                </div>
+                                <div class="sensitivity-scroll">
+                                    <div id="chartSensitivity" style="width: 100%; height: 340px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             3.1b 经营测算：周期变动对比
+             ============================================================== -->
+            <section id="view-calc-period" class="module-view">
+                <div class="bento-card tree-toolbar-card" style="margin-bottom:14px;">
+                    <div class="tree-toolbar-row">
+                        <div class="tree-toolbar-group">
+                            <label>测算所用体系方案</label>
+                            <select id="periodTreeSchemeSelect" class="modern-select" style="width:230px;"></select>
+                        </div>
+                        <span id="periodSchemeMeta" style="font-size:12px; color:var(--text-muted);"></span>
+                    </div>
+                </div>
+
+                <div id="periodEmptyGuard" class="bento-card empty-state"
+                    style="display:none; margin-bottom:14px;">
+                    <h3 class="empty-state-title">当前还没有可用于周期变动对比的指标体系</h3>
+                    <p class="empty-state-desc">请先选择一套已完成拆解的体系方案，再进行基准周期与对比周期的比较。</p>
+                    <button class="ai-copilot-btn" id="periodGoBuilderBtn">前往体系设计 →</button>
+                </div>
+
+                <div id="periodMainContent">
+                    <div class="bento-card" style="margin-bottom:14px;">
+                        <div class="tree-toolbar-row">
+                            <div class="tree-toolbar-group">
+                                <label>基准周期</label>
+                                <select id="periodBaseStart" class="modern-select" style="width:125px;"></select>
+                                <span style="color:var(--text-muted);">~</span>
+                                <select id="periodBaseEnd" class="modern-select" style="width:125px;"></select>
+                            </div>
+                            <div class="tree-toolbar-group">
+                                <label>对比周期</label>
+                                <select id="periodCompStart" class="modern-select" style="width:125px;"></select>
+                                <span style="color:var(--text-muted);">~</span>
+                                <select id="periodCompEnd" class="modern-select" style="width:125px;"></select>
+                            </div>
+                            <div class="tree-toolbar-group" style="margin-left:auto;">
+                                <button class="ai-copilot-btn" id="runPeriodCompareBtn" style="padding:8px 18px;">计算对比</button>
+                                <button class="aux-action-btn" id="savePeriodCompareReportBtn" disabled>保存测算报告</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="route-banner">
+                        <div class="banner-left">
+                            <span class="route-badge">周期变动对比</span>
+                            <div>
+                                <div class="banner-name" id="periodBannerName">尚未计算</div>
+                                <div class="banner-desc" id="periodBannerDesc">选择基准周期与对比周期，查看各指标变化</div>
+                            </div>
+                        </div>
+                        <div class="banner-kpis">
+                            <div class="banner-kpi-item">
+                                <div class="banner-kpi-label">基准周期</div>
+                                <div class="banner-kpi-val tabular-num" id="periodKpiBase">--</div>
+                            </div>
+                            <div class="banner-kpi-item">
+                                <div class="banner-kpi-label">对比周期</div>
+                                <div class="banner-kpi-val tabular-num" id="periodKpiComp">--</div>
+                            </div>
+                            <div class="banner-kpi-item">
+                                <div class="banner-kpi-label">净变动</div>
+                                <div class="banner-kpi-val tabular-num" id="periodKpiDelta">--</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="tree-card-container" style="margin-top:14px;">
+                        <div class="tree-card-header">
+                            <div>
+                                <h3 style="font-size:15px;">变动归因拆解（瀑布图）</h3>
+                                <div id="periodWaterfallSummary" style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">
+                                    拆解两个周期之间各底层参数变化对北极星变动的贡献</div>
+                            </div>
+                        </div>
+                        <div id="periodWaterfallChart" style="width:100%; height:340px;"></div>
+                    </div>
+
+                    <div class="tree-card-container" style="margin-top:14px;">
+                        <div class="tree-card-header">
+                            <div>
+                                <h3 style="font-size:15px;">周期变动对比结果（按层级）</h3>
+                                <div class="card-sub">同指标体系下，基准周期与对比周期各指标数值及变动</div>
+                            </div>
+                        </div>
+                        <div id="periodTreeCards"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             3.2 经营测算：目标达标反推
+             ============================================================== -->
+            <section id="view-calc-goal" class="module-view">
+                <div class="bento-card tree-toolbar-card" style="margin-bottom:14px;">
+                    <div class="tree-toolbar-row">
+                        <div class="tree-toolbar-group">
+                            <label>测算所用体系方案</label>
+                            <select id="goalTreeSchemeSelect" class="modern-select" style="width:230px;"></select>
+                        </div>
+                        <span id="goalSchemeMeta" style="font-size:12px; color:var(--text-muted);"></span>
+                    </div>
+                </div>
+
+                <div id="goalEmptyGuard" class="bento-card empty-state"
+                    style="display:none; margin-bottom:14px;">
+                    <h3 class="empty-state-title">当前还没有可反推的指标体系</h3>
+                    <p class="empty-state-desc">请先在「指标体系设计」新建体系方案并完成指标拆解，再进行目标达标反推。</p>
+                    <button class="ai-copilot-btn" id="goalGoBuilderBtn">前往体系设计 →</button>
+                </div>
+
+                <div class="bento-card" id="goalMainCard">
+                    <div class="card-head-row">
+                        <div>
+                            <h3>北极星目标达标反推</h3>
+                            <p class="card-sub">设定北极星指标期望达到的目标值，系统同步测算各拆分项分别需要达到的水平</p>
+                        </div>
+                    </div>
+
+                    <div class="goal-page-controls">
+                        <div class="goal-control-box">
+                            <span>当前北极星指标：</span>
+                            <strong id="goalPageNsName">--</strong>
+                        </div>
+                        <div class="goal-control-box">
+                            <span>当前基准值：</span>
+                            <strong id="goalPageBaseVal" class="tabular-num">--</strong>
+                        </div>
+                        <div class="goal-control-box">
+                            <label for="goalPageTargetInput" style="font-weight:700;">期望达标值：</label>
+                            <input type="number" id="goalPageTargetInput" class="modern-input tabular-num"
+                                style="width:150px;" step="any">
+                        </div>
+                        <button class="ai-copilot-btn" id="runAllGoalSeekBtn">一键测算达标方案（单项 + 组合）</button>
+                        <button class="aux-action-btn" id="saveGoalReportBtn" disabled>保存测算报告</button>
+                    </div>
+
+                    <div id="goalSeekExplanation" class="tuner-info-box" style="display:none; margin-top:12px; line-height:1.75;"></div>
+
+                    <div class="studio-table-wrap" style="margin-top:14px;">
+                        <table class="studio-table" id="goalSeekAllTable">
+                            <thead>
+                                <tr>
+                                    <th>可调拆分项</th>
+                                    <th>当前基准值</th>
+                                    <th>需达到水平</th>
+                                    <th>需调整幅度</th>
+                                    <th>变动比例</th>
+                                    <th>覆盖率</th>
+                                    <th>可行性说明</th>
+                                    <th>测算依据</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="goalSeekAllBody">
+                                <tr>
+                                    <td colspan="9" style="text-align:center; color:var(--text-muted); padding:24px;">
+                                        请输入期望达标值后点击「一键测算达标方案（单项 + 组合）」</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="bento-card" id="goalCombinedCard" style="display:none; margin-top:14px;">
+                        <div class="card-head-row">
+                            <div>
+                                <h3>多参数组合达标方案</h3>
+                                <p class="card-sub" id="goalCombinedSummary"></p>
+                            </div>
+                            <button class="ai-copilot-btn" id="applyCombinedGoalBtn">应用组合到测算</button>
+                        </div>
+                        <div id="goalCombinedProcess" style="display:none; margin-top:8px; border-top:1px solid #e9ecef; padding-top:12px;"></div>
+                        <div style="font-size:12px; font-weight:800; color:var(--navy-deep); margin-top:12px;">组合结果 · 实施动作</div>
+                        <div class="studio-table-wrap" style="max-height:360px; overflow:auto; margin-top:8px;">
+                            <table class="studio-table" id="goalCombinedTable"></table>
+                        </div>
+                        <div style="font-size:11px; color:var(--text-muted); line-height:1.8; margin-top:8px;">
+                            <b>数值说明：</b><br>
+                            · 建议值 = 基准值 + 调整幅度（按「剩余潜力占比」分摊目标缺口反推得出，并限制在可行区间内）；<br>
+                            · 调整幅度 = 建议值 − 基准值；<br>
+                            · 百分比 = 调整幅度 ÷ 基准值 × 100%；<br>
+                            · 对目标贡献 = 该参数变化实际带来的北极星变化（约等于 弹性 × 调整幅度）；<br>
+                            · 可行区间 = 该参数历史同口径的最小值 ~ 最大值。
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             3.3 经营测算报告
+             ============================================================== -->
+            <section id="view-calc-compare" class="module-view">
+                <div class="bento-card" style="margin-bottom:14px;">
+                    <div class="card-head-row">
+                        <div>
+                            <h3>选择测算类型</h3>
+                            <p class="card-sub">选择一种测算方式，前往对应功能完成测算并保存，结果会进入下方经营测算报告列表</p>
+                        </div>
+                    </div>
+                    <div class="report-type-grid">
+                        <div class="report-type-card">
+                            <h4>周期变动对比</h4>
+                            <p>设置基准周期与对比周期，对比不同时间段的数据变化。</p>
+                            <button class="ai-copilot-btn" data-report-type="period">前往周期变动对比</button>
+                        </div>
+                        <div class="report-type-card">
+                            <h4>参数联动测算</h4>
+                            <p>调节底层参数，查看北极星联动变化与归因拆解。</p>
+                            <button class="ai-copilot-btn" data-report-type="sim">前往参数联动测算</button>
+                        </div>
+                        <div class="report-type-card">
+                            <h4>目标达标反推</h4>
+                            <p>设定北极星目标值，反推各拆分项需要达到的水平。</p>
+                            <button class="ai-copilot-btn" data-report-type="goal">前往目标达标反推</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-card" style="margin-bottom:14px;">
+                    <div class="card-head-row">
+                        <div>
+                            <h3>经营测算报告列表</h3>
+                            <p class="card-sub">三种测算方式保存的报告都会汇总到这里；点击「查看」查看详情</p>
+                        </div>
+                        <select id="reportSchemeFilter" class="modern-select" style="width:220px; height:32px;">
+                            <option value="__all__">全部指标体系</option>
+                        </select>
+                    </div>
+                    <div id="savedReportList" class="saved-report-list"></div>
+                </div>
+
+            </section>
+
+            <!-- ==============================================================
+             3.4 经营测算报告详情
+             ============================================================== -->
+            <section id="view-calc-report-detail" class="module-view">
+                <div class="bento-card" style="margin-bottom:14px;">
+                    <div class="card-head-row">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                                <span class="pill-badge-blue" id="reportDetailType">报告</span>
+                                <h3 id="reportDetailTitle" style="margin:0;">经营测算报告</h3>
+                            </div>
+                            <p class="card-sub" id="reportDetailMeta">-</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-shrink:0;">
+                            <button class="reset-btn" id="backToReportListBtn" style="padding:6px 12px; font-size:12px;">返回报告列表</button>
+                            <button class="aux-action-btn" id="backtrackReportBtn" style="padding:6px 12px; font-size:12px;">回溯测算</button>
+                            <button class="ai-copilot-btn" id="reportDetailExportPdfBtn">导出 PDF</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-card">
+                    <div id="reportDetailContent" class="report-preview-box" style="max-height:none;"></div>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             4. AI 配置
+             ============================================================== -->
+            <section id="view-ai-config" class="module-view">
+                <div class="ai-config-layout">
+                    <!-- 左：配置表单 -->
+                    <div class="bento-card">
+                        <div class="card-head-row">
+                            <div>
+                                <h3>大模型接口配置</h3>
+                                <p class="card-sub">接入兼容大模型接口后，右侧分析助手将基于当前数据集与体系树实时解答</p>
+                            </div>
+                            <span id="aiConfigPageBadge" class="pill-badge-blue">当前：本地规则模式</span>
+                        </div>
+
+                        <div class="tuner-info-box" style="margin-bottom:16px;">
+                            未配置大模型时，系统默认使用内置本地规则引擎完成数据体检、体系诊断、归因拆解与敏感度测算，所有核心功能均可离线使用。
+                        </div>
+
+                        <div class="ai-config-field">
+                            <label for="aiCfgVendor">预设厂商（选「自定义网关」可手动填写任意兼容接口）</label>
+                            <select id="aiCfgVendor">
+                                <option value="custom">自定义网关</option>
+                                <option value="deepseek">DeepSeek</option>
+                                <option value="qwen">通义千问</option>
+                                <option value="zhipu">智谱 GLM</option>
+                                <option value="kimi">Kimi（月之暗面）</option>
+                                <option value="volcengine">火山方舟（豆包）</option>
+                                <option value="openai">OpenAI</option>
+                            </select>
+                        </div>
+                        <div class="ai-config-field">
+                            <label for="aiCfgBaseUrl">接口地址 Base URL（含 /v1）</label>
+                            <input type="text" id="aiCfgBaseUrl" placeholder="https://your-api-endpoint/v1">
+                        </div>
+                        <div class="ai-config-field">
+                            <label for="aiCfgApiKey">API Key</label>
+                            <div class="ai-key-wrap">
+                                <input type="password" id="aiCfgApiKey" placeholder="sk-...">
+                                <button type="button" class="ai-key-toggle" id="toggleAiKeyVisBtn">显示</button>
+                            </div>
+                        </div>
+                        <div class="ai-config-field">
+                            <label for="aiCfgModel">模型名称</label>
+                            <input type="text" id="aiCfgModel" placeholder="例如：your-model-name">
+                        </div>
+                        <div class="ai-config-row-3">
+                            <div class="ai-config-field">
+                                <label for="aiCfgTemperature">采样温度（0~1）</label>
+                                <input type="number" id="aiCfgTemperature" min="0" max="1" step="0.1" value="0.2">
+                            </div>
+                            <div class="ai-config-field">
+                                <label for="aiCfgReasoning">推理强度（可选）</label>
+                                <select id="aiCfgReasoning">
+                                    <option value="">不设置（默认）</option>
+                                    <option value="low">低</option>
+                                    <option value="medium">中</option>
+                                    <option value="high">高</option>
+                                </select>
+                            </div>
+                            <div class="ai-config-field">
+                                <label for="aiCfgTimeout">超时秒数</label>
+                                <input type="number" id="aiCfgTimeout" min="10" max="600" step="10" value="60">
+                            </div>
+                        </div>
+
+                        <div id="aiTestResultBox" class="ai-test-result"></div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px; flex-wrap:wrap;">
+                            <button type="button" class="aux-action-btn" id="testAiConfigBtn" style="padding:8px 16px; font-size:13px;">测试连接</button>
+                            <div style="display:flex; gap:10px;">
+                                <button type="button" class="reset-btn" id="clearAiConfigBtn"
+                                    style="padding:8px 18px; font-size:13px;">清空配置</button>
+                                <button type="button" class="ai-copilot-btn" id="saveAiConfigBtn" style="padding:8px 24px;">保存配置</button>
+                            </div>
+                        </div>
+
+                        <div class="ai-kb-box">
+                            <div>
+                                <div style="font-size:12.5px; font-weight:700; color:var(--navy-deep);">本地规则问答库（大模型问答自动沉淀）</div>
+                                <div id="aiKbCountText" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">当前已沉淀 0 条问答规则，离线时自动检索复用</div>
+                            </div>
+                            <button type="button" class="aux-action-btn" id="viewAiKbBtn" style="padding:5px 12px; font-size:11.5px; flex-shrink:0;">查看问答库</button>
+                        </div>
+                    </div>
+
+                    <!-- 右：配置指引 -->
+                    <aside class="bento-card">
+                        <div class="card-head-row">
+                            <div>
+                                <h3>配置指引</h3>
+                                <p class="card-sub">三步接入任意 OpenAI 兼容大模型接口</p>
+                            </div>
+                        </div>
+                        <ol class="ai-guide-steps" style="margin:0 0 16px; padding-left:20px; color:var(--text-secondary); line-height:1.8;">
+                            <li><b>选厂商</b>：在左侧下拉选择预设厂商，自动填充接口地址与模型名；接自己的网关选「自定义网关」。</li>
+                            <li><b>填密钥</b>：粘贴各平台的 API Key（通常以 <code>sk-</code> 开头），密钥保存在当前浏览器（连接本地后端时同步保存于服务端并由后端代理调用）。</li>
+                            <li><b>保存启用</b>：确认模型名称与采样温度后点「保存配置」，分析助手即切换为大模型模式。</li>
+                        </ol>
+                        <div class="studio-table-wrap" style="max-height:300px; overflow:auto; margin-bottom:14px;">
+                            <table class="studio-table">
+                                <thead><tr><th>厂商（点击一键填入）</th><th>接口地址（Base URL）</th></tr></thead>
+                                <tbody>
+                                    <tr class="ai-vendor-row" data-vendor-pick="deepseek"><td>DeepSeek</td><td class="tabular-num">https://api.deepseek.com/v1</td></tr>
+                                    <tr class="ai-vendor-row" data-vendor-pick="qwen"><td>通义千问</td><td class="tabular-num">https://dashscope.aliyuncs.com/compatible-mode/v1</td></tr>
+                                    <tr class="ai-vendor-row" data-vendor-pick="zhipu"><td>智谱 GLM</td><td class="tabular-num">https://open.bigmodel.cn/api/paas/v4</td></tr>
+                                    <tr class="ai-vendor-row" data-vendor-pick="kimi"><td>Kimi</td><td class="tabular-num">https://api.moonshot.cn/v1</td></tr>
+                                    <tr class="ai-vendor-row" data-vendor-pick="volcengine"><td>火山方舟</td><td class="tabular-num">https://ark.cn-beijing.volces.com/api/v3</td></tr>
+                                    <tr class="ai-vendor-row" data-vendor-pick="openai"><td>OpenAI</td><td class="tabular-num">https://api.openai.com/v1</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="tuner-info-box">
+                            <b>推荐</b>：DeepSeek（国产直连、性价比高）或通义千问（企业合规）。云端部署时 API Key 由后端代理调用，不暴露到前端。
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- ==============================================================
+             5. FAQ 指南
+             ============================================================== -->
+            <section id="view-faq" class="module-view">
+                <div class="bento-card" style="margin-bottom:16px;">
+                    <div class="faq-toolbar" style="margin-bottom:0;">
+                        <div>
+                            <h3 style="margin:0;">操作指南与方法论 FAQ</h3>
+                            <p class="card-sub" style="margin-top:2px;">覆盖「数据治理 → 因果建模 → 归因反推 → 报告沉淀」全链路口径与算法说明</p>
+                        </div>
+                        <input type="text" id="faqSearchInput" class="faq-search-input" placeholder="搜索关键词：如 口径、拟合、Shapley、反推、红绿、离线...">
+                    </div>
+                </div>
+
+                <div class="faq-grid">
+                    <!-- 左：核心模块架构定位 -->
+                    <div class="bento-card">
+                        <div class="card-head-row">
+                            <div>
+                                <h3>核心模块架构定位</h3>
+                                <p class="card-sub">各模块核心职责、关键机制与决策价值</p>
+                            </div>
+                        </div>
+                        <div class="faq-modules">
+                            <div class="faq-module" data-faq-item>
+                                <h4>数据集管理与数据概览</h4>
+                                <p><b>核心职责</b>：多源表格解析、时间维度归一化、数据质量体检与多指标趋势对比。</p>
+                                <p><b>关键机制</b>：支持基准期指数化与双轴量纲自适应，保障多口径指标同屏可比。</p>
+                                <p><b>决策价值</b>：统一全流程数据底座，避免因口径混乱导致测算失真。</p>
+                            </div>
+                            <div class="faq-module" data-faq-item>
+                                <h4>指标体系设计与指标库</h4>
+                                <p><b>核心职责</b>：构建可解释的 DAG（有向无环图）北极星指标树，沉淀可复用公式。</p>
+                                <p><b>关键机制</b>：公式节点与拟合节点共享统一记忆化求值引擎，支持逐期闭环回测。</p>
+                                <p><b>决策价值</b>：打破“数据黑盒”，让每项经营结果都有清晰的因果路径可溯。</p>
+                            </div>
+                            <div class="faq-module" data-faq-item>
+                                <h4>经营测算中枢</h4>
+                                <p><b>核心职责</b>：What-if 沙盘推演、跨周期变动归因、目标达标反推求解。</p>
+                                <p><b>关键机制</b>：二阶 Shapley 近似消除归因顺序偏差；有界二分与潜力分配求解最优路径。</p>
+                                <p><b>决策价值</b>：直接回答「为什么变、谁影响最大、如何调才能达标」。</p>
+                            </div>
+                            <div class="faq-module" data-faq-item>
+                                <h4>经营报告与智能助手</h4>
+                                <p><b>核心职责</b>：结构化汇报输出、自然语言问答诊断与执行型 Agent 联动。</p>
+                                <p><b>关键机制</b>：大模型在线推理 + 本地规则引擎兜底 + 问答库闭环复用。</p>
+                                <p><b>决策价值</b>：降低业务人员建模门槛，实现分析结论一键成文与留痕。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右：专业常见问题 Q&A 折叠面板 -->
+                    <div class="bento-card">
+                        <div class="card-head-row">
+                            <div>
+                                <h3>常见专业问题解答（Q&amp;A）</h3>
+                                <p class="card-sub">点击问题展开详细口径说明与算法原理</p>
+                            </div>
+                        </div>
+                        <div class="faq-qa-list" id="faqQaList">
+                            <details class="faq-qa-item" open data-faq-item>
+                                <summary>Q1：为什么要区分「汇总（sum）」和「均值（mean）」口径？比率型北极星怎么配置？</summary>
+                                <p>收入、成本、箱量等流量型指标随时间累加，应设为「汇总」；而净利率、ROE、单箱收入、满载率、周转率等比率/效率型指标不可直接相加，必须设为「均值」。在混合建模时，引擎会自动将汇总口径特征折算为单期均值输入拟合模型，再将单期预测还原为全期合计数，避免跨期尺度错配。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q2：导入数据对文件格式和时间列有什么要求？Excel 日期变成数字序列号怎么处理？</summary>
+                                <p>支持 <code>.xlsx</code>、<code>.xls</code> 与 <code>.csv</code> 格式，表格需包含 1 个时间维度列（如日期、周、月份、季度、年度）和至少 2 个有效数值指标列。引擎在解析阶段已启用 <code>cellDates</code> 并内置序列号自动还原（覆盖 1900 日期系统），无论原表是日期格式还是导出的数字序列号都能自动转为标准时间格式。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q3：导入的表格中存在部分空值（空白单元格）或倒序时间行怎么办？</summary>
+                                <p>数值列若有效数值占比达到 50% 以上会被识别为可计算指标，其中的空值在业务场景下默认按 <code>0</code> 处理（表示本期未发生该业务）；若时间列按降序排列（最新日期在首行），加载时会自动按时间升序重排，确保趋势图与周期对比顺序正确。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q4：界面与报告中的「红色」和「绿色」代表什么业务含义？「业务方向」起什么作用？</summary>
+                                <p>平台遵循国内经营分析与资本市场惯例：<b>红色 = 利好 / 改善</b>，<b>绿色 = 利空 / 恶化</b>，灰色 = 无变化。系统会读取指标口径中的「业务方向（正向 / 负向 / 中性）」动态判定：收入、利润等正向指标上涨标红；成本、费用、损耗等负向指标下降标红、上涨标绿。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q5：纯公式、纯拟合、混合建模四种模式应该如何选择？</summary>
+                                <p>若指标间存在严格的财务/业务恒等式（如「经营利润 = 总收入 - 总成本」），优先选<b>纯公式</b>（回测误差趋近于 0）；若部分业务驱动关系无法写出精确公式（如「箱量受运价与航次影响」），建议选<b>先公式后拟合</b>（主干保闭环、局部用拟合）；若处于探索期且缺少显式公式，可选<b>纯拟合</b>或<b>先拟合后公式</b>。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q6：为什么一个公式节点里「直接写指标名」就能算？是否允许公式之间相互引用？</summary>
+                                <p>引擎会按指标名称长度降序匹配公式中的变量（避免「总收入」与「收入」部分替换冲突），并支持四则运算与括号嵌套，允许任意层级的中间公式节点相互引用，甚至允许「公式引用拟合节点」或「拟合引用公式节点」，通过记忆化递归自底向上统一求值。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q7：系统如何防止指标体系出现「循环依赖」（A 依赖 B、B 又依赖 A）？</summary>
+                                <p>在每次保存公式或采纳拟合方程前，引擎会执行 <code>wouldCreateCycle</code> 深度优先图遍历校验；一旦检测到闭环依赖，会立即拦截提示并阻止写入，确保整棵北极星指标树始终保持为严格的有向无环图（DAG）。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q8：数据拟合支持哪些函数形式？「自动推荐」是如何选出最优模型的？</summary>
+                                <p>单变量支持线性、二次/三次多项式、反双曲正弦（asinh）、带符号平方根、幂律、指数、对数共 8 种形式；多变量支持多元线性、岭回归、二次多项式、幂律、指数、平方根及交互项等形式。自动推荐会在同一原始空间内比较各候选模型的测试集 RMSE（或样本较少时的 AICc），兼顾拟合精度与泛化能力。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q9：拟合结果中的 R²、调整 R²、RMSE、MAPE 和 AICc 分别怎么判读？</summary>
+                                <p><b>R² / 调整 R²</b> 越接近 1（100%）说明模型对目标波动的解释度越高（调整 R² 会惩罚冗余自变量）；<b>RMSE</b>（均方根误差）与目标同量纲，越小越好；<b>MAPE</b>（平均绝对百分比误差）反映相对误差比例，通常 &lt; 5% 为高精度、&lt; 15% 为可用；<b>AICc</b> 用于多模型平衡复杂度与误差，数值越小越优。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q10：什么是「逐期回测校验」？它和拟合时的 R² 有什么区别？</summary>
+                                <p>拟合 R² 仅衡量单个局部节点的拟合优度，而「逐期回测」会把历史每一期的底层叶子实测值代入<b>整棵北极星指标树</b>（逐层经过所有公式与拟合节点），计算北极星预测值与历史实际值的偏差，用于检验整套体系链路是否闭环可靠。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q11：参数归因与周期对比采用了什么归因算法？为什么不会因拆解顺序不同而产生偏差？</summary>
+                                <p>当模型中存在乘法（如「单价 × 箱量」）或非线性拟合关系时，按不同顺序变动因子会产生交叉项归因偏差。系统采用<b>二阶 Shapley 近似法</b>（正序边际贡献与逆序边际贡献取均值），确保各因子贡献之和严格等于北极星总变动量，同时消除顺序依赖。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q12：为什么「参数联动测算」与「周期变动对比」必须先在左上角手动选择体系方案？</summary>
+                                <p>一个数据集下往往存在多个不同建模思路的体系方案（如纯公式版 vs 混合拟合版）。为避免推演或对比时误用旧方案，经营测算模块要求显式选定当前推演所用的体系方案，确保所有瀑布图、归因与反推口径可追溯。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q13：「周期变动对比」为什么要求基准期与对比期来自同一数据集？</summary>
+                                <p>不同数据集的指标列名、统计粒度与体系结构可能不同。同数据集内的跨期对比可以保证基准期与对比期在相同的指标树结构、相同的底层叶子集合下执行 <code>computeAttributionBetween</code>，从而精确拆解出每一项驱动因子的真实变动贡献。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q14：目标反推中「触及边界」和「覆盖率」是什么意思？单项不可达怎么办？</summary>
+                                <p>单项反推是在「其余参数不变、仅调当前单一参数」且不超过历史合理上下界的前提下求解目标。若调至边界仍不足以填补目标缺口，系统会标示「触及边界」并计算最大贡献覆盖率；此时可直接采用同步输出的<b>多参数组合达标方案</b>，协同多个参数达成目标。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q15：「多参数组合达标」是如何分配各个参数调整幅度的？</summary>
+                                <p>组合达标算法首先评估各底层因子在可行区间内的「最大潜在贡献」，选取影响力靠前的因子，按剩余潜在贡献比例迭代分配目标缺口，并做边界截断与贪心/二分兜底收敛，最终输出按贡献排序的调整清单（含调整前、目标值、变动幅度与弹性）。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q16：「指标库」是如何生成的？在指标库里能做什么？</summary>
+                                <p>指标库会自动扫描所有数据集与体系方案中已配置的「公式节点」和「拟合节点」，汇总展示指标名称、来源数据集、所属方案、公式/方程与 R² 指标，支持按关键词搜索与分类筛选，方便团队沉淀标准口径并在新方案中复用。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q17：三类经营测算报告包含哪些内容？如何导出用于正式汇报？</summary>
+                                <p>「参数联动测算」「周期变动对比」「目标达标反推」均可一键保存为结构化报告，统一归档至「经营测算报告」中心。报告包含核心结论、贡献矩阵、利好/利空驱动清单与组合达标路径，支持重命名、详情预览以及一键打印/导出 PDF。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q18：未配置大模型 API Key 时智能助手能用吗？本地规则如何实现「越用越聪明」？</summary>
+                                <p>完全可用。未配置 Key 时系统自动启用内置本地规则引擎（100% 离线可用）执行体检、诊断、归因与指令动作；在配置过在线大模型后，问答结论会自动沉淀至「本地规则问答库」，后续切回离线/本地模式时，系统会优先检索复用问答库中的高质量回答并结合本地规则作答。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q19：纯前端打开时数据保存在哪里？浏览器缓存清理后会丢失吗？</summary>
+                                <p>直接双击 <code>index.html</code> 时，所有数据集、体系方案、情景与报告保存在当前浏览器的 <code>localStorage</code> 中（受浏览器约 5MB 单源上限约束），刷新页面不会丢失；但清理浏览器站点数据或更换设备后不会自动同步。如需持久化与跨会话保留，建议通过 <code>start.bat</code> 启动本地后端模式。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q20：本地 Node 后端模式有什么优势？如何保证 API Key 与业务数据安全？</summary>
+                                <p>通过 <code>start.bat</code> 启动本地 Node 后端（<code>http://127.0.0.1:8080</code>）后，数据自动双向同步至本地 SQLite 数据库（<code>server/data/zhice.db</code>），服务端数据库突破了浏览器 5MB 本地存储限制。服务默认仅监听本机 <code>127.0.0.1</code>，且静态托管已拦截数据库文件访问，在线大模型请求由后端代理转发，Key 不暴露到前端请求头中。</p>
+                            </details>
+                            <details class="faq-qa-item" data-faq-item>
+                                <summary>Q21：AI 助手支持哪些可执行指令？如何一句话自动建树、调参和反推？</summary>
+                                <p>无论处于在线大模型模式还是本地模式，AI 助手均支持直接驱动计算引擎：① <b>智能建树</b>：发送「帮我自动建树」或点击「🌲 智能建树」，自动探测数据恒等式与强相关拟合构建指标树；② <b>精准调参</b>：如「把营业收入提高 10%」「把某成本降低 500 万」；③ <b>目标反推</b>：如「目标提升 5%」「组合达标提升 8%」；④ <b>一键分析与报告</b>：如「一键自动分析」「帮我生成报告」；⑤ <b>深度诊断</b>：问「有哪些风险异常」「如何提升突破口」「历史极值与趋势」。</p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 右侧中间悬浮折叠/展开按钮 -->
+        <button class="ai-edge-toggle" id="aiEdgeToggle" title="展开 / 收起智能助手">
+            <span class="ai-edge-chevrons"></span>
+        </button>
+
+        <!-- 右侧智能助手 -->
+        <aside class="assistant-pane" id="aiDrawer">
+            <div class="assistant-resize-handle" id="assistantResizeHandle" title="左右拖动调整宽度"></div>
+            <div class="assistant-head">
+                <div class="assistant-title-row">
+                    <div class="assistant-title-left">
+                        <h3>智能助手</h3>
+                        <span class="model-pill" id="aiStatusText">本地规则模式</span>
+                    </div>
+                    <div class="assistant-head-actions">
+                        <button class="ai-settings-btn" id="exportChatBtn" title="导出当前对话">导出对话</button>
+                        <button class="ai-settings-btn" id="clearAiChatBtn" title="清空对话">清空</button>
+                    </div>
+                </div>
+                <div class="assistant-subtitle">
+                    既能分析解读，也能直接执行：调参、目标反推、组合达标、生成报告。
+                </div>
+
+                <div class="ai-config-banner" id="aiConfigBanner" style="display:none;">
+                    <span id="aiConfigBannerText">已接入大模型接口。</span>
+                    <button class="ai-config-banner-btn" id="openLlmConfigBtn2">设置</button>
+                </div>
+
+                <div class="agent-modules-grid" id="agentModulesGrid">
+                    <button type="button" class="agent-module-btn active" data-agentmod="workflow">流程</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="data">数据</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="tree">体系</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="calc">测算</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="report">报告</button>
+                </div>
+                <div class="agent-module-hint" id="agentModuleHint">数据 → 指标体系 → 测算 → 报告：说明当前在哪一步、下一步建议做什么。</div>
+
+                <div class="ai-quick-section">
+                    <span class="ai-quick-label">快捷动作</span>
+                    <div class="ai-quick-actions">
+                        <button class="quick-action-pill quick-action-primary" id="aiQuickAutopilot">⚡ 一键报告</button>
+                        <button class="quick-action-pill" id="aiQuickAutoTree" title="自动探测数据恒等式与强相关拟合，一键搭建指标树">🌲 智能建树</button>
+                        <button class="quick-action-pill" id="aiQuickPeriod">周期对比</button>
+                        <button class="quick-action-pill" id="aiQuickReport">变动归因</button>
+                        <button class="quick-action-pill" id="aiQuickGoal">目标反推</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ai-chat-body" id="aiChatBody">
+                <div class="ai-msg-bot ai-welcome-hint">
+                    <b>智策 Copilot 已就绪（离线 / 在线双引擎）</b><br>
+                    • <b>全景问答</b>：点上方 5 个模块按钮看工作区全貌，或问风险异常、极值趋势、提升突破口及平台口径/算法；<br>
+                    • <b>直接执行</b>：支持「帮我自动建树」「把某指标降低5%」「目标提升5%」「对 XX 体系一键生成报告」（未指定则按最新数据集与最新体系执行）。
+                </div>
+            </div>
+
+            <div class="assistant-input">
+                <textarea id="aiInput" rows="2" placeholder="输入问题或指令，如：对XX体系一键生成报告 / 目标提升5% / 有哪些风险？"></textarea>
+                <div class="assistant-input-foot">
+                    <span class="assistant-input-hint">上下文随页面自动附带 · Enter 发送</span>
+                    <button class="ai-send-btn" id="aiSendBtn">发送</button>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- 汇报导出弹窗 -->
+    <div class="modal-overlay" id="reportExportModal">
+        <div class="report-modal">
+            <div class="report-modal-header">
+                <h3>经营测算分析报告</h3>
+                <button class="close-drawer-btn" id="closeReportModalBtn">&times;</button>
+            </div>
+            <div class="report-preview-box" id="reportPreviewContent"></div>
+            <div class="report-modal-footer">
+                <button class="aux-action-btn" id="copyReportBtn">复制全文</button>
+                <button class="aux-action-btn" id="printReportBtn">打印 / 另存 PDF</button>
+                <button class="ai-copilot-btn" id="downloadReportBtn" style="padding: 8px 20px;">导出 Markdown</button>
+                <button class="reset-btn" id="closeReportBtn2" style="padding: 8px 16px;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入筛选与保存数据集弹层 -->
+    <div class="modal-overlay" id="datasetNameModal">
+        <div class="goal-seek-modal dataset-name-modal" style="max-width:680px; width:92vw;">
+            <div class="compare-modal-header">
+                <h3>筛选并保存数据集</h3>
+                <button class="close-drawer-btn" id="datasetNameCloseBtn">&times;</button>
+            </div>
+            <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px;">
+                可根据分析需要筛选同步的时间周期范围和指标列，仅将所需数据保存至数据集列表。
+            </p>
+            <div class="goal-input-box" style="margin-top:0;">
+                <label for="datasetNameInput">数据集名称：</label>
+                <input type="text" id="datasetNameInput" placeholder="例如：航线效益构成数据" autocomplete="off">
+            </div>
+            <div class="goal-input-box">
+                <label>同步时间周期范围（<span id="importPeriodCountHint">0 期</span>）：</label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <select id="importStartPeriodSelect" class="modern-select" style="flex:1;"></select>
+                    <span style="color:var(--text-muted);">→</span>
+                    <select id="importEndPeriodSelect" class="modern-select" style="flex:1;"></select>
+                </div>
+            </div>
+            <div class="goal-input-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <label style="margin:0;">选择要同步的指标（<span id="importMetricCountHint">0 个</span>，至少选 2 个）：</label>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="aux-action-btn" id="importSelectAllBtn"
+                            style="padding:2px 8px; font-size:11px;">全选</button>
+                        <button type="button" class="aux-action-btn" id="importInvertSelBtn"
+                            style="padding:2px 8px; font-size:11px;">反选</button>
+                    </div>
+                </div>
+                <div id="importMetricsChecklist" class="import-metrics-grid"></div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px;">
+                <button class="reset-btn" id="datasetNameCancelBtn"
+                    style="padding: 8px 18px; font-size: 13px;">取消</button>
+                <button class="ai-copilot-btn" id="datasetNameConfirmBtn" style="padding: 8px 24px;">同步并保存数据集</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据集重命名弹窗 -->
+    <div class="modal-overlay" id="datasetRenameModal">
+        <div class="goal-seek-modal" style="max-width:420px; width:92vw;">
+            <div class="compare-modal-header">
+                <h3>重命名数据集</h3>
+                <button class="close-drawer-btn" id="datasetRenameCloseBtn">&times;</button>
+            </div>
+            <div class="goal-input-box" style="margin-top:0;">
+                <label for="datasetRenameInput">数据集名称：</label>
+                <input type="text" id="datasetRenameInput" placeholder="请输入新的数据集名称" autocomplete="off">
+            </div>
+            <div id="datasetRenameError" style="font-size:12px; color:var(--alert-red); margin-top:8px; display:none;"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px;">
+                <button class="reset-btn" id="datasetRenameCancelBtn"
+                    style="padding: 8px 18px; font-size: 13px;">取消</button>
+                <button class="ai-copilot-btn" id="datasetRenameConfirmBtn" style="padding: 8px 24px;">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入确认弹窗（确定数据集名称 / 时间列 / 时间粒度） -->
+    <div class="modal-overlay" id="importConfirmModal">
+        <div class="goal-seek-modal" style="max-width:520px; width:92vw;">
+            <div class="compare-modal-header">
+                <h3>确认导入设置</h3>
+                <button class="close-drawer-btn" id="importConfirmCloseBtn">&times;</button>
+            </div>
+            <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px;">
+                请确认数据集名称、时间列与时间粒度。确认进入数据概览后，时间粒度将锁定不可更改。
+            </p>
+            <div class="goal-input-box" style="margin-top:0;">
+                <label for="importConfirmNameInput">数据集名称：</label>
+                <input type="text" id="importConfirmNameInput" placeholder="请输入数据集名称" autocomplete="off">
+            </div>
+            <div class="goal-input-box">
+                <label for="importConfirmTimeColSelect">时间列：</label>
+                <select id="importConfirmTimeColSelect" class="modern-select"></select>
+            </div>
+            <div class="goal-input-box">
+                <label for="importConfirmGrainSelect">时间粒度：</label>
+                <select id="importConfirmGrainSelect" class="modern-select">
+                    <option value="day">按日</option>
+                    <option value="week">按周</option>
+                    <option value="month">按月</option>
+                </select>
+            </div>
+            <div id="importConfirmError" style="font-size:12px; color:var(--alert-red); margin-top:8px; display:none;"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px;">
+                <button class="reset-btn" id="importConfirmCancelBtn"
+                    style="padding: 8px 18px; font-size: 13px;">取消</button>
+                <button class="ai-copilot-btn" id="importConfirmOkBtn" style="padding: 8px 24px;">确认并进入数据概览</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新建指标体系方案弹层（可选取任意数据集） -->
+    <div class="modal-overlay" id="newTreeSchemeModal">
+        <div class="goal-seek-modal" style="max-width:480px; width:92vw;">
+            <div class="compare-modal-header">
+                <h3>新建指标体系方案</h3>
+                <button class="close-drawer-btn" id="newTreeSchemeCloseBtn">&times;</button>
+            </div>
+            <p id="newTreeSchemeHint" style="font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 12px;">
+                从数据集列表中选取一个基础数据集，选定北极星指标与搭建方式，开始构建新的指标体系。
+            </p>
+            <div class="goal-input-box" style="margin-top:0;">
+                <label for="newSchemeDatasetSelect">选取数据集：</label>
+                <select id="newSchemeDatasetSelect" class="modern-select"></select>
+            </div>
+            <div class="goal-input-box">
+                <label for="newSchemeNorthStarSelect">北极星核心指标：</label>
+                <select id="newSchemeNorthStarSelect" class="modern-select"></select>
+            </div>
+            <div class="goal-input-box">
+                <label for="newSchemeModeSelect">体系搭建方式：</label>
+                <select id="newSchemeModeSelect" class="modern-select">
+                    <option value="formula">纯公式模式</option>
+                    <option value="fitted">纯拟合模式</option>
+                    <option value="formula_first" selected>混合模式（先公式后拟合）</option>
+                    <option value="fitted_first">混合模式（先拟合后公式）</option>
+                </select>
+            </div>
+            <div class="goal-input-box">
+                <label for="newSchemeNameInput">方案名称：</label>
+                <input type="text" id="newSchemeNameInput" placeholder="例如：航线效益混合测算体系" autocomplete="off">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px;">
+                <button class="reset-btn" id="newTreeSchemeCancelBtn"
+                    style="padding: 8px 18px; font-size: 13px;">取消</button>
+                <button class="ai-copilot-btn" id="newTreeSchemeConfirmBtn" style="padding: 8px 24px;">创建并开始编排</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 指标体系方案明细查看弹窗 -->
+    <div class="modal-overlay" id="schemeDetailModal">
+        <div class="compare-modal compare-modal-wide">
+            <div class="compare-modal-header">
+                <div>
+                    <h3 id="schemeDetailTitle">指标体系方案明细</h3>
+                    <div id="schemeDetailSub" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;"></div>
+                </div>
+                <button class="close-drawer-btn" id="closeSchemeDetailBtn">&times;</button>
+            </div>
+            <div class="compare-body">
+                <div class="studio-table-wrap" style="max-height:55vh; overflow:auto;">
+                    <table class="studio-table" id="schemeDetailTable">
+                        <thead>
+                            <tr>
+                                <th>指标名称</th>
+                                <th>节点类型</th>
+                                <th>业务属性</th>
+                                <th>计算公式 / 拟合方程</th>
+                                <th>R²</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schemeDetailBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button class="aux-action-btn" id="schemeDetailGoBuilderBtn">加载并编排</button>
+                <button class="ai-copilot-btn" id="schemeDetailGoCompassBtn">在经营罗盘中查看</button>
+                <button class="reset-btn" id="closeSchemeDetailBtn2"
+                    style="padding: 8px 18px; font-size: 13px;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="appDialogModal" style="z-index:3500;">
+        <div class="goal-seek-modal" style="max-width:420px; width:92vw;">
+            <div class="compare-modal-header">
+                <h3 id="appDialogTitle">确认操作</h3>
+                <button class="close-drawer-btn" id="appDialogCloseBtn">&times;</button>
+            </div>
+            <div class="compare-body" style="padding-top:8px;">
+                <p id="appDialogMessage" style="margin:0 0 12px; font-size:13.5px; color:var(--text-primary); line-height:1.5;"></p>
+                <input type="text" id="appDialogInput" style="display:none; width:100%; padding:8px 10px; border:1px solid var(--border-color); border-radius:8px; font-size:13px; box-sizing:border-box;" />
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button class="reset-btn" id="appDialogCancelBtn" style="padding:8px 16px; font-size:13px;">取消</button>
+                <button class="ai-copilot-btn" id="appDialogOkBtn" style="padding:8px 18px; font-size:13px;">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="kbViewerModal" style="z-index:3200;">
+        <div class="compare-modal" style="max-width:860px; width:94vw; max-height:86vh; display:flex; flex-direction:column;">
+            <div class="compare-modal-header">
+                <div>
+                    <h3>本地规则问答库</h3>
+                    <div id="kbViewerSub" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">大模型在线问答自动沉淀，断网或未配置 Key 时按相似度自动检索复用</div>
+                </div>
+                <button class="close-drawer-btn" id="closeKbViewerBtn">&times;</button>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; margin:10px 0 12px; flex-wrap:wrap;">
+                <input type="text" id="kbSearchInput" class="faq-search-input" style="max-width:none; flex:1;" placeholder="搜索问题或回答关键词...">
+                <select id="kbModuleFilter" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:12.5px;">
+                    <option value="">全部模块</option>
+                    <option value="data">数据助手</option>
+                    <option value="tree">指标体系</option>
+                    <option value="calc">经营测算</option>
+                    <option value="report">报告助手</option>
+                    <option value="workflow">流程领航</option>
+                    <option value="general">通用问答</option>
+                </select>
+            </div>
+            <div id="kbViewerList" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; max-height:52vh; padding-right:4px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px;">
+                <button type="button" class="reset-btn" id="clearAllKbInModalBtn" style="padding:7px 14px; font-size:12.5px;">清空全部</button>
+                <button type="button" class="ai-copilot-btn" id="closeKbViewerBtn2" style="padding:7px 18px; font-size:13px;">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="js/engine.js?v=20261207s"></script>
+    <script src="js/agent/knowledge.js?v=20261207zl"></script>
+    <script src="js/agent/llmClient.js?v=20261207o"></script>
+    <script src="js/aiAgent.js?v=20261207zl"></script>
+    <script src="js/dupontCase.js?v=20261207o"></script>
+    <script src="js/cases.js?v=20261207o"></script>
+    <script src="js/routeCases.js?v=20261207o"></script>
+    <script src="js/app.js?v=20261207zh"></script>
+</body>
+
+</html>
