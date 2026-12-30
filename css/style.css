@@ -5636,6 +5636,38 @@ body:not(.landing-mode) #landingView {
     border-color: #1a3c5e;
 }
 
+.ai-tool-trace {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 11.5px;
+}
+.ai-tool-trace summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #1e3a8a;
+    user-select: none;
+}
+.ai-tool-trace-body {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ai-trace-step {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+.ai-trace-meta, .ai-trace-res {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 2px;
+    word-break: break-all;
+}
 @media (max-width: 760px) {
     .ai-config-row-3 {
         grid-template-columns: 1fr;

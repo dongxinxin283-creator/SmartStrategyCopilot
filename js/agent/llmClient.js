@@ -26,7 +26,7 @@
             const base = (cfg.base_url || '').trim().replace(/\/+$/, '');
             return `${base}/chat/completions`;
         }
-        async streamChat(messages, onDelta) {
+        async streamChat(messages, onDelta, opts = {}) {
             const cfg = this.getConfig();
             const body = {
                 model: cfg.model,
@@ -36,6 +36,10 @@
             };
             if (cfg.reasoning_effort) body.reasoning_effort = cfg.reasoning_effort;
             const controller = new AbortController();
+            if (opts.signal) {
+                if (opts.signal.aborted) controller.abort();
+                else opts.signal.addEventListener('abort', () => controller.abort(), { once: true });
+            }
             const timeoutMs = (Number(cfg.timeout_seconds) || 60) * 1000;
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             const resp = await fetch(this._apiUrl(), {
@@ -74,7 +78,8 @@
             const resp = await fetch('/api/llm/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(body)
+                body: JSON.stringify(body),
+                signal: opts.signal
             });
             if (!resp.ok) {
                 const err = await resp.json().catch(() => ({}));
@@ -104,6 +109,10 @@
             if (Array.isArray(opts.tools) && opts.tools.length > 0) body.tools = opts.tools;
             if (opts.tool_choice !== undefined) body.tool_choice = opts.tool_choice;
             const controller = new AbortController();
+            if (opts.signal) {
+                if (opts.signal.aborted) controller.abort();
+                else opts.signal.addEventListener('abort', () => controller.abort(), { once: true });
+            }
             const timeoutMs = (Number(cfg.timeout_seconds) || 60) * 1000;
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             const resp = await fetch(this._apiUrl(), {

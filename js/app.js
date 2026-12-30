@@ -6778,13 +6778,32 @@
             }
         });
 
+        const sendBtn = document.getElementById('aiSendBtn');
+        const stopBtn = document.getElementById('aiStopBtn');
+        const setAiBusy = (busy) => {
+            if (sendBtn) sendBtn.style.display = busy ? 'none' : '';
+            if (stopBtn) stopBtn.style.display = busy ? 'inline-flex' : 'none';
+        };
+        stopBtn?.addEventListener('click', () => {
+            aiAgent.stopGeneration();
+            setAiBusy(false);
+        });
+        document.getElementById('aiClearChatBtn')?.addEventListener('click', () => {
+            aiAgent.clearHistory();
+            setAiBusy(false);
+            const chatBody = document.getElementById('aiChatBody');
+            if (chatBody) {
+                chatBody.innerHTML = `<div class="ai-msg-bot ai-welcome-hint"><b>已开启新对话</b><br>上下文将随当前页面与数据集自动注入，可继续提问或点击「🤖 多智能体决策」。</div>`;
+            }
+        });
+
         const sendQuestion = () => {
             const input = document.getElementById('aiInput');
             const q = input?.value.trim();
             if (!q) return;
             input.value = '';
             lastResolvedContext = resolveTargetContextFromQuestion(q);
-            aiAgent.handleUserQuestion(q, engine, leafOverrides, 'aiChatBody', getAssistantExtraCtx());
+            aiAgent.handleUserQuestion(q, engine, leafOverrides, 'aiChatBody', { ...getAssistantExtraCtx(), onBusyChange: setAiBusy });
         };
         document.getElementById('aiSendBtn')?.addEventListener('click', sendQuestion);
         document.getElementById('aiInput')?.addEventListener('keydown', e => {

@@ -47,6 +47,7 @@
         constructor() {
             this.isTyping = false;
             this._typeTimer = null;
+            this._abortController = null;
             this.chatHistory = [];
             this.activeModule = 'workflow';
             this.actionHandlers = {};
@@ -251,21 +252,39 @@
             return s.trim();
         }
 
-        // 统一 agent 调用：LLM 优先，失败/未配置回退本地（支持多轮对话气泡）
+        stopGeneration() {
+            if (this._abortController) {
+                try { this._abortController.abort(); } catch (e) { /* ignore */ }
+                this._abortController = null;
+            }
+            if (this._typeTimer) {
+                clearInterval(this._typeTimer);
+                this._typeTimer = null;
+            }
+            this.isTyping = false;
+        }
+
+        clearHistory() {
+            this.stopGeneration();
+            this.chatHistory = [];
+        }
+
+        // 统一 agent 调用：LLM 优先，失败/未配置回退本地（支持多轮对话气泡 + 中断控制）
         async askAgent(roleId, engine, leafOverrides, containerId, question, extraCtx = {}) {
             const container = document.getElementById(containerId);
             const effectiveRole = roleId || this.activeModule || 'workflow';
             const role = AGENT_MODULES[effectiveRole] || AGENT_MODULES.general;
             const displayQ = question || role.name;
+            const onBusy = typeof extraCtx.onBusyChange === 'function' ? extraCtx.onBusyChange : () => {};
 
-            if (this._typeTimer) {
-                clearInterval(this._typeTimer);
-                this._typeTimer = null;
-            }
+            this.stopGeneration();
+            this._abortController = new AbortController();
+            const signal = this._abortController.signal;
 
             this._appendUserBubble(container, displayQ);
             const botBubble = this._appendBotBubble(container);
             this.isTyping = true;
+            onBusy(true);
 
             const isCompound = question ? this.isCompoundActionRequest(question) : false;
 
@@ -274,6 +293,7 @@
                 const actionReply = this.tryExecuteAction(question, engine, leafOverrides, extraCtx);
                 if (actionReply) {
                     this.isTyping = false;
+                    onBusy(false);
                     this.typewriteMarkdown(botBubble || containerId, actionReply);
                     return;
                 }
@@ -296,6 +316,7 @@
                         { role: 'user', content: userPrompt }
                     ];
                     let full = '';
+                    let executedTools = [];
                     const useProxy = typeof window !== 'undefined' && !!window.__cloudBackendReady;
                     const tools = this.getToolDefinitions(engine);
 
@@ -305,24 +326,22 @@
                                 botBubble.innerHTML = this.simpleMarkdownToHtml(`> 正在执行第 ${stepIdx} 步工具调用：\`${toolName}\`…`);
                             }
                             if (container) container.scrollTop = container.scrollHeight;
-                        }, { useProxy });
+                        }, { useProxy, signal });
                         full = loopRes.content || '';
-                        if (loopRes.executedTools && loopRes.executedTools.length > 0) {
-                            const trace = `> 已自动协同执行 ${loopRes.executedTools.length} 步操作：${loopRes.executedTools.map(t => `\`${t.name}\``).join(' → ')}\n\n`;
-                            full = trace + full;
-                        }
+                        executedTools = loopRes.executedTools || [];
                     } catch (toolErr) {
-                        // 若上游模型不支持 tools 参数，自动回退普通流式/代理对话或单步正则
+                        if (toolErr && toolErr.name === 'AbortError') throw toolErr;
                         if (isCompound && question) {
                             const singleFallback = this.tryExecuteAction(question, engine, leafOverrides, extraCtx);
                             if (singleFallback) {
                                 this.isTyping = false;
+                                onBusy(false);
                                 this.typewriteMarkdown(botBubble || containerId, singleFallback);
                                 return;
                             }
                         }
                         if (useProxy) {
-                            full = await this.proxyChat(messages);
+                            full = await this.proxyChat(messages, { signal });
                         } else {
                             await this.streamChat(messages, (delta) => {
                                 full += delta;
@@ -333,20 +352,20 @@
                                 if (container) {
                                     container.scrollTop = container.scrollHeight;
                                 }
-                            });
+                            }, { signal });
                         }
                     }
                     // 只保留最终结论：清理思考过程/推理块，并最终渲染一次
                     full = this._cleanAnswer(full);
                     if (botBubble) {
-                        botBubble.innerHTML = this.simpleMarkdownToHtml(full);
-                        botBubble.dataset.md = full; // 保存原始 Markdown，供导出对话使用
+                        const traceHtml = executedTools.length > 0 ? this._renderToolTraceHtml(executedTools) : '';
+                        botBubble.innerHTML = traceHtml + this.simpleMarkdownToHtml(full);
+                        botBubble.dataset.md = full;
                     }
                     if (container) container.scrollTop = container.scrollHeight;
                     this.chatHistory.push({ role: 'user', content: displayQ });
                     this.chatHistory.push({ role: 'assistant', content: full });
                     if (this.chatHistory.length > 8) this.chatHistory = this.chatHistory.slice(-8);
-                    // 反馈闭环：大模型回答自动入库/迭代升级，供本地规则检索复用，持续升级离线能力
                     if (full && displayQ) {
                         this.knowledge.add({
                             question: displayQ,
@@ -357,13 +376,37 @@
                         });
                     }
                     this.isTyping = false;
+                    this._abortController = null;
+                    onBusy(false);
                     return;
                 } catch (e) {
+                    if (e && e.name === 'AbortError') {
+                        if (botBubble) {
+                            const partial = botBubble.innerHTML || '';
+                            botBubble.innerHTML = (partial ? partial + '<br>' : '') + '<span style="font-size:11.5px; color:#64748b;">⏹ 已停止生成</span>';
+                        }
+                        this.isTyping = false;
+                        this._abortController = null;
+                        onBusy(false);
+                        return;
+                    }
                     fallbackPrefix = `> 大模型请求失败（${e.message}），已自动回退本地规则引擎：\n\n`;
                 }
             }
             this.isTyping = false;
+            this._abortController = null;
+            onBusy(false);
             this._askLocal(effectiveRole, engine, leafOverrides, botBubble || containerId, question, fallbackPrefix, extraCtx);
+        }
+
+        _renderToolTraceHtml(executedTools) {
+            const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const items = executedTools.map((t, idx) => {
+                const argsStr = esc(JSON.stringify(t.args || {}));
+                const resPreview = esc(String(t.result || '').replace(/\s+/g, ' ').slice(0, 120));
+                return `<div class="ai-trace-step"><b>#${idx + 1} <code>${esc(t.name)}</code></b><div class="ai-trace-meta">入参：<code>${argsStr}</code></div><div class="ai-trace-res">回执：${resPreview}</div></div>`;
+            }).join('');
+            return `<details class="ai-tool-trace"><summary>🛠️ 已协同调用 ${executedTools.length} 步工具（点击展开执行轨迹）</summary><div class="ai-tool-trace-body">${items}</div></details>`;
         }
 
         // =====================================================================
@@ -1364,7 +1407,8 @@
                 const msg = await this.llm.chatCompletion(loopMessages, {
                     tools,
                     tool_choice: 'auto',
-                    useProxy: !!opts.useProxy
+                    useProxy: !!opts.useProxy,
+                    signal: opts.signal
                 });
                 const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
                 if (toolCalls.length === 0) {
@@ -1395,7 +1439,7 @@
                 }
             }
 
-            const finalMsg = await this.llm.chatCompletion(loopMessages, { useProxy: !!opts.useProxy });
+            const finalMsg = await this.llm.chatCompletion(loopMessages, { useProxy: !!opts.useProxy, signal: opts.signal });
             return { content: finalMsg.content || '', executedTools };
         }
 

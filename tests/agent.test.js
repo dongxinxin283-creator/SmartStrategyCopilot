@@ -207,4 +207,18 @@ describe('UnifiedAIAgent - 多步 Tool Calling 编排', () => {
         assert.ok(enSummary.includes('Executive'));
         assert.ok(enSummary.includes('净利润'));
     });
+
+    it('stopGeneration / clearHistory 与 _renderToolTraceHtml 应正常工作', () => {
+        const agent = new UnifiedAIAgent();
+        agent.chatHistory.push({ role: 'user', content: 'hi' });
+        agent.clearHistory();
+        assert.equal(agent.chatHistory.length, 0);
+        assert.equal(agent.isTyping, false);
+
+        const html = agent._renderToolTraceHtml([
+            { name: 'adjust_param', args: { col: '客单价', value: 5 }, result: 'ok' }
+        ]);
+        assert.ok(html.includes('ai-tool-trace'));
+        assert.ok(html.includes('adjust_param'));
+    });
 });
