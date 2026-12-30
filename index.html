@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智策 Copilot · 企业经营因果推演中枢</title>
     <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
-    <link rel="stylesheet" href="css/style.css?v=20261230aj">
+    <link rel="stylesheet" href="css/style.css?v=20261230ak">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="lib/echarts.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
@@ -1488,7 +1488,6 @@
                 <div class="assistant-title-row">
                     <div class="assistant-title-left">
                         <h3>智策 Copilot</h3>
-                        <span class="model-pill" id="aiStatusText">本地规则</span>
                     </div>
                     <div class="assistant-head-actions">
                         <details class="agent-skills-drawer" id="agentSkillsDrawer" title="查看已挂载的可执行工具">
@@ -1502,10 +1501,13 @@
                         <button class="ai-settings-btn" id="clearAiChatBtn" title="清空对话并开启新会话">新对话</button>
                     </div>
                 </div>
+                <div class="assistant-model-row" id="aiStatusRow" role="button" tabindex="0" title="点击进入大模型配置">
+                    <span class="model-pill" id="aiStatusText">本地规则</span>
+                    <span class="assistant-model-action" id="openLlmConfigBtn2">配置模型 →</span>
+                </div>
 
                 <div class="ai-config-banner" id="aiConfigBanner" style="display:none;">
                     <span id="aiConfigBannerText">已接入大模型接口</span>
-                    <button class="ai-config-banner-btn" id="openLlmConfigBtn2">设置</button>
                 </div>
             </div>
 
@@ -1807,12 +1809,12 @@
 
     <script src="js/engine.js?v=20261230a"></script>
     <script src="js/agent/knowledge.js?v=20261230a"></script>
-    <script src="js/agent/llmClient.js?v=20261230aj"></script>
-    <script src="js/aiAgent.js?v=20261230aj"></script>
+    <script src="js/agent/llmClient.js?v=20261230ak"></script>
+    <script src="js/aiAgent.js?v=20261230ak"></script>
     <script src="js/dupontCase.js?v=20261230a"></script>
     <script src="js/cases.js?v=20261230s"></script>
     <script src="js/routeCases.js?v=20261230h"></script>
-    <script src="js/app.js?v=20261230aj"></script>
+    <script src="js/app.js?v=20261230ak"></script>
 </body>
 
 </html>

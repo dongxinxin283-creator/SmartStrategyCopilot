@@ -7359,8 +7359,9 @@
     }
 
     function initAiConfigPage() {
-        document.getElementById('openLlmConfigBtn2')?.addEventListener('click', () => switchView('ai-config'));
-        document.getElementById('aiStatusText')?.addEventListener('click', () => switchView('ai-config'));
+        document.getElementById('openLlmConfigBtn2')?.addEventListener('click', (e) => { e.stopPropagation(); switchView('ai-config'); });
+        document.getElementById('aiStatusRow')?.addEventListener('click', () => switchView('ai-config'));
+        document.getElementById('aiStatusText')?.addEventListener('click', (e) => { e.stopPropagation(); switchView('ai-config'); });
 
         document.getElementById('aiCfgVendor')?.addEventListener('change', (e) => applyLlmVendor(e.target.value));
 
@@ -7570,6 +7571,7 @@
         const configured = aiAgent.isConfigured();
         const cfg = configured ? aiAgent.getConfig() : null;
         const statusText = document.getElementById('aiStatusText');
+        const cfgBtn = document.getElementById('openLlmConfigBtn2');
         const banner = document.getElementById('aiConfigBanner');
         const pageBadge = document.getElementById('aiConfigPageBadge');
         if (statusText) {
@@ -7577,11 +7579,12 @@
             statusText.classList.toggle('is-local', !configured);
             statusText.textContent = configured
                 ? (cfg?.model ? `大模型 · ${cfg.model}` : '大模型在线')
-                : '本地规则';
+                : '本地规则模式';
             statusText.title = configured
                 ? `已接入大模型（${cfg?.model || '已配置'}），点击管理模型配置`
                 : '当前为本地规则模式，点击去配置大模型';
         }
+        if (cfgBtn) cfgBtn.textContent = configured ? '切换 / 设置 →' : '配置大模型 →';
         if (pageBadge) {
             pageBadge.textContent = configured ? '当前：大模型在线模式' : '当前：本地规则模式';
             pageBadge.className = configured ? 'pill-badge-green' : 'pill-badge-blue';
