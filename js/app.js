@@ -6377,6 +6377,13 @@
         const shell = document.querySelector('.agent-shell');
         const toggleBtn = document.getElementById('toggleAiBtn');
         if (!shell) return;
+        const isMobile = window.innerWidth <= 960;
+        if (isMobile) {
+            shell.classList.remove('ai-collapsed');
+            const pane = document.querySelector('.assistant-pane');
+            if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
         const shouldCollapse = collapse !== undefined ? collapse : !shell.classList.contains('ai-collapsed');
         shell.classList.toggle('ai-collapsed', shouldCollapse);
         if (toggleBtn) toggleBtn.style.display = shouldCollapse ? 'inline-flex' : 'none';
@@ -6649,6 +6656,14 @@
             }).join('');
         }
         renderAgentSkillsDrawer();
+        document.getElementById('agentSkillsDrawer')?.addEventListener('toggle', () => {
+            renderAgentSkillsDrawer();
+        });
+        // 桌面端默认已展开副驾时，同步顶栏按钮显隐状态
+        if (window.innerWidth > 960 && !document.querySelector('.agent-shell')?.classList.contains('ai-collapsed')) {
+            const tb = document.getElementById('toggleAiBtn');
+            if (tb) tb.style.display = 'none';
+        }
 
         document.getElementById('aiQuickMultiAgent')?.addEventListener('click', async () => {
             activateAgentModule('workflow');
