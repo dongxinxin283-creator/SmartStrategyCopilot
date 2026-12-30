@@ -91,7 +91,6 @@
         _detectKbDomain(engine) {
             if (!engine || !engine.columns || !engine.columns.length) return '';
             const h = this.inferSchemaAndTreeHeuristic(engine);
-            if (h.domain === '航运与物流') return '航运与双碳';
             if (h.domain === '通用经营分析') return '通用经营方法论';
             return h.domain || '';
         }

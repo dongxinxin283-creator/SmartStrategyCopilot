@@ -229,7 +229,7 @@ describe('UnifiedAIAgent - 多步 Tool Calling 编排', () => {
         assert.ok(stats.byDomain['金融与商业'] >= 5);
         assert.ok(stats.byDomain['医疗与健康'] >= 3);
         assert.ok(stats.byDomain['教育与文创'] >= 3);
-        assert.ok(stats.byDomain['航运与双碳'] >= 3);
+        assert.ok(stats.byDomain['航运与物流'] >= 3);
         assert.ok(stats.byDomain['生产与供应链'] >= 3);
 
         const hit = agent.knowledge.query('医院 DRG 病组盈亏平衡和床位周转率怎么算', { domain: '医疗与健康', minScore: 0.35 });
