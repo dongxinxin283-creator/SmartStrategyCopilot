@@ -221,4 +221,20 @@ describe('UnifiedAIAgent - 多步 Tool Calling 编排', () => {
         assert.ok(html.includes('ai-tool-trace'));
         assert.ok(html.includes('adjust_param'));
     });
+
+    it('KnowledgeBase 应包含 60+ 结构化跨领域条目并支持按领域检索', () => {
+        const agent = new UnifiedAIAgent();
+        const stats = agent.knowledge.getDomainStats();
+        assert.ok(stats.total >= 60);
+        assert.ok(stats.byDomain['金融与商业'] >= 5);
+        assert.ok(stats.byDomain['医疗与健康'] >= 3);
+        assert.ok(stats.byDomain['教育与文创'] >= 3);
+        assert.ok(stats.byDomain['航运与双碳'] >= 3);
+        assert.ok(stats.byDomain['生产与供应链'] >= 3);
+
+        const hit = agent.knowledge.query('医院 DRG 病组盈亏平衡和床位周转率怎么算', { domain: '医疗与健康', minScore: 0.35 });
+        assert.ok(hit && hit.entry);
+        assert.equal(hit.entry.domain, '医疗与健康');
+        assert.ok(Array.isArray(hit.entry.formulas) && hit.entry.formulas.length > 0);
+    });
 });

@@ -112,22 +112,80 @@
         { id: 'kb_preset_36', question: '库存管理：ABC-XYZ 分类、EOQ 经济订货量与安全库存怎么算？', module: 'calc', keywords: ['库存','abc','xyz','eoq','经济订货量','安全库存','周转率','动销率','呆滞库存','缺货率'], source: 'preset', answer: '### 库存管理核心方法论\n\n1. **ABC-XYZ 矩阵**：ABC 按年消耗金额划分价值等级，XYZ 按需求波动系数(CV)划分稳定性，对 AX 类高频核心品严控缺货、对 CZ 类低值波动品严控呆滞；\n2. **库存周转天数**：`DIO = 365 ÷ (营业成本 ÷ 平均库存)`，结合`动销率`与`库龄结构`定位资金沉淀；\n3. **EOQ 平衡**：在订货成本与持有成本之间寻找总成本最低的订货批量，并用安全库存缓冲交期波动。' },
         { id: 'kb_preset_37', question: '采购供应：Kraljic 矩阵、OTIF 履约率与 BOM 成本敏感性怎么分析？', module: 'calc', keywords: ['采购','kraljic','otif','准时足量','bom','物料成本','紧急采购','溢价','供应商'], source: 'preset', answer: '### 采购供应核心方法论\n\n1. **Kraljic 采购定位**：按“供应风险 × 利润影响”将物料分为战略、杠杆、瓶颈、一般四类，采取差异化谈判策略；\n2. **OTIF（准时足量履约率）**：`OTIF = 准时且足量交付订单数 ÷ 总订单数`，是衡量供应链可靠性的核心指标；\n3. **BOM 成本敏感性**：将产品总成本拆解为各关键物料单价 × 用量，利用智策单因子敏度与 Goal-Seek 识别降本杠杆最高的物料。' },
         { id: 'kb_preset_38', question: '生产制造：OEE 设备综合效率和质量成本 COQ 怎么拆解？', module: 'tree', keywords: ['oee','设备综合效率','可用率','性能率','良品率','coq','质量成本','制造','产线'], source: 'preset', answer: '### 生产制造核心方法论\n\n1. **OEE 黄金公式**：`OEE = 时间开动率(可用率) × 性能开动率(速度) × 合格品率(质量)`，世界级制造标杆通常为 85% 以上；\n2. **质量成本 COQ**：拆解为预防成本、鉴定成本、内部损失(报废返工)与外部损失(售后索赔)，优化方向是用适度预防投入换取损失成本大幅下降；\n3. **混合建模建议**：可用公式连接 `产线净收益 = 产量 × (单价 - 单位变动成本) - 质量损失`，并对`良品率`做数据拟合。' },
-        { id: 'kb_preset_39', question: '运营战略与门店管理：BCG 矩阵、预测准确率与人效怎么看？', module: 'calc', keywords: ['bcg','门店','销售预测','mape','人效','人均产值','人均利润','九宫格','离职率'], source: 'preset', answer: '### 运营战略与组织人效方法论\n\n1. **运营与门店**：通过`客流量 × 进店转化率 × 连带率 × 客单价`拆解单店营收，结合预测误差 `MAPE` 评估排班与备货准确度；\n2. **人效核心公式**：`人均利润 = (营业收入 - 营业成本 - 费用) ÷ 平均在职人数`，配合`元均薪酬产出比`评估组织效率；\n3. **人才九宫格与流失归因**：结合绩效与潜力分层，关注核心骨干离职对团队产出与隐性替换成本的冲击。' }
+        { id: 'kb_preset_39', question: '运营战略与门店管理：BCG 矩阵、预测准确率与人效怎么看？', module: 'calc', domain: '通用经营方法论', category: '公式拆解', tags: ['门店', '人效', 'BCG'], formulas: ['单店营收 = 客流量 × 进店转化率 × 连带率 × 客单价', '人均利润 = (营业收入 - 营业成本 - 费用) ÷ 平均在职人数'], keywords: ['bcg','门店','销售预测','mape','人效','人均产值','人均利润','九宫格','离职率'], source: 'preset', answer: '### 运营战略与组织人效方法论\n\n1. **运营与门店**：通过`客流量 × 进店转化率 × 连带率 × 客单价`拆解单店营收，结合预测误差 `MAPE` 评估排班与备货准确度；\n2. **人效核心公式**：`人均利润 = (营业收入 - 营业成本 - 费用) ÷ 平均在职人数`，配合`元均薪酬产出比`评估组织效率；\n3. **人才九宫格与流失归因**：结合绩效与潜力分层，关注核心骨干离职对团队产出与隐性替换成本的冲击。' },
+        { id: 'kb_preset_40', question: '商业银行净息差（NIM）、生息资产收益率与不良贷款率（NPL）怎么拆解？', module: 'tree', domain: '金融与商业', category: '指标口径', tags: ['银行', '净息差', '风控'], formulas: ['净利息收入 = 生息资产平均余额 × 净息差(NIM)', '风险调整后收益(RAROC) = (净利息收入 + 中收 - 营业费用 - 预期损失) ÷ 经济资本'], keywords: ['银行','净息差','nim','不良贷款率','npl','拨备覆盖率','生息资产','raroc','存款成本'], source: 'preset', answer: '### 商业银行核心经营与风控拆解\n\n1. **盈利核心**：`净利息收入 = 生息资产规模 × (生息资产收益率 - 付息负债成本率)`；\n2. **资产质量**：关注`不良贷款率(NPL)`与`拨备覆盖率`，信用成本上升会直接吞噬拨备前利润；\n3. **建模建议**：可用公式搭建「净利息收入 + 手续费净收入 - 业务及管理费 - 信用减值损失 = 税前利润」，并对`不良生成率`做宏观/行业因子拟合。' },
+        { id: 'kb_preset_41', question: '保险业务综合成本率（COR）与承保利润如何测算？', module: 'calc', domain: '金融与商业', category: '公式拆解', tags: ['保险', '赔付率', '承保利润'], formulas: ['综合成本率(COR) = 满期赔付率 + 综合费用率', '承保利润 = 已赚保费 × (1 - 综合成本率)'], keywords: ['保险','综合成本率','cor','赔付率','费用率','已赚保费','承保利润','退保率','续保率'], source: 'preset', answer: '### 保险业务核心测算模型\n\n1. **盈亏生命线**：`综合成本率(COR) = 满期赔付率 + 综合费用率`，低于 `100%` 代表实现承保盈利；\n2. **利润拆解**：`承保利润 = 已赚保费 × (1 - COR)`，总利润再叠加投资收益；\n3. **推演应用**：在智策中可锁定赔付率刚性区间，反推「手续费及佣金率」压降空间以实现 COR 达标。' },
+        { id: 'kb_preset_42', question: 'SaaS 与订阅制业务的核心指标（ARR、NRR、LTV/CAC）怎么联动？', module: 'tree', domain: '金融与商业', category: '公式拆解', tags: ['SaaS', '订阅制', 'NRR'], formulas: ['期末ARR = 期初ARR + 新增ARR + 增购ARR - 流失ARR - 缩减ARR', 'NRR = (期初ARR + 增购 - 流失 - 缩减) ÷ 期初ARR'], keywords: ['saas','arr','mrr','nrr','净留存率','ltv','cac','订阅','增购','流失'], source: 'preset', answer: '### SaaS 订阅制增长飞轮模型\n\n1. **净留存率（NRR）**：衡量老客户盘子的内生增长能力，优秀企业级 SaaS 通常 `NRR > 110%`；\n2. **单位经济效益**：`LTV = (客单价ARPA × 毛利率) ÷ 客户流失率`，需满足 `LTV / CAC ≥ 3` 且回本周期 < 12 个月；\n3. **智能建树提示**：用公式连接 ARR 四大变动项，将`增购率`与`流失率`设为拟合节点关联产品活跃度。' },
+        { id: 'kb_preset_43', question: '零售与电商全渠道模型（GMV、坪效、动销率、退货率）怎么搭建？', module: 'tree', domain: '金融与商业', category: '公式拆解', tags: ['零售', '电商', 'GMV'], formulas: ['GMV = 流量(UV) × 转化率 × 客单价', '净毛利 = GMV × (1 - 退货率) × 毛利率 - 履约与营销费用'], keywords: ['零售','电商','gmv','坪效','动销率','连带率','退货率','客单价','转化率'], source: 'preset', answer: '### 零售与电商全渠道拆解\n\n1. **线上漏斗**：`净销售额 = 访客数 × 支付转化率 × 客单价 × (1 - 退货率)`；\n2. **线下门店**：`坪效 = 门店销售额 ÷ 营业面积`，核心抓手为`进店率 × 成交率 × 连带率`；\n3. **常见误区**：高促销拉高 GMV 但同步抬升退货率与广告费率，建议以**净贡献毛利**作为北极星指标。' },
+        { id: 'kb_preset_44', question: '现金流与营运资金安全（FCF、速动比率、利息保障倍数）怎么看？', module: 'calc', domain: '金融与商业', category: '风控合规', tags: ['现金流', 'FCF', '偿债能力'], formulas: ['自由现金流(FCF) = 经营活动现金流净额 - 资本性支出(CapEx)', '利息保障倍数 = 息税前利润(EBIT) ÷ 利息费用'], keywords: ['现金流','fcf','自由现金流','速动比率','流动比率','利息保障倍数','营运资金','偿债'], source: 'preset', answer: '### 企业现金流与偿债安全评估\n\n1. **造血能力**：`自由现金流(FCF) = 经营性现金流净额 - 资本开支`，持续为正代表企业具备内生扩张与分红底气；\n2. **短期偿债**：`速动比率 = (流动资产 - 存货) ÷ 流动负债`，通常以 `≥ 1` 为安全线；\n3. **预警应用**：在周期对比中同步监控利润增长与经营性现金流，防范“账面盈利但现金失血”。' },
+        { id: 'kb_preset_45', question: '医院运营效率与 DRG 病组盈亏平衡（床位周转、药占比、住院日）怎么算？', module: 'tree', domain: '医疗与健康', category: '指标口径', tags: ['医院', 'DRG', '床位周转'], formulas: ['床位周转次数 = 出院人数 ÷ 平均开放床位数', 'DRG单病组结余 = DRG医保支付标准 - 实际次均住院费用'], keywords: ['医院','drg','dip','床位周转率','平均住院日','药占比','耗占比','次均费用','医保'], source: 'preset', answer: '### 医院运营与 DRG/DIP 控费模型\n\n1. **资源周转**：缩短`平均住院日`可直接提升`床位周转率`，在床位固定下放大有效服务人次；\n2. **成本结构**：重点监控`药占比`、`耗占比`与`检查检验占比`，`DRG结余 = 支付标准 - (药品 + 耗材 + 检查 + 医疗服务成本)`；\n3. **混合建模**：医保支付标准与成本项用公式闭环，住院日缩短对成本的非线性节约可用 GBDT/多项式拟合。' },
+        { id: 'kb_preset_46', question: '门诊与互联网医疗服务漏斗（复诊率、候诊时长、医生人效）怎么分析？', module: 'calc', domain: '医疗与健康', category: '拟合选型', tags: ['门诊', '复诊率', '候诊时长'], formulas: ['门诊收入 = 接诊人次 × 门诊次均费用', '医生日均接诊量 = 有效接诊工时 ÷ 单次平均问诊时长'], keywords: ['门诊','复诊率','候诊时长','接诊量','互联网医疗','挂号','随访','患者满意度'], source: 'preset', answer: '### 门诊与互联网医疗服务效率模型\n\n1. **服务漏斗**：`有效营收 = 挂号人次 × 到诊率 × (首诊 + 复诊) × 次均费用`；\n2. **体验与留存非线性拟合**：`候诊时长`超过阈值（如 30 分钟）会导致`患者满意度`与`复诊率`陡峭下滑，适合用 **GBDT 或分段多项式**捕捉拐点；\n3. **反推应用**：可设定「复诊率提升 5%」目标，反推候诊时长压缩与随访触达频次的最佳组合。' },
+        { id: 'kb_preset_47', question: '健康体检与康养机构经营模型（到检率、加项率、设备利用率）怎么拆解？', module: 'tree', domain: '医疗与健康', category: '公式拆解', tags: ['体检', '康养', '加项率'], formulas: ['体检营收 = 预约人数 × 到检率 × (基础套餐价 + 客均加项金额)'], keywords: ['体检','康养','到检率','加项率','设备利用率','会员续费','检后管理'], source: 'preset', answer: '### 体检与康养机构经营拆解\n\n1. **量价公式**：`体检总收入 = 预约人次 × 到检率 × (套餐单价 + 加项均价)`；\n2. **产能瓶颈**：大型影像设备（CT/MRI）的`有效开机率`与`人均检查耗时`决定了高峰期接待上限；\n3. **增长杠杆**：通过检后阳性追踪与慢病管理提升`加项率`和`年度复购率`，通常比盲目扩门店边际利润更高。' },
+        { id: 'kb_preset_48', question: '职业教育与在线课程运营（试听转化率、完课率、续费率、满班率）怎么看？', module: 'tree', domain: '教育与文创', category: '指标口径', tags: ['教育', '完课率', '续费率'], formulas: ['课程净营收 = 线索量 × 试听转化率 × 客单价 × (1 - 退费率) + 在读学员 × 续费率 × 续费单价'], keywords: ['教育','课程','试听','转化率','完课率','续费率','退费率','满班率','助教'], source: 'preset', answer: '### 教育与在线课程全链路模型\n\n1. **核心漏斗**：前端看`线索 → 试听 → 付费转化率`，后端看`完课率 → 续费率 → 退费率`；\n2. **关键驱动关系**：`完课率`与`助教答疑响应时长`往往是`续费率`与`转介绍率`的最强先导指标（建议做拟合节点）；\n3. **盈利关键**：小班课/线下班需重点监控`满班率`，满班率过低会导致师资固定成本摊销急剧上升。' },
+        { id: 'kb_preset_49', question: '文化创意与数字内容变现（内容 ROI、付费渗透率、ARPPU）如何评估？', module: 'calc', domain: '教育与文创', category: '公式拆解', tags: ['文创', '内容ROI', 'ARPPU'], formulas: ['内容净收益 = 曝光量 × 点击率 × 付费渗透率 × ARPPU - 制作与宣发成本', '内容ROI = 累计版权及衍生收入 ÷ 制作宣发总投入'], keywords: ['文创','内容','roi','付费渗透率','arppu','ip','版权','长尾','宣发'], source: 'preset', answer: '### 文创与数字内容变现模型\n\n1. **变现公式**：`直接营收 = 活跃用户(MAU) × 付费率 × ARPPU`，叠加 IP 授权与衍生品长尾收益；\n2. **成本风险**：制作成本多为前期沉没固定成本，需通过 CVP 本量利测算`盈亏平衡付费用户数`；\n3. **拟合提示**：宣发投放对流量的拉动存在明显边际递减，推荐使用对数（log）或幂律（power）拟合。' },
+        { id: 'kb_preset_50', question: '文旅景区与演艺场馆收益管理（入园人次、二次消费、承载饱和度）怎么分析？', module: 'tree', domain: '教育与文创', category: '拟合选型', tags: ['文旅', '二次消费', '饱和度'], formulas: ['景区总营收 = 入园人次 × (门票均价 + 客均二次消费)', '二次消费占比 = (餐饮 + 住宿 + 文创 + 演艺) ÷ 总营收'], keywords: ['文旅','景区','演艺','入园人次','二次消费','承载量','饱和度','客单价','淡旺季'], source: 'preset', answer: '### 文旅景区与场馆收益管理\n\n1. **收入结构转型**：成熟景区应重点提升`二次消费占比`（文创、沉浸式演艺、餐饮住宿），摆脱单一门票依赖；\n2. **拥堵非线性拐点**：`客流饱和度`超过 85% 时，游客体验下降反而会压低`二次消费转化率`，适合用二次多项式或 GBDT 拟合；\n3. **高频时效**：文旅数据建议按**日度/节假日粒度**导入，便于捕捉周末与天气波动规律。' },
+        { id: 'kb_preset_51', question: '航运航线单箱效益与航速-油耗非线性拟合怎么建模？', module: 'tree', domain: '航运与双碳', category: '混合建模', tags: ['航运', '单箱效益', '油耗拟合'], formulas: ['航线毛利 = 重箱量 × 单箱运价 - (燃油成本 + 港口使费 + 集装箱及驳船费 + 固定船期成本)', '主机日油耗 ≈ k × 航速³'], keywords: ['航运','航线','单箱','运价','重箱','空箱','航速','油耗','三次方','满载率'], source: 'preset', answer: '### 航运航线效益与航速-油耗建模\n\n1. **财务主干（纯公式）**：`航线收益 = 重箱量 × 加权单箱运价 + 滞期/附加费 - 燃油费 - 港使费 - 变动箱管费 - 固定租金`；\n2. **物理非线性（拟合节点）**：船舶主机油耗近似与**航速的三次方**成正比，建议将`燃油单耗`设为多项式或幂律拟合节点，自变量选`平均航速`与`载重吨/满载率`；\n3. **决策应用**：通过目标反推测算“降速省油 vs 准班率/运力周转”的最优经济航速。' },
+        { id: 'kb_preset_52', question: '航运双碳与 CII 碳强度评级、EEOI 及降速减碳经济性怎么测算？', module: 'calc', domain: '航运与双碳', category: '指标口径', tags: ['双碳', 'CII', 'EEOI', '碳税'], formulas: ['碳排放量 = Σ(各燃料消耗吨数 × 对应碳排放因子)', 'EEOI = 总CO₂排放量 ÷ (载货量 × 航行海里)'], keywords: ['双碳','cii','eeoi','碳强度','碳排放','岸电','生物燃料','eu ets','碳税','减碳'], source: 'preset', answer: '### 航运双碳（CII / EEOI）与减碳经济性\n\n1. **核心排放公式**：`总碳排 = 重油消耗 × 3.114 + 轻油消耗 × 3.206`（按 IMO 标准排放因子）；\n2. **强度指标**：`CII = 年总CO₂排放 ÷ (船舶DWT × 年航行海里)`，决定船舶 A-E 评级；`EEOI` 则反映实际载货运输碳效率；\n3. **绿色经济平衡**：在指标树中可将`碳配额成本（如 EU ETS）`纳入总成本，联动评估「主机降速」「靠泊接岸电」「掺烧生物燃料」的综合净收益。' },
+        { id: 'kb_preset_53', question: '港口码头与多式联运效率（泊位周转、桥吊效率、集疏运准点率）怎么拆解？', module: 'tree', domain: '航运与双碳', category: '指标口径', tags: ['港口', '桥吊效率', '多式联运'], formulas: ['单船在泊时间 = 装卸总箱量 ÷ (投入桥吊数 × 桥吊台时效率) + 辅助作业时间'], keywords: ['港口','码头','泊位','桥吊','台时效率','多式联运','堆存期','集疏运','周转'], source: 'preset', answer: '### 港口与多式联运效率模型\n\n1. **装卸效率**：`桥吊台时效率（Moves/Hour）`与`泊位利用率`直接决定船舶在泊等待成本与码头吞吐上限；\n2. **场站周转**：`重箱平均堆存期`过长会占用堆场容量并降低翻箱效率；\n3. **优化路径**：将`在泊总成本`与`装卸效率/准点率`联动，识别是设备故障、拖车调度还是海关放行导致的瓶颈。' },
+        { id: 'kb_preset_54', question: '离散与流程制造单件成本拆解（材料定额、人工工时、良率损耗）怎么建树？', module: 'tree', domain: '生产与供应链', category: '公式拆解', tags: ['制造', '单件成本', '良率'], formulas: ['单件总成本 = (单件材料定额成本 + 直接人工 + 变动制造费用) ÷ 综合良率 + 固定制造费用分摊'], keywords: ['单件成本','材料定额','工时','制造费用','良率','废品率','离散制造','流程制造','bom'], source: 'preset', answer: '### 制造业单件完全成本与良率杠杆\n\n1. **良率放大效应**：`合格品单件成本 = 投入总成本 ÷ (投产量 × 综合良率)`，良率每损失 1%，材料与工时成本会被同步放大；\n2. **标准成本差异**：可拆解为`材料价格差异`、`材料用量差异`、`人工效率差异`与`产能利用率差异`；\n3. **反推实战**：在 Goal-Seek 中对比“压降原料采购价 3%”与“提升良率 1.5%”对单件毛利的真实贡献。' },
+        { id: 'kb_preset_55', question: '双碳工厂与能源管理（单位产值能耗、峰谷电价排产、绿电占比）怎么优化？', module: 'calc', domain: '生产与供应链', category: '指标口径', tags: ['能耗', '峰谷电价', '绿电'], formulas: ['综合能源成本 = 峰时用电量×峰价 + 平时用电量×平价 + 谷时用电量×谷价 + 燃气/蒸汽费用', '单位产值能耗 = 综合能耗(tce) ÷ 工业总产值'], keywords: ['能耗','峰谷电价','排产','绿电','光伏','余热回收','双碳工厂','tce','度电成本'], source: 'preset', answer: '### 工厂能源成本与双碳优化模型\n\n1. **分时电价杠杆**：高耗能工序向`谷电/平电时段`迁移，可在不减少产量的前提下直接压降 15%~30% 电费；\n2. **绿电与碳排**：提高厂区屋顶光伏自发自用率与绿电采购比例，既降度电成本又降低产品碳足迹；\n3. **数据粒度**：能源优化建议导入**小时级或班次级**数据以精准捕捉峰谷切换效果。' },
+        { id: 'kb_preset_56', question: '物流履约与冷链运输（满载率、空驶率、单票成本、温控损耗）怎么分析？', module: 'tree', domain: '生产与供应链', category: '公式拆解', tags: ['物流', '冷链', '满载率'], formulas: ['单票履约成本 = (干线运费 + 支线配送费 + 仓内操作费) ÷ 妥投单量 + 货损赔付均摊'], keywords: ['物流','冷链','满载率','空驶率','单票成本','温控','损耗率','准时达','妥投'], source: 'preset', answer: '### 物流履约与冷链成本模型\n\n1. **干线效率**：`单公里分摊成本 = 单车发车成本 ÷ (核载吨位 × 满载率)`，同时紧盯`返程空驶率`；\n2. **冷链质控**：`温控达标率`直接决定生鲜/医药货损率，可用拟合节点量化温差波动对损耗率的非线性冲击；\n3. **平衡点**：高时效履约会抬升班次密度并拉低满载率，可用多情景对比寻找“准时率 vs 单票成本”帕累托最优。' },
+        { id: 'kb_preset_57', question: '什么时候该用机器学习拟合（GBDT / 岭回归 / 多项式）？如何避免黑盒误用？', module: 'tree', domain: '通用经营方法论', category: '拟合选型', tags: ['GBDT', '岭回归', '拟合选型'], formulas: ['优先顺序：严格会计恒等式 > 单调可解释参数拟合(OLS/岭回归/幂律) > 非线性分段拟合(GBDT)'], keywords: ['机器学习','gbdt','岭回归','多项式','黑盒','拟合选型','过拟合','样本量'], source: 'preset', answer: '### 算法选型与防黑盒误用原则\n\n1. **能用公式绝不用拟合**：收入=单价×销量这类确定性关系必须用公式节点，保证 0 误差闭环；\n2. **样本量 < 15 期**：优先用简单线性、岭回归或带 AICc 惩罚的候选模型，切忌强行上高次多项式或复杂树模型；\n3. **存在明显阈值/拐点**（如候诊超时流失、饱和度拥堵、航速三次方功耗）且样本较充足时，启用 **GBDT** 或二次多项式，并用 80/20 测试集 RMSE 把关。' },
+        { id: 'kb_preset_58', question: '多重共线性（VIF > 10）会带来什么问题？系统如何处理？', module: 'data', domain: '通用经营方法论', category: '指标口径', tags: ['VIF', '共线性', '特征选择'], formulas: ['VIF_j = 1 ÷ (1 - R_j²)'], keywords: ['共线性','vif','膨胀因子','相关性','特征选择','岭回归','符号反转'], source: 'preset', answer: '### 多重共线性（VIF）诊断与处理\n\n1. **危害**：当两个自变量高度相关（如同时放入“总箱量”和“重箱量”，|r| ≥ 0.95 或 VIF > 10）时，普通 OLS 回归系数会剧烈抖动甚至出现**正负号反转**，导致归因与调参失真；\n2. **平台处理**：数据体检与 `computeFeatureVIF` 会自动标出共线对与高 VIF 特征，建议**删去冗余衍生列**，或选用带 L2 正则化的**岭回归（Ridge）**稳定系数。' },
+        { id: 'kb_preset_59', question: '目标反推（Goal-Seek）与多智能体协同决策（4 Agent Pipeline）各自适用什么场景？', module: 'workflow', domain: '平台指南', category: '归因与反推', tags: ['Goal-Seek', '多智能体', '协同决策'], formulas: ['多智能体接力：数据体检Agent → 跨领域建树与数学验真Agent → 组合反推Agent → 反思审计Agent'], keywords: ['目标反推','goal-seek','多智能体','pipeline','4个agent','反思审计','适用场景'], source: 'preset', answer: '### 目标反推 vs 多智能体协同决策\n\n1. **目标反推（Goal-Seek）**：适用于**指标树已建好、目标明确**（如“净利润提升 8%”），需要快速算出单个或一组参数的可行调整幅度与边界约束；\n2. **多智能体协同决策**：适用于**刚导入新表或需要全链路无人驾驶**：4 个专业 Agent 自动接力完成「数据体检 → 跨领域语义建树与公式数学验真 → 组合达标反推 → 反思审计与可信度评级」，一步输出可落地的决策方案。' },
+        { id: 'kb_preset_60', question: '高频时效性数据（日度/小时级）与低频月度数据在建模和归因上有什么区别？', module: 'data', domain: '通用经营方法论', category: '指标口径', tags: ['高频数据', '时效性', '日度', '小时级'], formulas: ['周期对比建议：同星期/同时段可比窗口对比，剔除日历脉冲噪声'], keywords: ['高频','时效性','日度','小时级','月度','季节性','周期波动','噪声'], source: 'preset', answer: '### 高频时效性数据建模与归因要点\n\n1. **离散系数（CV）往往更大**：日度/小时级数据受工作日、周末、节假日或班次切换影响大，反推时建议适当收窄上下界或结合移动窗口观察；\n2. **对比基准选择**：做周期变动对比时，优先选择**同比上周同日**或**同类型工作日**，避免把周末效应误判为经营恶化；\n3. **口径注意**：高频数据做跨日累加选 `汇总（sum）`，看单日效率/单价/良率选 `均值（mean）`。' }
     ];
+
+    function inferPresetMeta(p) {
+        if (p.domain && p.category) return { domain: p.domain, category: p.category, tags: p.tags || [], formulas: p.formulas || [] };
+        const id = p.id || '';
+        const q = String(p.question || '');
+        let domain = p.domain || '平台指南';
+        let category = p.category || '操作指引';
+        if (id === 'kb_preset_28' || id === 'kb_preset_33' || /杜邦|roe|ccc|cvp|pvm|银行|保险|现金流/i.test(q)) {
+            domain = '金融与商业';
+            category = '公式拆解';
+        } else if (id === 'kb_preset_34' || id === 'kb_preset_35') {
+            domain = '通用经营方法论';
+            category = '公式拆解';
+        } else if (id === 'kb_preset_36' || id === 'kb_preset_37' || id === 'kb_preset_38') {
+            domain = '生产与供应链';
+            category = '公式拆解';
+        } else if (p.module === 'data') {
+            category = '指标口径';
+        } else if (p.module === 'tree') {
+            category = '建模规范';
+        } else if (p.module === 'calc' || p.module === 'report') {
+            category = '归因与反推';
+        } else if (p.module === 'general') {
+            category = /安全|脱敏/.test(q) ? '风控合规' : '操作指引';
+        }
+        return { domain, category, tags: p.tags || [], formulas: p.formulas || [] };
+    }
 
     class KnowledgeBase {
         constructor() {
             this.entries = this._load();
-            const existingIds = new Set(this.entries.map(e => e.id));
+            const existingMap = new Map(this.entries.map(e => [e.id, e]));
             const t = now();
-            let added = false;
+            let changed = false;
             DEFAULT_PRESETS.forEach(p => {
-                if (!existingIds.has(p.id)) {
-                    this.entries.push({ ...p, keywords: extractSummaryKeywords(p.question, p.answer), createdAt: t, updatedAt: t });
-                    added = true;
+                const meta = inferPresetMeta(p);
+                const kw = extractSummaryKeywords(p.question, [p.answer, ...(meta.tags || []), ...(meta.formulas || [])].join(' '));
+                const existing = existingMap.get(p.id);
+                if (!existing) {
+                    this.entries.push({ ...p, ...meta, keywords: kw, createdAt: t, updatedAt: t });
+                    changed = true;
+                } else if (!existing.domain || !existing.category) {
+                    existing.domain = existing.domain || meta.domain;
+                    existing.category = existing.category || meta.category;
+                    existing.tags = (existing.tags && existing.tags.length) ? existing.tags : meta.tags;
+                    existing.formulas = (existing.formulas && existing.formulas.length) ? existing.formulas : meta.formulas;
+                    existing.keywords = Array.from(new Set([...(existing.keywords || []), ...kw]));
+                    changed = true;
                 }
             });
-            if (added) this._persist();
+            if (changed) this._persist();
         }
         _load() {
             try {
@@ -199,6 +257,10 @@
                 question: qText,
                 answer: item.answer || '',
                 module: qMod,
+                domain: item.domain || '通用经营方法论',
+                category: item.category || '沉淀问答',
+                tags: Array.isArray(item.tags) ? item.tags : [],
+                formulas: Array.isArray(item.formulas) ? item.formulas : [],
                 northStarCol: item.northStarCol || '',
                 intent: item.intent || '',
                 keywords: kw,
@@ -238,9 +300,21 @@
             const helpfulTotal = this.entries.reduce((s, e) => s + (e.helpfulCount || 0), 0);
             return { total, totalHits, upgradedCount, helpfulTotal };
         }
+        getDomainStats() {
+            const byDomain = {};
+            const byCategory = {};
+            for (const e of this.entries) {
+                const d = e.domain || '未分类';
+                const c = e.category || '其他';
+                byDomain[d] = (byDomain[d] || 0) + 1;
+                byCategory[c] = (byCategory[c] || 0) + 1;
+            }
+            return { total: this.entries.length, byDomain, byCategory };
+        }
         query(question, opts = {}) {
             const minScore = opts.minScore !== undefined ? opts.minScore : 0.4;
             const module = opts.module;
+            const domain = opts.domain;
             const rawQ = String(question || '').trim().toLowerCase();
             const q = tokenize(question);
             let best = null, bestRank = minScore, bestSim = 0;
@@ -253,7 +327,8 @@
                     ? 1
                     : fuzzyScore(q, e.keywords || [], rawQ, e.question);
                 if (sim < minScore) continue;
-                const boost = 1 + Math.min(0.25, (e.hitCount || 0) * 0.03 + (e.helpfulCount || 0) * 0.08) - Math.min(0.3, (e.unhelpfulCount || 0) * 0.15);
+                const domainBoost = (domain && e.domain === domain) ? 1.12 : 1;
+                const boost = domainBoost * (1 + Math.min(0.25, (e.hitCount || 0) * 0.03 + (e.helpfulCount || 0) * 0.08) - Math.min(0.3, (e.unhelpfulCount || 0) * 0.15));
                 const rank = sim * boost;
                 if (rank > bestRank || (sim === 1 && bestSim < 1)) {
                     bestRank = rank;

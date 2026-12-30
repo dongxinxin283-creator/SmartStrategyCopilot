@@ -7383,13 +7383,23 @@
             if (!listEl) return;
             const q = (document.getElementById('kbSearchInput')?.value || '').trim().toLowerCase();
             const mod = document.getElementById('kbModuleFilter')?.value || '';
+            const dom = document.getElementById('kbDomainFilter')?.value || '';
             const all = aiAgent.knowledge ? aiAgent.knowledge.getAll() : [];
             const filtered = all.filter(e => {
                 if (mod && e.module !== mod) return false;
+                if (dom && (e.domain || '未分类') !== dom) return false;
                 if (!q) return true;
-                return (e.question || '').toLowerCase().includes(q) || (e.answer || '').toLowerCase().includes(q);
+                const hay = [
+                    e.question || '',
+                    e.answer || '',
+                    e.domain || '',
+                    e.category || '',
+                    ...(e.tags || []),
+                    ...(e.formulas || [])
+                ].join(' ').toLowerCase();
+                return hay.includes(q);
             });
-            if (subEl) subEl.textContent = `共 ${all.length} 条沉淀规则${filtered.length !== all.length ? ` · 当前筛选 ${filtered.length} 条` : ''}（断网或未配置 Key 时按相似度检索复用）`;
+            if (subEl) subEl.textContent = `共 ${all.length} 条结构化规则${filtered.length !== all.length ? ` · 当前筛选 ${filtered.length} 条` : ''}（覆盖 7 大领域，离线按相似度自动检索复用）`;
             if (filtered.length === 0) {
                 listEl.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:32px 12px;">暂无匹配的问答规则</div>';
                 return;
@@ -7398,19 +7408,27 @@
             const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             listEl.innerHTML = filtered.map(e => {
                 const modName = modLabels[e.module] || e.module || '通用';
+                const domName = e.domain || '平台指南';
+                const catName = e.category || '';
+                const formulas = Array.isArray(e.formulas) && e.formulas.length
+                    ? `<div style="margin:4px 0 6px; padding:4px 8px; background:#eef2ff; border-radius:6px; font-size:11.5px; color:#3730a3; font-family:ui-monospace,Consolas,monospace;">📐 ${e.formulas.map(esc).join(' ｜ ')}</div>`
+                    : '';
                 const ansPreview = String(e.answer || '').slice(0, 260) + (String(e.answer || '').length > 260 ? '...' : '');
                 return `
                     <div style="border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; background:#f8fafc;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
-                            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <div style="display:flex; align-items:center; gap:6px; min-width:0; flex-wrap:wrap;">
+                                <span class="pill-badge-green" style="flex-shrink:0;">${esc(domName)}</span>
+                                ${catName ? `<span class="pill-badge-blue" style="flex-shrink:0; opacity:0.85;">${esc(catName)}</span>` : ''}
                                 <span class="pill-badge-blue" style="flex-shrink:0;">${esc(modName)}</span>
-                                <strong style="font-size:13px; color:var(--navy-deep); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(e.question || '未命名问答')}</strong>
+                                <strong style="font-size:13px; color:var(--navy-deep);">${esc(e.question || '未命名问答')}</strong>
                             </div>
                             <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
                                 <span style="font-size:11px; color:var(--text-muted);">${esc(e.updatedAt || e.createdAt || '')}</span>
                                 <button type="button" class="reset-btn" data-kb-del="${esc(e.id)}" style="padding:2px 8px; font-size:11px;">删除</button>
                             </div>
                         </div>
+                        ${formulas}
                         <details>
                             <summary style="font-size:12px; color:#475569; cursor:pointer; user-select:none;">${esc(ansPreview)}</summary>
                             <pre style="margin:8px 0 0; padding:8px 10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:6px; font-size:11.5px; white-space:pre-wrap; word-break:break-word; max-height:220px; overflow:auto;">${esc(e.answer || '')}</pre>
@@ -7436,6 +7454,7 @@
         document.getElementById('closeKbViewerBtn')?.addEventListener('click', () => toggleModal('kbViewerModal', false));
         document.getElementById('closeKbViewerBtn2')?.addEventListener('click', () => toggleModal('kbViewerModal', false));
         document.getElementById('kbSearchInput')?.addEventListener('input', renderKbViewerList);
+        document.getElementById('kbDomainFilter')?.addEventListener('change', renderKbViewerList);
         document.getElementById('kbModuleFilter')?.addEventListener('change', renderKbViewerList);
         document.getElementById('clearAllKbInModalBtn')?.addEventListener('click', async () => {
             const cnt = aiAgent.knowledge ? aiAgent.knowledge.getAll().length : 0;
