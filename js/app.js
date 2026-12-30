@@ -25,7 +25,8 @@
     let currentView = 'ds-list';
     let dsExploreNeedsSelection = false;
     let treeDesignNeedsSelection = false;
-    let activeDsExploreTab = 'profile';
+    let activeDsExploreTab = 'charts';
+    const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     let activeTreeStep = 1;
     let leafOverrides = {};
     let schemes = [];            // 经营测算情景 [{ id, name, treeSchemeId, overrides, result, savedAt }]
@@ -236,6 +237,8 @@
         if (!hasData) return;
 
         renderDatasetInfoHeader();
+        renderDsAiInsightBar();
+        initDsExploreTabs();
         renderMetricMetaTable('datasetMetaTableBody', true);
         renderDatasetProfile();
         renderTrendCompare();
@@ -479,22 +482,64 @@
         }
     }
 
-    // 首页底部：渲染内置案例卡片（单个案例不再单独放按钮，统一用右上角「一键加载全部案例」）
+    const LANDING_DOMAIN_ORDER = [
+        { name: '财务管理', icon: '💼' },
+        { name: '商业与营销', icon: '📈' },
+        { name: '医疗与健康', icon: '🏥' },
+        { name: '教育与文创', icon: '🎓' },
+        { name: '航运与物流', icon: '🚢' },
+        { name: '运营与供应链', icon: '⚙️' }
+    ];
+
+    // 首页底部：以 6 个高对比度行业领域胶囊收尾（不铺案例卡片），点击即可进入对应领域
     function renderLandingCases() {
         const grid = document.getElementById('landingCaseGrid');
         if (!grid) return;
         const cases = getAllZhiceCases();
-        grid.innerHTML = cases.map(c => `
-            <div class="l-case-card">
-                <div class="l-case-head">
-                    <h3>${c.title}</h3>
-                </div>
-                <p>${c.desc}</p>
-            </div>
-        `).join('');
-        document.getElementById('loadAllCasesBtn')?.addEventListener('click', () => {
-            loadAllCases();
+
+        // 清理旧的筛选栏与展开按钮（如有）
+        document.getElementById('landingCaseFilterBar')?.remove();
+        document.getElementById('landingCaseToggleWrap')?.remove();
+
+        const domainNames = LANDING_DOMAIN_ORDER.map(d => d.name);
+        cases.forEach(c => {
+            const cat = c.category || '其他领域';
+            if (!domainNames.includes(cat)) domainNames.push(cat);
         });
+
+        grid.innerHTML = domainNames.map(cat => {
+            const list = cases.filter(c => (c.category || '其他领域') === cat);
+            if (list.length === 0) return '';
+            const meta = LANDING_DOMAIN_ORDER.find(d => d.name === cat) || { icon: '📊' };
+            return `
+                <button type="button" class="l-domain-capsule" data-domain-jump="${cat}" title="点击载入并查看「${cat}」领域案例">
+                    <span class="l-domain-ico">${meta.icon}</span>
+                    <span class="l-domain-name">${cat}</span>
+                    <span class="l-domain-cnt">${list.length}</span>
+                </button>
+            `;
+        }).join('');
+
+        grid.querySelectorAll('[data-domain-jump]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetCat = btn.getAttribute('data-domain-jump');
+                loadAllCases();
+                const hit = datasets.find(d => (d.category || inferDatasetCategory(d)) === targetCat);
+                if (hit) activateDataset(hit.id);
+                document.body.classList.remove('landing-mode');
+                switchView('ds-list');
+            });
+        });
+
+        const loadAllBtn = document.getElementById('loadAllCasesBtn');
+        if (loadAllBtn && !loadAllBtn._bound) {
+            loadAllBtn._bound = true;
+            loadAllBtn.addEventListener('click', () => {
+                loadAllCases();
+                document.body.classList.remove('landing-mode');
+                switchView('ds-list');
+            });
+        }
     }
 
     // 平台首页：进入工作台 / 返回首页
@@ -1398,10 +1443,13 @@
     function getAllZhiceCases() {
         const list = [];
         if (window.DUPONT_CASE) {
-            list.push(Object.assign({}, window.DUPONT_CASE, { id: 'dupont', title: '杜邦分析', tag: '纯公式', desc: 'ROE 杜邦三层拆解，层层归因驱动净资产收益率' }));
+            list.push(Object.assign({}, window.DUPONT_CASE, { id: 'dupont', category: '财务管理', title: '杜邦分析', tag: '纯公式', desc: 'ROE 杜邦三层拆解，层层归因驱动净资产收益率' }));
         }
-        if (window.ROUTE_COMP_CASE) list.push(window.ROUTE_COMP_CASE);
-        if (window.ROUTE_FIT_CASE) list.push(window.ROUTE_FIT_CASE);
+        if (window.ROUTE_COMP_CASE) list.push(Object.assign({}, window.ROUTE_COMP_CASE, { category: '航运与物流' }));
+        if (window.ROUTE_FIT_CASE) list.push(Object.assign({}, window.ROUTE_FIT_CASE, { category: '航运与物流' }));
+        if (Array.isArray(window.EXTRA_ZHICE_CASES)) {
+            window.EXTRA_ZHICE_CASES.forEach(c => list.push(c));
+        }
         return list;
     }
 
@@ -1447,9 +1495,42 @@
             progressIdx: doneVis[doneIdx] || doneIdx,
             updatedAt: now
         };
+        let initialReports = Array.isArray(caseDef.savedReports) ? JSON.parse(JSON.stringify(caseDef.savedReports)) : [];
+        if (initialReports.length === 0 && engine.northStarCol) {
+            try {
+                const baseRes = engine.evaluateTree({});
+                const baseNS = baseRes.northStarValue;
+                const leaves = engine.getLeafColumns();
+                const baseVals = engine.getBaseValues();
+                const impacts = leaves.map(leaf => {
+                    const v0 = baseVals[leaf];
+                    const dv = Math.abs(v0) > 1e-6 ? v0 * 0.1 : 1;
+                    const ns1 = engine.evaluateTree({ [leaf]: v0 + dv }).northStarValue;
+                    return { name: leaf, delta: ns1 - baseNS };
+                }).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+                const targetNS = baseNS * 1.05;
+                const combined = engine.solveCombinedGoalSeek(targetNS, 5);
+                let simMd = `### 参数联动敏度分析 · ${caseDef.tree.name}\n\n- **北极星指标**：\`${engine.northStarCol}\`（当前基准 **${fmtCol(baseNS, engine.northStarCol)}**）\n`;
+                if (impacts.length > 0) {
+                    simMd += `\n| 底层因子 | +10% 变动对北极星影响 |\n|---|---|\n`;
+                    impacts.slice(0, 6).forEach(x => { simMd += `| ${x.name} | ${x.delta >= 0 ? '+' : ''}${fmtNs(x.delta)} |\n`; });
+                }
+                let goalMd = `### 目标达标反推（+5%） · ${caseDef.tree.name}\n\n- 基准 **${fmtNs(baseNS)}** → 目标 **${fmtNs(targetNS)}**（${combined.feasible ? '可达标' : `仍差 ${fmtNs(combined.remaining)}`}）\n`;
+                if (combined.steps && combined.steps.length > 0) {
+                    goalMd += `\n| 指标 | 建议调整 | 对目标贡献 |\n|---|---|---|\n`;
+                    combined.steps.forEach(s => { goalMd += `| ${s.leafName} | ${s.change >= 0 ? '+' : ''}${fmt(s.change)} | ${s.contribution >= 0 ? '+' : ''}${fmtNs(s.contribution)} |\n`; });
+                }
+                initialReports = [
+                    { id: 'rp_sim_' + Date.now() + '_1', name: `参数联动敏度 · ${caseDef.tree.name}`, createdAt: now, type: 'sim', treeSchemeId: ts.id, treeSchemeName: ts.name, markdown: simMd },
+                    { id: 'rp_goal_' + Date.now() + '_2', name: `目标达标反推 · ${caseDef.tree.name}`, createdAt: now, type: 'goal', treeSchemeId: ts.id, treeSchemeName: ts.name, markdown: goalMd }
+                ];
+            } catch (e) { /* ignore report gen error */ }
+        }
+
         return {
-            id: 'ds_' + Date.now(),
+            id: 'ds_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: caseDef.name,
+            category: caseDef.category || '',
             headers: caseDef.headers,
             rows: caseRows,
             timeCol: caseDef.timeCol,
@@ -1460,7 +1541,7 @@
             treeSchemes: [ts],
             activeTreeSchemeId: ts.id,
             schemes: [],
-            savedReports: Array.isArray(caseDef.savedReports) ? caseDef.savedReports : [],
+            savedReports: initialReports,
             isBuiltin: true,
             autoScenarios: Array.isArray(caseDef.autoScenarios) ? caseDef.autoScenarios : [],
             updatedAt: now
@@ -1507,7 +1588,7 @@
         }
     }
 
-    function loadAllCases() {
+    function loadAllCases(silent = false) {
         const cases = getAllZhiceCases();
         let loaded = 0, existed = 0;
         const fresh = [];
@@ -1519,7 +1600,7 @@
                 fresh.push(newDs);
                 loaded++;
             } catch (err) {
-                showToast(`载入「${caseDef.name}」失败：${err.message}`, 'error');
+                if (!silent) showToast(`载入「${caseDef.name}」失败：${err.message}`, 'error');
             }
         });
         if (loaded === 0 && existed === 0) return;
@@ -1527,7 +1608,7 @@
         renderDatasetList();
         const firstDs = fresh[0] || datasets.find(d => d.name === cases[0].name);
         if (firstDs) activateDataset(firstDs.id);
-        showToast(`已加载内置案例（新增 ${loaded} 个，已存在 ${existed} 个）`, 'success');
+        if (!silent) showToast(`已加载内置案例（新增 ${loaded} 个，已存在 ${existed} 个）`, 'success');
     }
 
     // 自动为杜邦案例生成三类经营测算报告（周期对比 / 参数联动 / 目标反推）
@@ -2311,22 +2392,143 @@
         renderDsExploreFlat();
     }
 
+    function inferDatasetCategory(ds) {
+        if (ds && ds.category) return ds.category;
+        const matchedCase = getAllZhiceCases().find(c => c.name === (ds && ds.name));
+        if (matchedCase && matchedCase.category) return matchedCase.category;
+        const text = `${(ds && ds.name) || ''} ${((ds && ds.headers) || []).join(' ')}`;
+        if (/患者|复诊|门诊|候诊|医疗|科室|体检|随访/.test(text)) return '医疗与健康';
+        if (/学员|课程|完课|试听|文创|教育|训练营|播放/.test(text)) return '教育与文创';
+        if (/航线|箱量|船油|驳船|拖轮|引航|共舱/.test(text)) return '航运与物流';
+        if (/OEE|库存|缺货|采购|OTIF|门店|产线/.test(text)) return '运营与供应链';
+        if (/杜邦|ROE|CVP|CCC|现金|净资产/.test(text)) return '财务管理';
+        if (/GMV|零售|CLV|营销|转化|渠道/.test(text)) return '商业与营销';
+        return '通用经营';
+    }
+
+    function initDsExploreTabs() {
+        const bar = document.getElementById('dsExploreTabBar');
+        if (!bar) return;
+        const applyTab = (tabName) => {
+            activeDsExploreTab = tabName;
+            bar.querySelectorAll('[data-explore-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-explore-tab') === tabName);
+            });
+            document.querySelectorAll('.ds-explore-pane').forEach(pane => {
+                pane.style.display = pane.getAttribute('data-explore-pane') === tabName ? 'block' : 'none';
+            });
+            if (tabName === 'charts') {
+                setTimeout(() => {
+                    chartInstances.dist?.resize();
+                    chartInstances.trend?.resize();
+                }, 40);
+            }
+        };
+        if (!bar._bound) {
+            bar._bound = true;
+            bar.querySelectorAll('[data-explore-tab]').forEach(btn => {
+                btn.addEventListener('click', () => applyTab(btn.getAttribute('data-explore-tab') || 'charts'));
+            });
+        }
+        applyTab(activeDsExploreTab);
+    }
+
+    function renderDsAiInsightBar() {
+        const bar = document.getElementById('dsAiInsightBar');
+        if (!bar) return;
+        if (!engine || !engine.columns || engine.columns.length === 0) {
+            bar.style.display = 'none';
+            return;
+        }
+        const dsObj = datasets.find(d => d.id === activeDatasetId);
+        const domain = dsObj ? inferDatasetCategory(dsObj) : '通用经营';
+        const volatileCnt = engine.columns.filter(c => Math.abs(c.mean) > 1e-6 && (c.std / Math.abs(c.mean)) > 0.35).length;
+        const vifs = typeof engine.computeFeatureVIF === 'function' ? engine.computeFeatureVIF(engine.columns.slice(0, 8).map(c => c.name)) : [];
+        const highVifCnt = vifs.filter(v => v.highCollinearity).length;
+        const alerts = [];
+        if (volatileCnt > 0) alerts.push(`<b>${volatileCnt}</b> 项高波动指标`);
+        if (highVifCnt > 0) alerts.push(`<b>${highVifCnt}</b> 项强共线特征`);
+        const alertText = alerts.length > 0 ? `发现 ${alerts.join('、')}` : '数据分布健康，未发现显著共线或异常波动';
+        bar.style.display = 'flex';
+        bar.innerHTML = `
+            <div>
+                <span style="font-weight:800;">🤖 智能体主动体检（${escHtml(domain)}）：</span>
+                <span>共 <b>${engine.rawData.length}</b> 期 × <b>${engine.columns.length}</b> 个指标，${alertText}。</span>
+            </div>
+            <button type="button" class="ai-copilot-btn" id="dsExploreRunMaBtn" style="padding:5px 12px; font-size:12px;">一键多智能体决策 →</button>
+        `;
+        document.getElementById('dsExploreRunMaBtn')?.addEventListener('click', () => {
+            document.querySelector('.agent-shell')?.classList.remove('ai-collapsed');
+            document.getElementById('aiQuickMultiAgent')?.click();
+        });
+    }
+
+    let activeDsListDomain = '全部';
+    let dsListSearchQuery = '';
+
     function renderDatasetList() {
         const tbody = document.getElementById('datasetListTableBody');
         if (!tbody) return;
 
+        const chipsEl = document.getElementById('dsDomainFilterChips');
+        const searchEl = document.getElementById('dsListSearchInput');
+        if (searchEl && !searchEl._bound) {
+            searchEl._bound = true;
+            searchEl.addEventListener('input', () => {
+                dsListSearchQuery = (searchEl.value || '').trim().toLowerCase();
+                renderDatasetList();
+            });
+        }
+
+        const domainCounts = { '全部': datasets.length };
+        const orderedDomains = ['全部', '财务管理', '商业与营销', '医疗与健康', '教育与文创', '航运与物流', '运营与供应链'];
+        datasets.forEach(ds => {
+            const cat = inferDatasetCategory(ds);
+            domainCounts[cat] = (domainCounts[cat] || 0) + 1;
+            if (!orderedDomains.includes(cat)) orderedDomains.push(cat);
+        });
+        if (chipsEl) {
+            chipsEl.innerHTML = orderedDomains
+                .filter(d => d === '全部' || (domainCounts[d] || 0) > 0)
+                .map(d => `<button type="button" class="ds-domain-chip${activeDsListDomain === d ? ' active' : ''}" data-ds-domain="${d}">${d} (${domainCounts[d] || 0})</button>`)
+                .join('');
+            chipsEl.querySelectorAll('[data-ds-domain]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeDsListDomain = btn.getAttribute('data-ds-domain') || '全部';
+                    renderDatasetList();
+                });
+            });
+        }
+
         if (datasets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:28px;">暂无已保存的数据集。请点击右上角「+ 新建数据」导入 Excel / CSV 文件。</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:28px;">暂无已保存的数据集。请点击右上角「+ 新建数据」导入 Excel / CSV 文件。</td></tr>';
             return;
         }
 
-        const sortedDatasets = [...datasets].sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt));
+        const sortedDatasets = [...datasets]
+            .filter(ds => {
+                const cat = inferDatasetCategory(ds);
+                if (activeDsListDomain !== '全部' && cat !== activeDsListDomain) return false;
+                if (dsListSearchQuery) {
+                    const hay = `${ds.name || ''} ${cat}`.toLowerCase();
+                    if (!hay.includes(dsListSearchQuery)) return false;
+                }
+                return true;
+            })
+            .sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt));
+
+        if (sortedDatasets.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:24px;">当前筛选条件下没有匹配的数据集。</td></tr>';
+            return;
+        }
         tbody.innerHTML = sortedDatasets.map(ds => {
             const schemeCnt = Array.isArray(ds.treeSchemes) ? ds.treeSchemes.length : 0;
             const metricCnt = Math.max(0, (ds.headers || []).length - 1);
+            const domainLabel = inferDatasetCategory(ds);
             return `
-                <tr data-dsid="${ds.id}">
-                    <td style="font-weight:700;">${ds.name}</td>
+                <tr data-dsid="${escHtml(ds.id)}">
+                    <td style="font-weight:700;">${escHtml(ds.name)}</td>
+                    <td><span class="l-case-tag" style="background:#eef2ff; color:#1e40af; border-color:#c7d2fe;">${escHtml(domainLabel)}</span></td>
                     <td class="tabular-num">${ds.rows.length} 期</td>
                     <td>${ds.timeCol || '时间'}</td>
                     <td><span class="pill-badge-green">${GRAIN_LABELS[ds.timeGrain] || '按月'}</span></td>
@@ -2389,6 +2591,10 @@
                 ? parsed.activeDatasetId
                 : datasets[0].id;
             activateDataset(targetId);
+        } else if (datasets.length === 0 && !cloudBackendReady) {
+            // 纯静态部署/首次打开且本地无缓存时，自动载入全部内置案例，真正开箱即用
+            loadAllCases(true);
+            return;
         }
         renderDatasetList();
         renderCloudStatus();
@@ -4499,6 +4705,39 @@
 
         document.getElementById('backToReportListBtn')?.addEventListener('click', () => switchView('calc-compare'));
         document.getElementById('backtrackReportBtn')?.addEventListener('click', backtrackReport);
+        document.getElementById('reportDetailEnSummaryBtn')?.addEventListener('click', async () => {
+            const contentEl = document.getElementById('reportDetailContent');
+            if (!contentEl) return;
+            const btn = document.getElementById('reportDetailEnSummaryBtn');
+            const prevText = btn ? btn.textContent : '';
+            if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
+            try {
+                const rawMd = contentEl.dataset.rawMd || activeReportMarkdown || contentEl.innerText || '';
+                const enMd = await aiAgent.generateEnglishPitchSummary(rawMd, engine, !!window.__cloudBackendReady);
+                let box = document.getElementById('reportEnSummaryBox');
+                if (!box) {
+                    box = document.createElement('div');
+                    box.id = 'reportEnSummaryBox';
+                    box.className = 'en-pitch-summary-box';
+                    contentEl.insertBefore(box, contentEl.firstChild);
+                }
+                box.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <span style="font-size:12px; font-weight:800; color:#1e3a8a;">🌐 English Executive Pitch Summary</span>
+                        <button type="button" class="aux-action-btn" id="copyEnSummaryBtn" style="padding:3px 10px; font-size:11px;">复制英文摘要</button>
+                    </div>
+                    <div>${aiAgent.simpleMarkdownToHtml(enMd)}</div>
+                `;
+                document.getElementById('copyEnSummaryBtn')?.addEventListener('click', () => {
+                    navigator.clipboard?.writeText(enMd).then(() => showToast('英文摘要已复制到剪贴板', 'success')).catch(() => {});
+                });
+                showToast('已生成英文执行摘要', 'success');
+            } catch (e) {
+                showToast('生成英文摘要失败：' + e.message, 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = prevText || '🌐 英文摘要 (EN)'; }
+            }
+        });
         document.getElementById('reportDetailExportPdfBtn')?.addEventListener('click', printExecutiveReport);
     }
 
@@ -5029,6 +5268,118 @@
         if (nameEl) nameEl.textContent = engine.northStarCol || '-';
         if (baseEl) baseEl.textContent = fmtCol(baseNS, engine.northStarCol);
         if (inputEl) inputEl.value = Number((baseNS * 1.1).toFixed(2));
+        renderGoalConstraints();
+    }
+
+    const goalConstraintsByScheme = {};
+
+    function getGoalConstraintStore() {
+        const key = calcTreeSchemeId || activeDatasetId || '_default';
+        if (!goalConstraintsByScheme[key]) {
+            goalConstraintsByScheme[key] = { locked: {}, bounds: {} };
+        }
+        return goalConstraintsByScheme[key];
+    }
+
+    function updateGoalConstraintsSummary() {
+        const sumEl = document.getElementById('goalConstraintsSummary');
+        if (!sumEl) return;
+        const store = getGoalConstraintStore();
+        const lockedCount = Object.values(store.locked).filter(Boolean).length;
+        const boundCount = Object.values(store.bounds).filter(b => b && (b.min !== '' && b.min !== undefined || b.max !== '' && b.max !== undefined)).length;
+        if (lockedCount === 0 && boundCount === 0) {
+            sumEl.textContent = '默认历史区间 · 无锁定';
+        } else {
+            const parts = [];
+            if (lockedCount > 0) parts.push(`已锁定 ${lockedCount} 项`);
+            if (boundCount > 0) parts.push(`自定义区间 ${boundCount} 项`);
+            sumEl.textContent = parts.join(' · ');
+        }
+    }
+
+    function getActiveGoalConstraints() {
+        const store = getGoalConstraintStore();
+        const locked = {};
+        Object.keys(store.locked).forEach(k => { if (store.locked[k]) locked[k] = true; });
+        const bounds = {};
+        Object.keys(store.bounds).forEach(k => {
+            const b = store.bounds[k];
+            if (!b) return;
+            const entry = {};
+            if (b.min !== '' && b.min !== undefined && Number.isFinite(Number(b.min))) entry.min = Number(b.min);
+            if (b.max !== '' && b.max !== undefined && Number.isFinite(Number(b.max))) entry.max = Number(b.max);
+            if (entry.min !== undefined || entry.max !== undefined) bounds[k] = entry;
+        });
+        return { locked, bounds };
+    }
+
+    function renderGoalConstraints() {
+        const tbody = document.getElementById('goalConstraintsBody');
+        if (!tbody) return;
+        const leaves = engine.getLeafColumns();
+        const baseVals = engine.getBaseValues();
+        const store = getGoalConstraintStore();
+
+        if (leaves.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:14px;">暂无底层可调指标</td></tr>';
+            updateGoalConstraintsSummary();
+            return;
+        }
+
+        tbody.innerHTML = leaves.map(leaf => {
+            const b = engine.getLeafBounds(leaf, baseVals);
+            const isLocked = !!store.locked[leaf];
+            const custom = store.bounds[leaf] || {};
+            const minVal = custom.min !== undefined ? custom.min : '';
+            const maxVal = custom.max !== undefined ? custom.max : '';
+            return `<tr>
+                <td style="text-align:center;">
+                    <input type="checkbox" data-gc-lock="${leaf}" ${isLocked ? 'checked' : ''}>
+                </td>
+                <td><b>${leaf}</b></td>
+                <td class="tabular-num">${fmt(b.baseVal)}</td>
+                <td class="tabular-num" style="color:var(--text-muted);">${fmt(b.lo)} ~ ${fmt(b.hi)}</td>
+                <td><input type="number" step="any" class="modern-input tabular-num" style="width:110px; padding:4px 8px; font-size:12px;" data-gc-min="${leaf}" placeholder="${fmt(b.lo)}" value="${minVal}"></td>
+                <td><input type="number" step="any" class="modern-input tabular-num" style="width:110px; padding:4px 8px; font-size:12px;" data-gc-max="${leaf}" placeholder="${fmt(b.hi)}" value="${maxVal}"></td>
+            </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('[data-gc-lock]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const leaf = cb.getAttribute('data-gc-lock');
+                store.locked[leaf] = cb.checked;
+                updateGoalConstraintsSummary();
+            });
+        });
+        tbody.querySelectorAll('[data-gc-min]').forEach(inp => {
+            inp.addEventListener('input', () => {
+                const leaf = inp.getAttribute('data-gc-min');
+                store.bounds[leaf] = store.bounds[leaf] || {};
+                store.bounds[leaf].min = inp.value;
+                updateGoalConstraintsSummary();
+            });
+        });
+        tbody.querySelectorAll('[data-gc-max]').forEach(inp => {
+            inp.addEventListener('input', () => {
+                const leaf = inp.getAttribute('data-gc-max');
+                store.bounds[leaf] = store.bounds[leaf] || {};
+                store.bounds[leaf].max = inp.value;
+                updateGoalConstraintsSummary();
+            });
+        });
+
+        const resetBtn = document.getElementById('resetGoalConstraintsBtn');
+        if (resetBtn && !resetBtn._bound) {
+            resetBtn._bound = true;
+            resetBtn.addEventListener('click', () => {
+                const cur = getGoalConstraintStore();
+                cur.locked = {};
+                cur.bounds = {};
+                renderGoalConstraints();
+                showToast('已重置为默认历史区间约束', 'info');
+            });
+        }
+        updateGoalConstraintsSummary();
     }
 
     function executeAllGoalSeekPage() {
@@ -5049,7 +5400,8 @@
         const gapPct = Math.abs(baseNS) > 1e-6 ? (gap / Math.abs(baseNS)) * 100 : null;
         const leaves = engine.getLeafColumns();
 
-        const results = engine.solveAllGoalSeekToTarget(targetVal);
+        const constraints = getActiveGoalConstraints();
+        const results = engine.solveAllGoalSeekToTarget(targetVal, constraints);
         const tbody = document.getElementById('goalSeekAllBody');
         if (!tbody) return;
 
@@ -5123,7 +5475,8 @@
         const targetVal = parseFloat(document.getElementById('goalPageTargetInput')?.value);
         if (isNaN(targetVal)) return showToast('请输入有效的北极星目标达标值', 'warn');
 
-        const result = engine.solveCombinedGoalSeek(targetVal);
+        const constraints = getActiveGoalConstraints();
+        const result = engine.solveCombinedGoalSeek(targetVal, 6, constraints);
         lastCombinedGoalResult = result;
         if (!lastGoalSeekResult || Math.abs(lastGoalSeekResult.targetVal - targetVal) > 1e-9) {
             lastGoalSeekResult = {
@@ -5723,7 +6076,10 @@
         const metaEl = document.getElementById('reportDetailMeta');
         if (metaEl) metaEl.textContent = `应用指标体系：${r._schemeName || r.treeSchemeName || '-'} · 所属数据集：${r._dsName || '-'} · 保存时间：${r.createdAt || '-'}`;
         const content = document.getElementById('reportDetailContent');
-        if (content) content.innerHTML = aiAgent.simpleMarkdownToHtml(r.markdown || '');
+        if (content) {
+            content.innerHTML = aiAgent.simpleMarkdownToHtml(r.markdown || '');
+            content.dataset.rawMd = r.markdown || '';
+        }
         activeReportMarkdown = r.markdown || null;
         activeReportName = r.name || '';
     }
@@ -6278,6 +6634,82 @@
             lastResolvedContext = { explicit: false, datasetName: (datasets.find(d => d.id === activeDatasetId)?.name || engine.northStarCol || '-'), schemeName: getSchemeNameById(calcTreeSchemeId || activeTreeSchemeId) };
             aiAgent.handleUserQuestion('帮我自动建树', engine, leafOverrides, 'aiChatBody', getAssistantExtraCtx());
         });
+        function renderAgentSkillsDrawer() {
+            const listEl = document.getElementById('agentSkillsList');
+            if (!listEl || typeof aiAgent.getToolDefinitions !== 'function') return;
+            const tools = aiAgent.getToolDefinitions(engine);
+            listEl.innerHTML = tools.map(t => {
+                const fn = t.function || {};
+                const desc = String(fn.description || '').split('。')[0];
+                return `<div class="agent-skill-item"><code>${fn.name}</code><span>${desc}</span></div>`;
+            }).join('');
+        }
+        renderAgentSkillsDrawer();
+
+        document.getElementById('aiQuickMultiAgent')?.addEventListener('click', async () => {
+            activateAgentModule('workflow');
+            ensureLatestDatasetAndScheme();
+            if (!engine || !engine.columns || engine.columns.length === 0) {
+                showToast('请先载入或导入一个数据集', 'warn');
+                return;
+            }
+            const chatBody = document.getElementById('aiChatBody');
+            if (chatBody) {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'ai-msg-user';
+                userDiv.textContent = '🤖 启动多智能体协同决策（跨领域识别 → 建模验真 → 反推 → 反思审计）';
+                chatBody.appendChild(userDiv);
+            }
+            const pipeCard = document.createElement('div');
+            pipeCard.className = 'ai-msg-bot ma-pipeline-card';
+            const stageMap = {};
+            const renderPipe = () => {
+                const rows = [1, 2, 3, 4].map(step => {
+                    const st = stageMap[step] || { step, agentName: ['🔍 数据体检 Agent', '🌲 语义建模与验真 Agent', '⚡ 推演与反推决策 Agent', '🛡️ 反思与审计 Agent'][step - 1], status: 'pending', summary: '等待接力…' };
+                    const badge = st.status === 'done' ? '<span class="ma-badge done">完成</span>' : (st.status === 'running' ? '<span class="ma-badge running">推理中</span>' : '<span class="ma-badge pending">待命</span>');
+                    return `<div class="ma-stage-row ${st.status}"><div class="ma-stage-head"><span>${st.agentName}</span>${badge}</div><div class="ma-stage-sum">${st.summary}</div></div>`;
+                }).join('');
+                pipeCard.innerHTML = `<div class="ma-pipe-title">多智能体协同工作流</div>${rows}<div class="ma-pipe-result"></div>`;
+                if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+            };
+            if (chatBody) chatBody.appendChild(pipeCard);
+            renderPipe();
+
+            try {
+                const hasExistingTree = !!(engine.northStarCol && engine.nodes[engine.northStarCol] && engine.nodes[engine.northStarCol].type !== 'leaf');
+                const res = await aiAgent.runMultiAgentPipeline(engine, leafOverrides, {
+                    skipTreeBuild: hasExistingTree,
+                    constraints: typeof getActiveGoalConstraints === 'function' ? getActiveGoalConstraints() : null,
+                    onProgress: (st) => {
+                        stageMap[st.step] = st;
+                        renderPipe();
+                    }
+                });
+                if (!hasExistingTree && typeof saveTreeSchemeFromEngine === 'function') {
+                    saveTreeSchemeFromEngine(`智能体构建 · ${res.domain}`, true);
+                }
+                const resultEl = pipeCard.querySelector('.ma-pipe-result');
+                if (resultEl) {
+                    resultEl.innerHTML = aiAgent.simpleMarkdownToHtml(res.markdown);
+                }
+                const now = new Date().toLocaleString('zh-CN', { hour12: false });
+                savedReports.unshift({
+                    id: 'rp_ma_' + Date.now(),
+                    name: `多智能体协同决策 · ${res.domain} (${res.northStarCol})`,
+                    createdAt: now,
+                    type: 'multi_agent',
+                    treeSchemeId: calcTreeSchemeId || activeTreeSchemeId,
+                    treeSchemeName: getSchemeNameById(calcTreeSchemeId || activeTreeSchemeId),
+                    markdown: res.markdown
+                });
+                persistReportState();
+                renderSavedReportList();
+                if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+                showToast('多智能体协同决策完成，报告已归档', 'success');
+            } catch (err) {
+                showToast(`多智能体执行失败：${err.message}`, 'error');
+            }
+        });
         document.getElementById('aiQuickAutopilot')?.addEventListener('click', () => {
             activateAgentModule('workflow');
             ensureLatestDatasetAndScheme();
@@ -6292,6 +6724,27 @@
                 `• **已生成报告**：周期变动对比报告、参数联动测算报告、目标达标反推报告（共 3 份）\n\n` +
                 `已切换至「**经营测算报告**」中心，可逐一查看详情或导出 PDF。`
             );
+        });
+
+        const sendTopbarQuestion = () => {
+            const topInput = document.getElementById('topbarAiQuickInput');
+            const q = topInput ? topInput.value.trim() : '';
+            document.querySelector('.agent-shell')?.classList.remove('ai-collapsed');
+            if (!q) {
+                document.getElementById('aiQuickMultiAgent')?.click();
+                return;
+            }
+            topInput.value = '';
+            const mainInput = document.getElementById('aiInput');
+            if (mainInput) mainInput.value = q;
+            document.getElementById('aiSendBtn')?.click();
+        };
+        document.getElementById('topbarAiQuickBtn')?.addEventListener('click', sendTopbarQuestion);
+        document.getElementById('topbarAiQuickInput')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendTopbarQuestion();
+            }
         });
 
         const sendQuestion = () => {
@@ -6620,7 +7073,9 @@
                 return `### 目标达标反推\n\n请先选择「测算所用体系方案」。`;
             }
             const baseNS = engine.evaluateTree({}).northStarValue;
-            const targetVal = parseTargetValue(question, baseNS);
+            const targetVal = (extraCtx && Number.isFinite(Number(extraCtx.targetVal)))
+                ? Number(extraCtx.targetVal)
+                : parseTargetValue(question, baseNS);
             if (targetVal === null) {
                 return `### 目标达标反推\n\n请告诉我目标，例如「目标提升 5%」或「目标达到 15 亿」。`;
             }
@@ -6652,7 +7107,9 @@
                 return `### 组合达标\n\n请先选择「测算所用体系方案」。`;
             }
             const baseNS = engine.evaluateTree({}).northStarValue;
-            const targetVal = parseTargetValue(question, baseNS);
+            const targetVal = (extraCtx && Number.isFinite(Number(extraCtx.targetVal)))
+                ? Number(extraCtx.targetVal)
+                : parseTargetValue(question, baseNS);
             if (targetVal === null) {
                 return `### 组合达标\n\n请告诉我目标，例如「目标提升 5%，生成组合达标方案」。`;
             }

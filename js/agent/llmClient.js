@@ -67,22 +67,61 @@
                 }
             }
         }
-        async proxyChat(messages) {
+        async proxyChat(messages, opts = {}) {
+            const body = { messages };
+            if (Array.isArray(opts.tools) && opts.tools.length > 0) body.tools = opts.tools;
+            if (opts.tool_choice !== undefined) body.tool_choice = opts.tool_choice;
             const resp = await fetch('/api/llm/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages })
+                body: JSON.stringify(body)
             });
             if (!resp.ok) {
                 const err = await resp.json().catch(() => ({}));
                 throw new Error(err.error || ('HTTP ' + resp.status));
             }
             const data = await resp.json();
+            if (opts.raw) return data;
             const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
             if (!content) throw new Error('大模型返回为空');
             return content;
         }
+        async chatCompletion(messages, opts = {}) {
+            if (opts.useProxy) {
+                const data = await this.proxyChat(messages, { ...opts, raw: true });
+                const msg = data.choices && data.choices[0] && data.choices[0].message;
+                if (!msg) throw new Error('大模型返回格式异常');
+                return msg;
+            }
+            const cfg = this.getConfig();
+            const body = {
+                model: cfg.model,
+                messages,
+                temperature: typeof cfg.temperature === 'number' ? cfg.temperature : 0.2,
+                stream: false
+            };
+            if (cfg.reasoning_effort) body.reasoning_effort = cfg.reasoning_effort;
+            if (Array.isArray(opts.tools) && opts.tools.length > 0) body.tools = opts.tools;
+            if (opts.tool_choice !== undefined) body.tool_choice = opts.tool_choice;
+            const controller = new AbortController();
+            const timeoutMs = (Number(cfg.timeout_seconds) || 60) * 1000;
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            const resp = await fetch(this._apiUrl(), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${cfg.api_key}` },
+                body: JSON.stringify(body),
+                signal: controller.signal
+            }).finally(() => clearTimeout(timer));
+            if (!resp.ok) {
+                const errText = await resp.text().catch(() => '');
+                throw new Error(`LLM 请求失败 HTTP ${resp.status}${errText ? ': ' + errText.slice(0, 200) : ''}`);
+            }
+            const data = await resp.json();
+            const msg = data.choices && data.choices[0] && data.choices[0].message;
+            if (!msg) throw new Error('大模型返回格式异常');
+            return msg;
+        }
     }
 
     global.LlmClient = LlmClient;
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

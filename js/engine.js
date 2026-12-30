@@ -600,6 +600,16 @@
                     return `${targetCol} ≈ ${f(coeffs[0])} ${coeffs[1] >= 0 ? '+' : '-'} ${f(Math.abs(coeffs[1]))} × asinh(${xCol})`;
                 case 'signed_sqrt':
                     return `${targetCol} ≈ ${f(coeffs[0])} ${coeffs[1] >= 0 ? '+' : '-'} ${f(Math.abs(coeffs[1]))} × √|${xCol}|`;
+                case 'gbdt': {
+                    const m = fit.gbdtModel;
+                    if (!m) return 0;
+                    let y = m.basePred || 0;
+                    const trees = m.trees || [];
+                    for (let i = 0; i < trees.length; i++) {
+                        y += (m.learningRate || 0.22) * this._predictTree(trees[i], featureVals || {});
+                    }
+                    return y;
+                }
                 default:
                     return `${targetCol} ≈ ${f(coeffs[0])}`;
             }
@@ -708,6 +718,16 @@
                     X = xs.map(x => [1, Math.asinh(x)]); y = ys.slice(); break;
                 case 'signed_sqrt':
                     X = xs.map(x => [1, Math.sign(x) * Math.sqrt(Math.abs(x))]); y = ys.slice(); break;
+                case 'gbdt': {
+                    const m = fit.gbdtModel;
+                    if (!m) return 0;
+                    let y = m.basePred || 0;
+                    const trees = m.trees || [];
+                    for (let i = 0; i < trees.length; i++) {
+                        y += (m.learningRate || 0.22) * this._predictTree(trees[i], featureVals || {});
+                    }
+                    return y;
+                }
                 default:
                     return null;
             }
@@ -997,11 +1017,177 @@
                 }
             }
 
+            // 8. 轻量梯度提升决策树 GBDT（非参数机器学习回归，捕捉分段阈值与高阶交互）
+            if (n >= 10) {
+                try {
+                    const gbdtCand = this._fitGBDT(targetCol, featureCols, valid);
+                    if (gbdtCand) candidates.push(gbdtCand);
+                } catch (e) {
+                    rejected.push({ fitType: 'gbdt', reason: `GBDT 拟合失败：${e.message}` });
+                }
+            }
+
             candidates.sort((a, b) => a.aic - b.aic);
             const best = candidates[0];
             best.candidates = candidates.map((c, idx) => ({ ...c, isRecommended: idx === 0 }));
             best.rejected = rejected;
             return best;
+        }
+
+        _buildRegressionTree(indices, rows, residuals, featureCols, depth, maxDepth, minLeafSamples, impMap) {
+            const cnt = indices.length;
+            const meanVal = cnt > 0 ? indices.reduce((s, i) => s + residuals[i], 0) / cnt : 0;
+            if (depth >= maxDepth || cnt < minLeafSamples * 2) {
+                return { leaf: true, value: meanVal };
+            }
+            let totalVar = 0;
+            for (const i of indices) {
+                const d = residuals[i] - meanVal;
+                totalVar += d * d;
+            }
+            if (totalVar < 1e-12) return { leaf: true, value: meanVal };
+
+            let bestGain = 0;
+            let bestSplit = null;
+
+            for (const col of featureCols) {
+                const sorted = [...indices].sort((a, b) => rows[a][col] - rows[b][col]);
+                let leftSum = 0;
+                const totalSum = cnt * meanVal;
+                for (let k = 0; k < cnt - 1; k++) {
+                    const idx = sorted[k];
+                    leftSum += residuals[idx];
+                    const nextIdx = sorted[k + 1];
+                    if (rows[idx][col] === rows[nextIdx][col]) continue;
+                    const leftN = k + 1;
+                    const rightN = cnt - leftN;
+                    if (leftN < minLeafSamples || rightN < minLeafSamples) continue;
+                    const rightSum = totalSum - leftSum;
+                    const score = (leftSum * leftSum) / leftN + (rightSum * rightSum) / rightN - (totalSum * totalSum) / cnt;
+                    if (score > bestGain) {
+                        bestGain = score;
+                        bestSplit = {
+                            col,
+                            threshold: (rows[idx][col] + rows[nextIdx][col]) / 2,
+                            leftIndices: sorted.slice(0, leftN),
+                            rightIndices: sorted.slice(leftN)
+                        };
+                    }
+                }
+            }
+
+            if (!bestSplit || bestGain <= 1e-10) {
+                return { leaf: true, value: meanVal };
+            }
+            impMap[bestSplit.col] = (impMap[bestSplit.col] || 0) + bestGain;
+            return {
+                leaf: false,
+                col: bestSplit.col,
+                threshold: bestSplit.threshold,
+                left: this._buildRegressionTree(bestSplit.leftIndices, rows, residuals, featureCols, depth + 1, maxDepth, minLeafSamples, impMap),
+                right: this._buildRegressionTree(bestSplit.rightIndices, rows, residuals, featureCols, depth + 1, maxDepth, minLeafSamples, impMap)
+            };
+        }
+
+        _predictTree(node, vals) {
+            let cur = node;
+            while (cur && !cur.leaf) {
+                const v = typeof vals[cur.col] === 'number' && !isNaN(vals[cur.col]) ? vals[cur.col] : 0;
+                cur = v <= cur.threshold ? cur.left : cur.right;
+            }
+            return cur ? cur.value : 0;
+        }
+
+        _fitGBDT(targetCol, featureCols, valid, opts = {}) {
+            const n = valid.length;
+            if (n < 10) return null;
+            const nEstimators = opts.nEstimators || 18;
+            const maxDepth = opts.maxDepth || 2;
+            const learningRate = opts.learningRate || 0.22;
+            const minLeafSamples = opts.minLeafSamples || 2;
+
+            const ys = valid.map(r => r[targetCol]);
+            const basePred = ys.reduce((a, b) => a + b, 0) / n;
+            const preds = new Array(n).fill(basePred);
+            const indices = Array.from({ length: n }, (_, i) => i);
+            const trees = [];
+            const impMap = {};
+            featureCols.forEach(f => { impMap[f] = 0; });
+
+            for (let t = 0; t < nEstimators; t++) {
+                const residuals = ys.map((y, i) => y - preds[i]);
+                const tree = this._buildRegressionTree(indices, valid, residuals, featureCols, 0, maxDepth, minLeafSamples, impMap);
+                trees.push(tree);
+                for (let i = 0; i < n; i++) {
+                    preds[i] += learningRate * this._predictTree(tree, valid[i]);
+                }
+            }
+
+            const totalImp = Object.values(impMap).reduce((a, b) => a + b, 0);
+            const featureImportance = featureCols.map(f => ({
+                feature: f,
+                importance: totalImp > 0 ? impMap[f] / totalImp : 1 / featureCols.length
+            })).sort((a, b) => b.importance - a.importance);
+
+            const yMean = basePred;
+            let ssTot = 0, ssRes = 0, mapeSum = 0, mapeCnt = 0;
+            for (let i = 0; i < n; i++) {
+                ssTot += Math.pow(ys[i] - yMean, 2);
+                ssRes += Math.pow(ys[i] - preds[i], 2);
+                if (Math.abs(ys[i]) > 1e-6) {
+                    mapeSum += Math.abs((ys[i] - preds[i]) / ys[i]) * 100;
+                    mapeCnt++;
+                }
+            }
+            const r2 = ssTot > 1e-12 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+            const effectiveK = Math.min(n - 2, featureCols.length * 2 + 2);
+            const adjR2 = n > effectiveK + 1 ? Math.max(0, 1 - (1 - r2) * (n - 1) / (n - effectiveK - 1)) : r2;
+            const rmse = Math.sqrt(ssRes / n);
+            const mape = mapeCnt > 0 ? mapeSum / mapeCnt : 0;
+            const aic = n * Math.log(Math.max(ssRes / n, 1e-12)) + 2 * effectiveK;
+
+            const topImpText = featureImportance.slice(0, 3)
+                .map(x => `${x.feature}(${(x.importance * 100).toFixed(0)}%)`).join('、');
+            const equationStr = `GBDT(${nEstimators}棵树) · 特征重要性: ${topImpText}`;
+
+            return {
+                fitType: 'gbdt',
+                targetCol,
+                featureCols,
+                coeffs: [],
+                gbdtModel: { basePred, learningRate, trees, featureImportance },
+                equationStr,
+                r2,
+                adjR2,
+                rmse,
+                mape,
+                aic,
+                sampleCount: n
+            };
+        }
+
+        /**
+         * 计算特征多重共线性诊断指标 (VIF = 1 / (1 - R²))，识别冗余共线特征。
+         */
+        computeFeatureVIF(featureCols, rowsOverride = null) {
+            const cols = Array.isArray(featureCols) ? featureCols : [];
+            if (cols.length < 2) return cols.map(f => ({ feature: f, vif: 1, highCollinearity: false }));
+            const valid = (rowsOverride || this.rawData).filter(r =>
+                cols.every(f => typeof r[f] === 'number' && !isNaN(r[f]))
+            );
+            if (valid.length < cols.length + 2) {
+                return cols.map(f => ({ feature: f, vif: null, highCollinearity: false }));
+            }
+            return cols.map(f => {
+                const others = cols.filter(o => o !== f);
+                try {
+                    const ols = this.fitOLS(f, others, valid);
+                    const vif = ols.r2 >= 0.9999 ? 9999 : 1 / Math.max(1e-4, 1 - ols.r2);
+                    return { feature: f, vif: Number(vif.toFixed(2)), highCollinearity: vif >= 10 };
+                } catch (e) {
+                    return { feature: f, vif: null, highCollinearity: false };
+                }
+            });
         }
 
         _attachTestMetrics(cand, trainCount, testRows, trainRatio) {
@@ -1086,6 +1272,11 @@
                 .filter(Boolean)
                 .map(c => this._attachTestMetrics(c, trainRows.length, testRows, ratio));
 
+            if (trainRows.length >= 10) {
+                const gbdtSingle = this._fitGBDT(targetCol, [xCol], trainRows);
+                if (gbdtSingle) candidates.push(this._attachTestMetrics(gbdtSingle, trainRows.length, testRows, ratio));
+            }
+
             if (candidates.length === 0) {
                 throw new Error('有效数据不足，无法拟合');
             }
@@ -1093,7 +1284,17 @@
             if (testRows.length > 0) {
                 candidates.sort((a, b) => a.testRmse - b.testRmse);
             } else {
-                candidates.sort((a, b) => a.aic - b.aic);
+                // 8. 轻量梯度提升决策树 GBDT（非参数机器学习回归，捕捉分段阈值与高阶交互）
+            if (n >= 10) {
+                try {
+                    const gbdtCand = this._fitGBDT(targetCol, featureCols, valid);
+                    if (gbdtCand) candidates.push(gbdtCand);
+                } catch (e) {
+                    rejected.push({ fitType: 'gbdt', reason: `GBDT 拟合失败：${e.message}` });
+                }
+            }
+
+            candidates.sort((a, b) => a.aic - b.aic);
             }
             const best = candidates[0];
             const labels = {
@@ -1104,7 +1305,8 @@
                 signed_sqrt: '带符号平方根',
                 power: '幂律',
                 exp: '指数',
-                log: '对数'
+                log: '对数',
+                gbdt: 'GBDT梯度提升树'
             };
             const bestR2 = best.r2;
             const secondBest = candidates[1];
@@ -1205,6 +1407,16 @@
                 case 'log': {
                     const x = getX(fit.featureCols[0]);
                     return (c[0] || 0) + (c[1] || 0) * Math.log(Math.max(x, 1e-6));
+                }
+                case 'gbdt': {
+                    const m = fit.gbdtModel;
+                    if (!m) return 0;
+                    let y = m.basePred || 0;
+                    const trees = m.trees || [];
+                    for (let i = 0; i < trees.length; i++) {
+                        y += (m.learningRate || 0.22) * this._predictTree(trees[i], featureVals || {});
+                    }
+                    return y;
                 }
                 default: {
                     return c[0] || 0;
@@ -1580,10 +1792,10 @@
         /**
          * 目标倒推 (Goal-Seek)：在合理边界内采用非线性混合二分迭代求解
          */
-        solveGoalSeek(targetDelta, preferredLeaf = '') {
-            const leaves = this.getLeafColumns();
+        solveGoalSeek(targetDelta, preferredLeaf = '', constraints = null) {
+            const leaves = this.getLeafColumns().filter(l => !this._isLeafLocked(l, constraints));
             if (leaves.length === 0) {
-                throw new Error('当前没有底层可调输入项，请先搭建指标树');
+                throw new Error('当前没有可调底层输入项（可能均已锁定），请先搭建指标树或解锁部分参数');
             }
             const baseVals = this.getBaseValues();
             const baseNS = this.evaluateTree({}).northStarValue;
@@ -1607,20 +1819,7 @@
                 }
             }
 
-            const col = this.columns.find(c => c.name === leafName);
-            const baseVal = baseVals[leafName];
-            // 边界口径需与基准值一致：汇总口径按“单期极值 × 期数”换算，
-            // 否则用单期范围去约束全期合计值，会导致所有反推结果都“触及边界”。
-            const aggType = this.getAggType(leafName);
-            const periodCount = Math.max(1, this.rawData.length || 1);
-            const boundScale = aggType === 'mean' ? 1 : periodCount;
-            let lo = col ? col.min * boundScale : baseVal * 0.5;
-            let hi = col ? col.max * boundScale : baseVal * 1.5;
-            if (col && col.dataMin >= 0) lo = Math.max(0, lo);
-            if (hi <= lo) { lo = baseVal - 10; hi = baseVal + 10; }
-            // 兜底确保基准值位于区间内
-            if (baseVal < lo) lo = baseVal * (baseVal > 0 ? 0.5 : 1.5);
-            if (baseVal > hi) hi = baseVal * (baseVal > 0 ? 1.5 : 0.5);
+            const { baseVal, lo, hi } = this.getLeafBounds(leafName, baseVals, constraints);
 
             const evalAt = (x) => this.evaluateTree({ [leafName]: x }).northStarValue;
             const f = (x) => evalAt(x) - targetNS;
@@ -1715,18 +1914,26 @@
             return this.isNegativeMetric(colName) ? 'negative' : 'positive';
         }
 
-        /**
-         * 目标值反推：直接设定北极星达标值，求解拆分项需达到的水平
-         */
-        solveGoalSeekToTarget(targetValue, preferredLeaf = '') {
-            const baseNS = this.evaluateTree({}).northStarValue;
-            return this.solveGoalSeek(targetValue - baseNS, preferredLeaf);
+        _isLeafLocked(leafName, constraints = null) {
+            if (!constraints || !constraints.locked) return false;
+            const locked = constraints.locked;
+            if (Array.isArray(locked)) return locked.includes(leafName);
+            if (locked instanceof Set) return locked.has(leafName);
+            return !!locked[leafName];
         }
 
         /**
-         * 计算底层参数的可行区间（与基准值同口径）。
+         * 目标值反推：直接设定北极星达标值，求解拆分项需达到的水平
          */
-        getLeafBounds(leafName, baseVals = null) {
+        solveGoalSeekToTarget(targetValue, preferredLeaf = '', constraints = null) {
+            const baseNS = this.evaluateTree({}).northStarValue;
+            return this.solveGoalSeek(targetValue - baseNS, preferredLeaf, constraints);
+        }
+
+        /**
+         * 计算底层参数的可行区间（与基准值同口径，支持业务自定义上下限约束）。
+         */
+        getLeafBounds(leafName, baseVals = null, constraints = null) {
             const base = baseVals || this.getBaseValues();
             const baseVal = base[leafName] !== undefined ? base[leafName] : 0;
             const col = this.columns.find(c => c.name === leafName);
@@ -1739,6 +1946,17 @@
             if (hi <= lo) { lo = baseVal - 10; hi = baseVal + 10; }
             if (baseVal < lo) lo = baseVal * (baseVal > 0 ? 0.5 : 1.5);
             if (baseVal > hi) hi = baseVal * (baseVal > 0 ? 1.5 : 0.5);
+
+            const custom = constraints && constraints.bounds && constraints.bounds[leafName];
+            if (custom) {
+                if (custom.min !== undefined && custom.min !== null && Number.isFinite(Number(custom.min))) {
+                    lo = Number(custom.min);
+                }
+                if (custom.max !== undefined && custom.max !== null && Number.isFinite(Number(custom.max))) {
+                    hi = Number(custom.max);
+                }
+                if (hi < lo) { const t = lo; lo = hi; hi = t; }
+            }
             return { baseVal, lo, hi, col };
         }
 
@@ -1746,8 +1964,8 @@
          * 多参数组合达标：按“对北极星的最大潜在贡献”逐个分配缺口，
          * 每一步在可行区间内用二分法控制，避免越过目标。
          */
-        solveCombinedGoalSeek(targetValue, maxLeaves = 6) {
-            const leaves = this.getLeafColumns();
+        solveCombinedGoalSeek(targetValue, maxLeaves = 6, constraints = null) {
+            const leaves = this.getLeafColumns().filter(l => !this._isLeafLocked(l, constraints));
             const baseVals = this.getBaseValues();
             const baseNS = this.evaluateTree({}).northStarValue;
             const gap = targetValue - baseNS;
@@ -1761,7 +1979,7 @@
 
             // 基准点上的最大潜在贡献，选影响最大的若干参数参与组合
             const infos = leaves.map(leaf => {
-                const b = this.getLeafBounds(leaf, baseVals);
+                const b = this.getLeafBounds(leaf, baseVals, constraints);
                 const baseVal = b.baseVal;
                 const dv = Math.max(Math.abs(baseVal), Math.abs(b.hi - b.lo), 1) * 1e-4;
                 const f1 = this.evaluateTree({ [leaf]: baseVal + dv }).northStarValue;
@@ -1787,7 +2005,7 @@
                 if (Math.abs(remaining) <= tol) break;
                 const dir = remaining > 0 ? 1 : -1;
                 const locals = selected.map(s => {
-                    const b = this.getLeafBounds(s.leaf, baseVals);
+                    const b = this.getLeafBounds(s.leaf, baseVals, constraints);
                     const cur = overrides[s.leaf] !== undefined ? overrides[s.leaf] : b.baseVal;
                     const dv = Math.max(Math.abs(cur), Math.abs(b.hi - b.lo), 1) * 1e-4;
                     const f1 = this.evaluateTree({ ...overrides, [s.leaf]: cur + dv }).northStarValue;
@@ -1835,7 +2053,7 @@
                 const dir = remaining > 0 ? 1 : -1;
                 let best = null;
                 leaves.forEach(leaf => {
-                    const b = this.getLeafBounds(leaf, baseVals);
+                    const b = this.getLeafBounds(leaf, baseVals, constraints);
                     const cur = overrides[leaf] !== undefined ? overrides[leaf] : b.baseVal;
                     const dv = Math.max(Math.abs(cur), Math.abs(b.hi - b.lo), 1) * 1e-4;
                     const f1 = this.evaluateTree({ ...overrides, [leaf]: cur + dv }).northStarValue;
@@ -1883,7 +2101,7 @@
             attr.factors.forEach(f => { factorMap[f.name] = f.value; });
 
             const steps = Object.keys(overrides).map(leaf => {
-                const b = this.getLeafBounds(leaf, baseVals);
+                const b = this.getLeafBounds(leaf, baseVals, constraints);
                 const solvedVal = overrides[leaf];
                 const change = solvedVal - b.baseVal;
                 return {
@@ -1915,8 +2133,8 @@
         /**
          * 批量目标反推：针对设定的北极星达标值，分别测算所有底层拆分项需要达到的水平
          */
-        solveAllGoalSeekToTarget(targetValue) {
-            const leaves = this.getLeafColumns();
+        solveAllGoalSeekToTarget(targetValue, constraints = null) {
+            const leaves = this.getLeafColumns().filter(l => !this._isLeafLocked(l, constraints));
             const baseVals = this.getBaseValues();
             const baseNS = this.evaluateTree({}).northStarValue;
             const results = [];
@@ -1932,7 +2150,7 @@
                     ? ((ns1 - baseNS) / baseNS) / (dv / v0)
                     : slope;
                 try {
-                    const r = this.solveGoalSeekToTarget(targetValue, leaf);
+                    const r = this.solveGoalSeekToTarget(targetValue, leaf, constraints);
                     const change = r.solvedVal - r.baseVal;
                     const changePct = Math.abs(r.baseVal) > 1e-6 ? (change / Math.abs(r.baseVal)) * 100 : 0;
                     results.push({
@@ -2066,4 +2284,4 @@
 
     global.UnifiedCausalEngine = UnifiedCausalEngine;
 
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

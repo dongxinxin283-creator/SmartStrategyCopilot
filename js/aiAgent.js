@@ -267,8 +267,10 @@
             const botBubble = this._appendBotBubble(container);
             this.isTyping = true;
 
-            // 双引擎统一执行层：无论在线大模型还是离线本地模式，指令型请求均由确定性引擎直接执行（0 幻觉）
-            if (question) {
+            const isCompound = question ? this.isCompoundActionRequest(question) : false;
+
+            // 单步简单指令：优先由确定性引擎直接执行（0 幻觉、0 延迟）
+            if (question && !(this.isConfigured() && isCompound)) {
                 const actionReply = this.tryExecuteAction(question, engine, leafOverrides, extraCtx);
                 if (actionReply) {
                     this.isTyping = false;
@@ -287,26 +289,52 @@
                         : '';
                     const userPrompt = `当前模块：${role.name}（${role.hint}）${priorHint}\n当前系统上下文 JSON：\n${JSON.stringify(context, null, 0)}\n\n用户问题：${displayQ}`;
                     const recentHistory = this.chatHistory.slice(-8);
-                    const systemWithRules = role.system + '\n\n【硬性要求】始终使用简体中文回答，不要输出英文；不要输出思考过程、推理步骤或任何中间内容，只给出最终结论。';
+                    const systemWithRules = role.system + '\n\n【工具调用规范】当用户要求调参、目标反推、组合达标、自动建树或生成报告（尤其是多步复合指令）时，请主动按顺序调用工具执行，再基于工具返回的真实数值汇总结论；不要编造未执行的数值。\n【硬性要求】始终使用简体中文回答，不要输出英文；不要输出思考过程、推理步骤或任何中间内容，只给出最终结论。';
                     const messages = [
                         { role: 'system', content: systemWithRules },
                         ...recentHistory,
                         { role: 'user', content: userPrompt }
                     ];
                     let full = '';
-                    if (window.__cloudBackendReady) {
-                        full = await this.proxyChat(messages);
-                    } else {
-                        await this.streamChat(messages, (delta) => {
-                            full += delta;
-                            const cleaned = this._cleanAnswer(full);
-                            if (botBubble && cleaned) {
-                                botBubble.innerHTML = this.simpleMarkdownToHtml(cleaned);
+                    const useProxy = typeof window !== 'undefined' && !!window.__cloudBackendReady;
+                    const tools = this.getToolDefinitions(engine);
+
+                    try {
+                        const loopRes = await this.runToolCallingLoop(messages, tools, engine, leafOverrides, extraCtx, (stepIdx, toolName) => {
+                            if (botBubble) {
+                                botBubble.innerHTML = this.simpleMarkdownToHtml(`> 正在执行第 ${stepIdx} 步工具调用：\`${toolName}\`…`);
                             }
-                            if (container) {
-                                container.scrollTop = container.scrollHeight;
+                            if (container) container.scrollTop = container.scrollHeight;
+                        }, { useProxy });
+                        full = loopRes.content || '';
+                        if (loopRes.executedTools && loopRes.executedTools.length > 0) {
+                            const trace = `> 已自动协同执行 ${loopRes.executedTools.length} 步操作：${loopRes.executedTools.map(t => `\`${t.name}\``).join(' → ')}\n\n`;
+                            full = trace + full;
+                        }
+                    } catch (toolErr) {
+                        // 若上游模型不支持 tools 参数，自动回退普通流式/代理对话或单步正则
+                        if (isCompound && question) {
+                            const singleFallback = this.tryExecuteAction(question, engine, leafOverrides, extraCtx);
+                            if (singleFallback) {
+                                this.isTyping = false;
+                                this.typewriteMarkdown(botBubble || containerId, singleFallback);
+                                return;
                             }
-                        });
+                        }
+                        if (useProxy) {
+                            full = await this.proxyChat(messages);
+                        } else {
+                            await this.streamChat(messages, (delta) => {
+                                full += delta;
+                                const cleaned = this._cleanAnswer(full);
+                                if (botBubble && cleaned) {
+                                    botBubble.innerHTML = this.simpleMarkdownToHtml(cleaned);
+                                }
+                                if (container) {
+                                    container.scrollTop = container.scrollHeight;
+                                }
+                            });
+                        }
                     }
                     // 只保留最终结论：清理思考过程/推理块，并最终渲染一次
                     full = this._cleanAnswer(full);
@@ -1189,6 +1217,525 @@
             return null;
         }
 
+        isCompoundActionRequest(question) {
+            const q = String(question || '').trim();
+            if (!q) return false;
+            const hasConnector = /并且|顺便|然后|同时|接着|再帮我|最后|并生成|且/.test(q);
+            let hits = 0;
+            if (/涨|降|上调|下调|提高|降低|增加|减少|设为|改成|调整/.test(q)) hits++;
+            if (/目标|达标|反推/.test(q)) hits++;
+            if (/组合|多参数/.test(q)) hits++;
+            if (/生成.*报告|出.*报告|写.*报告|导出报告/.test(q)) hits++;
+            if (/自动建树|自动搭建|智能建树/.test(q)) hits++;
+            return hits >= 2 || (hasConnector && hits >= 1);
+        }
+
+        getToolDefinitions(engine) {
+            const leaves = (engine && typeof engine.getLeafColumns === 'function') ? engine.getLeafColumns() : [];
+            const leafHint = leaves.length > 0 ? `可选底层参数：${leaves.join('、')}` : '需先加载数据集并配置指标树';
+            return [
+                {
+                    type: 'function',
+                    function: {
+                        name: 'adjust_param',
+                        description: `调整单个底层参数并立即测算对北极星指标的影响。${leafHint}`,
+                        parameters: {
+                            type: 'object',
+                            properties: {
+                                col: { type: 'string', description: '底层参数列名' },
+                                mode: { type: 'string', enum: ['pct', 'delta', 'set'], description: 'pct=百分比变动, delta=绝对值变动, set=设为目标值' },
+                                dir: { type: 'integer', enum: [1, -1, 0], description: '1=增加, -1=减少, 0=绝对设定(set)' },
+                                value: { type: 'number', description: '变动幅度（pct 时传百分数如 10 表示 10%）或目标值' }
+                            },
+                            required: ['col', 'mode', 'dir', 'value']
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'run_goal_seek',
+                        description: '执行单项北极星目标达标反推，测算各底层参数分别需要达到的水平。',
+                        parameters: {
+                            type: 'object',
+                            properties: {
+                                target_value: { type: 'number', description: '北极星期望达标值（绝对数值）' },
+                                target_pct: { type: 'number', description: '相对当前基准的提升百分比（如 10 表示提升 10%，与 target_value 二选一）' }
+                            }
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'run_combined_goal',
+                        description: '执行多参数组合达标反推，输出协同调整方案与对目标贡献。',
+                        parameters: {
+                            type: 'object',
+                            properties: {
+                                target_value: { type: 'number', description: '北极星期望达标值（绝对数值）' },
+                                target_pct: { type: 'number', description: '相对当前基准的提升百分比（如 10 表示提升 10%，与 target_value 二选一）' }
+                            }
+                        }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'auto_build_tree',
+                        description: '基于当前数据集自动探测恒等式与相关性拟合，构建指标体系树。',
+                        parameters: { type: 'object', properties: {} }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'generate_report',
+                        description: '生成并保存当前经营测算结构化分析报告。',
+                        parameters: { type: 'object', properties: {} }
+                    }
+                },
+                {
+                    type: 'function',
+                    function: {
+                        name: 'get_live_facts',
+                        description: '读取当前北极星指标、基准/模拟值、回测误差及风险扫描事实（只读）。',
+                        parameters: { type: 'object', properties: {} }
+                    }
+                }
+            ];
+        }
+
+        executeToolCall(toolName, args, engine, leafOverrides, extraCtx = {}) {
+            const safeArgs = args && typeof args === 'object' ? args : {};
+            const baseNS = (engine && typeof engine.evaluateTree === 'function' && engine.northStarCol)
+                ? engine.evaluateTree({}).northStarValue
+                : 0;
+            const resolveTarget = () => {
+                if (Number.isFinite(Number(safeArgs.target_value))) return Number(safeArgs.target_value);
+                if (Number.isFinite(Number(safeArgs.target_pct))) return Number((baseNS * (1 + Number(safeArgs.target_pct) / 100)).toFixed(4));
+                return null;
+            };
+
+            if (toolName === 'adjust_param') {
+                const fn = this.actionHandlers['adjustParam'];
+                if (!fn) return '未注册 adjustParam 处理器';
+                return String(fn(engine, leafOverrides, {
+                    col: safeArgs.col,
+                    mode: safeArgs.mode || 'pct',
+                    dir: safeArgs.dir !== undefined ? Number(safeArgs.dir) : 1,
+                    value: Number(safeArgs.value) || 0
+                }) || '调参完成');
+            }
+            if (toolName === 'run_goal_seek') {
+                const fn = this.actionHandlers['runGoalSeek'];
+                if (!fn) return '未注册 runGoalSeek 处理器';
+                const targetVal = resolveTarget();
+                return String(fn(engine, leafOverrides, { ...extraCtx, targetVal }, '') || '反推完成');
+            }
+            if (toolName === 'run_combined_goal') {
+                const fn = this.actionHandlers['runCombinedGoal'];
+                if (!fn) return '未注册 runCombinedGoal 处理器';
+                const targetVal = resolveTarget();
+                return String(fn(engine, leafOverrides, { ...extraCtx, targetVal }, '') || '组合反推完成');
+            }
+            if (toolName === 'auto_build_tree') {
+                const fn = this.actionHandlers['autoBuildTree'];
+                if (!fn) return '未注册 autoBuildTree 处理器';
+                return String(fn(engine, leafOverrides, extraCtx) || '建树完成');
+            }
+            if (toolName === 'generate_report') {
+                const fn = this.actionHandlers['generateReport'];
+                if (!fn) return '未注册 generateReport 处理器';
+                return String(fn(engine, leafOverrides, extraCtx) || '报告已生成');
+            }
+            if (toolName === 'get_live_facts') {
+                return JSON.stringify(this.buildContext(engine, leafOverrides, extraCtx));
+            }
+            return `未知工具：${toolName}`;
+        }
+
+        async runToolCallingLoop(messages, tools, engine, leafOverrides, extraCtx = {}, onStep = null, opts = {}) {
+            const maxSteps = opts.maxSteps || 5;
+            const loopMessages = [...messages];
+            const executedTools = [];
+
+            for (let step = 1; step <= maxSteps; step++) {
+                const msg = await this.llm.chatCompletion(loopMessages, {
+                    tools,
+                    tool_choice: 'auto',
+                    useProxy: !!opts.useProxy
+                });
+                const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
+                if (toolCalls.length === 0) {
+                    return { content: msg.content || '', executedTools };
+                }
+
+                loopMessages.push({
+                    role: 'assistant',
+                    content: msg.content || '',
+                    tool_calls: toolCalls
+                });
+
+                for (const tc of toolCalls) {
+                    const fnName = tc.function && tc.function.name;
+                    let parsedArgs = {};
+                    try {
+                        parsedArgs = tc.function && tc.function.arguments ? JSON.parse(tc.function.arguments) : {};
+                    } catch (e) { /* ignore parse error */ }
+                    if (typeof onStep === 'function') onStep(executedTools.length + 1, fnName, parsedArgs);
+                    const toolResult = this.executeToolCall(fnName, parsedArgs, engine, leafOverrides, extraCtx);
+                    executedTools.push({ name: fnName, args: parsedArgs, result: toolResult });
+                    loopMessages.push({
+                        role: 'tool',
+                        tool_call_id: tc.id || `call_${step}_${executedTools.length}`,
+                        name: fnName,
+                        content: toolResult
+                    });
+                }
+            }
+
+            const finalMsg = await this.llm.chatCompletion(loopMessages, { useProxy: !!opts.useProxy });
+            return { content: finalMsg.content || '', executedTools };
+        }
+
+        // =====================================================================
+        // 跨领域语义规划 + 数学验真 + 4-Agent 协同流水线
+        // =====================================================================
+        inferSchemaAndTreeHeuristic(engine) {
+            const cols = (engine && engine.columns) ? engine.columns.map(c => c.name) : [];
+            const joined = cols.join(' ');
+            let domain = '通用经营分析';
+            if (/患者|复诊|门诊|候诊|医疗|科室|随访/.test(joined)) domain = '医疗与健康';
+            else if (/学员|课程|完课|试听|助教|文创|教育/.test(joined)) domain = '教育与文创';
+            else if (/航线|箱量|船油|驳船|拖轮|引航|共舱/.test(joined)) domain = '航运与物流';
+            else if (/设备|OEE|良品|质量成本|产线|BOM|库存/.test(joined)) domain = '生产与供应链';
+            else if (/GMV|访客|客单价|ROE|净资产|毛利|净利润|现金/.test(joined)) domain = '金融与商业';
+
+            const scoreNorthStar = (name) => {
+                if (/净结余|净收益|净利润|经营利润|航线效益|净资产收益率|ROE/i.test(name)) return 100;
+                if (/利润|结余|效益|毛利|GMV|OEE/i.test(name)) return 80;
+                if (/总收入|营业收入|营收|收入|产值/i.test(name)) return 60;
+                if (/复诊率|转化率|留存率|达成率/i.test(name)) return 40;
+                return 10;
+            };
+            const sortedNs = [...cols].sort((a, b) => scoreNorthStar(b) - scoreNorthStar(a));
+            const curNs = engine.northStarCol;
+            const hasConfiguredTree = !!(curNs && engine.nodes && engine.nodes[curNs] && engine.nodes[curNs].type !== 'leaf');
+            const northStarCol = (hasConfiguredTree || (curNs && cols.includes(curNs) && scoreNorthStar(curNs) >= scoreNorthStar(sortedNs[0])))
+                ? curNs
+                : (sortedNs[0] || '');
+
+            const columnMeta = {};
+            cols.forEach(c => {
+                const isMean = /率|比|均|单价|客单价|时长|周期|频次|ROE|OEE|折扣/i.test(c);
+                const isNeg = /成本|费用|支出|油耗|损耗|亏损|调空|候诊|时长|流失|退货|呆滞/i.test(c);
+                columnMeta[c] = {
+                    aggType: isMean ? 'mean' : 'sum',
+                    polarity: isNeg ? 'negative' : 'positive'
+                };
+            });
+
+            return {
+                source: 'heuristic',
+                domain,
+                northStarCol,
+                columnMeta,
+                formulaHints: [],
+                fitHints: []
+            };
+        }
+
+        async inferSchemaAndTreeWithLLM(engine, useProxy = false) {
+            const heuristic = this.inferSchemaAndTreeHeuristic(engine);
+            if (!this.isConfigured() || !engine || !engine.columns || engine.columns.length === 0) {
+                return heuristic;
+            }
+            const colStats = engine.columns.map(c => ({
+                name: c.name, min: Number(c.min.toFixed(3)), max: Number(c.max.toFixed(3)), mean: Number(c.mean.toFixed(3))
+            }));
+            const sampleRows = (engine.rawData || []).slice(0, 3);
+            const prompt = [
+                '你是跨领域经营因果建模规划师。请根据下方数据表字段、统计摘要和3行样本，输出严格的 JSON（不要 Markdown 代码块，不要多余解释）：',
+                `字段统计：${JSON.stringify(colStats)}`,
+                `样本数据：${JSON.stringify(sampleRows)}`,
+                '要求返回格式：',
+                '{"domain":"所属行业领域","northStarCol":"最适合作为最终经营目标的北极星列名","columnMeta":{"列名":{"aggType":"sum或mean","polarity":"positive或negative"}},"formulaHints":[{"target":"结果列名","formula":"仅含现有列名的四则运算表达式"}],"fitHints":[{"target":"被拟合列名","featureCols":["因果前因列名1","列名2"]}]}',
+                '注意：1) 严格区分因果方向，不要把结果列当成前因去拟合原因列；2) 所有列名必须严格存在于字段列表中。'
+            ].join('\n');
+
+            try {
+                const msg = await this.llm.chatCompletion([
+                    { role: 'system', content: '你只输出合法 JSON，不输出任何额外文字。' },
+                    { role: 'user', content: prompt }
+                ], { useProxy });
+                const raw = String(msg.content || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+                const jsonMatch = raw.match(/\{[\s\S]*\}/);
+                if (!jsonMatch) return heuristic;
+                const parsed = JSON.parse(jsonMatch[0]);
+                const validCols = new Set(engine.columns.map(c => c.name));
+                const ns = validCols.has(parsed.northStarCol) ? parsed.northStarCol : heuristic.northStarCol;
+                const mergedMeta = { ...heuristic.columnMeta };
+                if (parsed.columnMeta && typeof parsed.columnMeta === 'object') {
+                    Object.keys(parsed.columnMeta).forEach(k => {
+                        if (validCols.has(k) && parsed.columnMeta[k]) {
+                            mergedMeta[k] = {
+                                aggType: parsed.columnMeta[k].aggType === 'mean' ? 'mean' : 'sum',
+                                polarity: parsed.columnMeta[k].polarity === 'negative' ? 'negative' : 'positive'
+                            };
+                        }
+                    });
+                }
+                return {
+                    source: 'llm',
+                    domain: parsed.domain || heuristic.domain,
+                    northStarCol: ns,
+                    columnMeta: mergedMeta,
+                    formulaHints: Array.isArray(parsed.formulaHints) ? parsed.formulaHints : [],
+                    fitHints: Array.isArray(parsed.fitHints) ? parsed.fitHints : []
+                };
+            } catch (e) {
+                return heuristic;
+            }
+        }
+
+        _verifyAndApplyTreePlan(engine, plan) {
+            const validCols = new Set(engine.columns.map(c => c.name));
+            if (plan.northStarCol && validCols.has(plan.northStarCol)) {
+                engine.northStarCol = plan.northStarCol;
+            }
+            engine.metricMeta = { ...(engine.metricMeta || {}), ...(plan.columnMeta || {}) };
+            engine.nodes = {};
+            engine.columns.forEach(c => { engine.nodes[c.name] = { type: 'leaf' }; });
+
+            const verifications = [];
+            const rows = engine.rawData || [];
+
+            // 1. 验真公式节点：全量数据代入检查相对误差，误差 > 2% 则自动降级为拟合节点
+            (plan.formulaHints || []).forEach(fh => {
+                if (!fh || !validCols.has(fh.target) || !fh.formula) return;
+                const deps = engine.extractFormulaDeps(fh.formula).filter(d => validCols.has(d) && d !== fh.target);
+                if (deps.length === 0 || engine.wouldCreateCycle(fh.target, deps)) return;
+
+                let absErrSum = 0, absActualSum = 0, cnt = 0;
+                rows.forEach(r => {
+                    const pred = engine.evalFormula(fh.formula, r);
+                    const actual = r[fh.target];
+                    if (isFinite(pred) && typeof actual === 'number' && !isNaN(actual)) {
+                        absErrSum += Math.abs(pred - actual);
+                        absActualSum += Math.abs(actual);
+                        cnt++;
+                    }
+                });
+                const relErr = absActualSum > 1e-9 ? absErrSum / absActualSum : 0;
+                if (cnt > 0 && relErr <= 0.02) {
+                    engine.nodes[fh.target] = { type: 'formula', formula: fh.formula };
+                    verifications.push({ target: fh.target, kind: 'formula', verified: true, relErr });
+                } else if (deps.length > 0) {
+                    try {
+                        const fit = engine.fitAuto(fh.target, deps, 0.8);
+                        engine.nodes[fh.target] = { type: 'fitted', fit };
+                        verifications.push({ target: fh.target, kind: 'fitted_fallback', verified: true, fitType: fit.fitType, r2: fit.r2 });
+                    } catch (e) { /* skip */ }
+                }
+            });
+
+            // 2. 构建拟合节点（OLS / Poly / GBDT 竞赛选优）
+            (plan.fitHints || []).forEach(fh => {
+                if (!fh || !validCols.has(fh.target)) return;
+                if (engine.nodes[fh.target] && engine.nodes[fh.target].type !== 'leaf') return;
+                const feats = (fh.featureCols || []).filter(f => validCols.has(f) && f !== fh.target);
+                if (feats.length === 0 || engine.wouldCreateCycle(fh.target, feats)) return;
+                try {
+                    const fit = engine.fitAuto(fh.target, feats, 0.8);
+                    engine.nodes[fh.target] = { type: 'fitted', fit };
+                    verifications.push({ target: fh.target, kind: 'fitted', verified: true, fitType: fit.fitType, r2: fit.r2 });
+                } catch (e) { /* skip */ }
+            });
+
+            // 3. 若北极星仍未拆解，用数学探测引擎兜底补全
+            const nsNode = engine.nodes[engine.northStarCol];
+            if (!nsNode || nsNode.type === 'leaf') {
+                const autoRes = engine.autoSuggestTree(engine.northStarCol);
+                verifications.push({ target: engine.northStarCol, kind: 'math_auto', count: (autoRes.created || []).length });
+            }
+            return verifications;
+        }
+
+        async runMultiAgentPipeline(engine, leafOverrides = {}, opts = {}) {
+            if (!engine || !engine.columns || engine.columns.length === 0) {
+                throw new Error('请先载入数据集');
+            }
+            const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : () => {};
+            const useProxy = typeof window !== 'undefined' && !!window.__cloudBackendReady;
+            const stages = [];
+
+            // Stage 1: 🔍 数据体检 Agent
+            onProgress({ step: 1, total: 4, id: 'data_audit', agentName: '🔍 数据体检 Agent', status: 'running', summary: '正在扫描样本量、波动率与特征共线性…' });
+            const profile = engine.getDatasetProfile();
+            const numCols = engine.columns.map(c => c.name);
+            const vifs = typeof engine.computeFeatureVIF === 'function' ? engine.computeFeatureVIF(numCols.slice(0, 8)) : [];
+            const highVifCols = vifs.filter(v => v.highCollinearity).map(v => `${v.feature}(VIF=${v.vif})`);
+            const volatileCols = engine.columns
+                .filter(c => Math.abs(c.mean) > 1e-6 && (c.std / Math.abs(c.mean)) > 0.35)
+                .map(c => c.name);
+            const s1 = {
+                step: 1, total: 4, id: 'data_audit', agentName: '🔍 数据体检 Agent', status: 'done',
+                summary: `完成 ${profile.rowCount} 期 × ${numCols.length} 个指标体检${highVifCols.length ? `，发现 ${highVifCols.length} 项高共线特征` : '，数据分布健康'}`,
+                detail: { rowCount: profile.rowCount, colCount: numCols.length, highVifCols, volatileCols }
+            };
+            stages.push(s1);
+            onProgress(s1);
+
+            // Stage 2: 🌲 语义建模与验真 Agent
+            onProgress({ step: 2, total: 4, id: 'semantic_model', agentName: '🌲 语义建模与验真 Agent', status: 'running', summary: '正在识别业务领域、北极星目标与因果结构，并跑全量数学验真…' });
+            const plan = opts.skipTreeBuild
+                ? { source: 'existing', domain: this.inferSchemaAndTreeHeuristic(engine).domain, northStarCol: engine.northStarCol }
+                : await this.inferSchemaAndTreeWithLLM(engine, useProxy);
+            const verifications = opts.skipTreeBuild ? [] : this._verifyAndApplyTreePlan(engine, plan);
+            const bt = engine.evaluateBacktest();
+            const fittedNodes = Object.keys(engine.nodes).filter(k => engine.nodes[k]?.type === 'fitted');
+            const s2 = {
+                step: 2, total: 4, id: 'semantic_model', agentName: '🌲 语义建模与验真 Agent', status: 'done',
+                summary: `识别领域「${plan.domain}」· 北极星「${engine.northStarCol}」· 建模方式：${plan.source === 'llm' ? 'LLM语义+数学验真' : (plan.source === 'existing' ? '复用当前体系' : '启发式+数学探测')} · 回测 MAPE ${bt.validCount > 0 ? bt.mape.toFixed(2) + '%' : 'N/A'}`,
+                detail: { domain: plan.domain, northStarCol: engine.northStarCol, source: plan.source, verifications, fittedNodes, backtest: bt }
+            };
+            stages.push(s2);
+            onProgress(s2);
+
+            // Stage 3: ⚡ 推演与反推决策 Agent
+            onProgress({ step: 3, total: 4, id: 'decision_seek', agentName: '⚡ 推演与反推决策 Agent', status: 'running', summary: '正在测算核心敏感杠杆与组合达标方案…' });
+            const baseRes = engine.evaluateTree({});
+            const baseNS = baseRes.northStarValue;
+            const targetPct = Number.isFinite(Number(opts.targetPct)) ? Number(opts.targetPct) : 10;
+            const targetNS = Number.isFinite(Number(opts.targetValue)) ? Number(opts.targetValue) : baseNS * (1 + targetPct / 100);
+            const leaves = engine.getLeafColumns();
+            const baseVals = engine.getBaseValues();
+            const levers = leaves.map(leaf => {
+                const v0 = baseVals[leaf];
+                const dv = Math.abs(v0) > 1e-6 ? v0 * 0.1 : 1;
+                const ns1 = engine.evaluateTree({ [leaf]: v0 + dv }).northStarValue;
+                return { name: leaf, delta10Pct: ns1 - baseNS };
+            }).sort((a, b) => Math.abs(b.delta10Pct) - Math.abs(a.delta10Pct));
+
+            let combined = null;
+            try {
+                combined = engine.solveCombinedGoalSeek(targetNS, 5, opts.constraints || null);
+            } catch (e) { combined = null; }
+
+            const s3 = {
+                step: 3, total: 4, id: 'decision_seek', agentName: '⚡ 推演与反推决策 Agent', status: 'done',
+                summary: combined && combined.steps && combined.steps.length > 0
+                    ? `基准 ${baseNS.toFixed(2)} → 目标 ${targetNS.toFixed(2)}，已生成 ${combined.steps.length} 项协同调整方案（${combined.feasible ? '可达标' : '部分达标'}）`
+                    : `已完成 ${levers.length} 项底层杠杆敏感性排序`,
+                detail: { baseNS, targetNS, topLevers: levers.slice(0, 4), combined }
+            };
+            stages.push(s3);
+            onProgress(s3);
+
+            // Stage 4: 🛡️ 反思与审计 Agent
+            onProgress({ step: 4, total: 4, id: 'reflection_audit', agentName: '🛡️ 反思与审计 Agent', status: 'running', summary: '正在审查模型置信度、共线性风险与反推边界…' });
+            const warnings = [];
+            if (bt.validCount > 0 && bt.mape > 15) {
+                warnings.push(`全树历史回测误差偏高（MAPE = ${bt.mape.toFixed(2)}%），建议补充样本或调整拟合特征。`);
+            }
+            fittedNodes.forEach(fn => {
+                const fit = engine.nodes[fn]?.fit;
+                if (fit && fit.r2 < 0.7) {
+                    warnings.push(`拟合节点「${fn}」解释度偏低（R² = ${(fit.r2 * 100).toFixed(1)}%），推演结果存在不确定性。`);
+                }
+            });
+            if (highVifCols.length > 0) {
+                warnings.push(`检测到高共线性特征（${highVifCols.slice(0, 3).join('、')}），单因子独立归因时需警惕特征耦合。`);
+            }
+            if (combined && !combined.feasible) {
+                warnings.push(`按当前历史合理边界，组合方案距离目标尚差 ${(combined.remaining || 0).toFixed(2)}，建议结合业务实际放宽边界或分阶段达成。`);
+            }
+
+            const lines = [];
+            lines.push(`### 🤖 多智能体协同决策报告 · ${plan.domain}`);
+            lines.push(`- **北极星指标**：\`${engine.northStarCol}\`（当前基准：**${baseNS.toFixed(2)}**，设定目标：**${targetNS.toFixed(2)}**）`);
+            lines.push(`- **建模与验真**：${s2.summary}`);
+            if (levers.length > 0) {
+                lines.push(`- **核心敏感杠杆（+10% 变动影响）**：${levers.slice(0, 3).map(l => `\`${l.name}\`(${l.delta10Pct >= 0 ? '+' : ''}${l.delta10Pct.toFixed(2)})`).join('、')}`);
+            }
+            if (combined && combined.steps && combined.steps.length > 0) {
+                lines.push(`\n#### 协同行动建议\n| 指标 | 基准值 | 建议值 | 变动幅度 | 对目标贡献 |\n|---|---|---|---|---|`);
+                combined.steps.forEach(st => {
+                    lines.push(`| ${st.leafName} | ${st.baseVal.toFixed(2)} | ${st.solvedVal.toFixed(2)} | ${st.change >= 0 ? '+' : ''}${st.change.toFixed(2)} | ${st.contribution >= 0 ? '+' : ''}${st.contribution.toFixed(2)} |`);
+                });
+            }
+            lines.push(`\n#### 🛡️ 反思与风险审计`);
+            if (warnings.length === 0) {
+                lines.push(`- 经模型回测、共线性及可行域审查，当前推演方案稳健可控，未发现显著越界或过拟合风险。`);
+            } else {
+                warnings.forEach(w => lines.push(`- ::warn[${w}]`));
+            }
+
+            const s4 = {
+                step: 4, total: 4, id: 'reflection_audit', agentName: '🛡️ 反思与审计 Agent', status: 'done',
+                summary: warnings.length === 0 ? '审计通过：模型精度与边界均处于稳健区间' : `审计提示 ${warnings.length} 项风险需要注意`,
+                detail: { warnings }
+            };
+            stages.push(s4);
+            onProgress(s4);
+
+            return {
+                domain: plan.domain,
+                northStarCol: engine.northStarCol,
+                stages,
+                warnings,
+                markdown: lines.join('\n')
+            };
+        }
+
+        async generateEnglishPitchSummary(reportMarkdown, engine, useProxy = false) {
+            const md = String(reportMarkdown || '').trim();
+            const nsCol = (engine && engine.northStarCol) ? engine.northStarCol : 'North Star Metric';
+            const baseVal = (engine && engine.northStarCol && typeof engine.evaluateTree === 'function')
+                ? engine.evaluateTree({}).northStarValue
+                : null;
+            const bt = (engine && engine.northStarCol && typeof engine.evaluateBacktest === 'function')
+                ? engine.evaluateBacktest()
+                : null;
+
+            if (this.isConfigured() && md) {
+                try {
+                    const msg = await this.llm.chatCompletion([
+                        {
+                            role: 'system',
+                            content: 'You are an executive business strategy assistant. Convert the provided Chinese analytical report into a crisp, board-ready English Pitch Summary (under 220 words) with 3 bulleted sections: **Executive Summary**, **Key Quantitative Drivers**, and **Actionable Recommendations**. Strictly preserve all numbers without inventing data.'
+                        },
+                        { role: 'user', content: md.slice(0, 4000) }
+                    ], { useProxy });
+                    if (msg && msg.content && msg.content.trim()) {
+                        return msg.content.trim();
+                    }
+                } catch (e) { /* fallback to deterministic EN template */ }
+            }
+
+            const lines = [];
+            lines.push(`### Executive Pitch Summary · ${nsCol}`);
+            lines.push(`- **Target Metric**: \`${nsCol}\`${baseVal !== null ? ` (Current Baseline: **${baseVal.toFixed(2)}**)` : ''}`);
+            if (bt && bt.validCount > 0) {
+                lines.push(`- **Model Validation**: Historical backtest across ${bt.validCount} periods achieved **MAPE = ${bt.mape.toFixed(2)}%**.`);
+            }
+            const tableRows = md.split(/\r?\n/).filter(l => /^\|/.test(l.trim()) && !/^\|[-\s|]+\|$/.test(l.trim()));
+            if (tableRows.length > 1) {
+                lines.push(`- **Key Analytical Highlights (${tableRows.length - 1} items extracted)**:`);
+                tableRows.slice(1, 5).forEach(r => {
+                    const cells = r.split('|').map(s => s.trim()).filter(Boolean);
+                    if (cells.length >= 2) {
+                        lines.push(`  - \`${cells[0]}\`: ${cells.slice(1).join(' | ')}`);
+                    }
+                });
+            } else {
+                lines.push(`- **Core Methodology**: Hybrid causal tree combining deterministic accounting formulas, statistical/GBDT fitting, and constrained Goal-Seek optimization.`);
+            }
+            lines.push(`- **Decision Readiness**: Zero-dependency reproducible workflow with human-in-the-loop constraint guardrails and full auditability.`);
+            return lines.join('\n');
+        }
+
         _answerRiskAuditLocal(engine, leafOverrides, targetElOrId, prefix = '', extraCtx = {}) {
             const f = this._collectLiveFacts(engine, leafOverrides, extraCtx);
             let md = prefix + `### 风险与异常扫描 · ${f.ns}\n\n`;
@@ -1853,4 +2400,4 @@
     }
 
     global.UnifiedAIAgent = UnifiedAIAgent;
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

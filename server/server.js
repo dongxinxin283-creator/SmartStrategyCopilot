@@ -10,6 +10,28 @@ const PORT = process.env.PORT || 8080;
 const HOST = process.env.HOST || '127.0.0.1';
 const ROOT = path.join(__dirname, '..');
 
+function getApiToken() {
+  return (process.env.ZHICE_API_TOKEN || '').trim();
+}
+
+function checkApiAuth(req) {
+  const expected = getApiToken();
+  if (!expected) return true;
+  const auth = String(req.headers['authorization'] || '');
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const xToken = String(req.headers['x-api-token'] || '').trim();
+  return bearer === expected || xToken === expected;
+}
+
+function writeAuditLog(action, target, req, detail = {}) {
+  try {
+    const id = 'al_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const actor = (req && req.headers && (req.headers['x-actor'] || req.socket?.remoteAddress)) || 'local';
+    db.prepare('INSERT INTO audit_logs (id, action, target, actor, detail, created_at) VALUES (?,?,?,?,?,?)')
+      .run(id, action, target || '', String(actor), JSON.stringify(detail || {}), new Date().toISOString());
+  } catch (e) { /* ignore audit write error */ }
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -83,7 +105,14 @@ async function handleApi(req, res, pathname) {
   const id = decodeURIComponent(seg[2] || '');
   const q = new URL(req.url, 'http://x').searchParams;
 
-  if (req.method === 'GET' && pathname === '/api/health') return json(res, 200, { ok: true, db: require('./db').DB_PATH });
+  if (req.method === 'GET' && pathname === '/api/health') return json(res, 200, { ok: true, db: require('./db').DB_PATH, authEnabled: !!getApiToken() });
+
+  if (pathname === '/api/audit-logs' && req.method === 'GET') {
+    if (!checkApiAuth(req)) return json(res, 401, { error: '未授权：缺少或无效的 API Token' });
+    const limit = Math.min(200, Math.max(1, Number(q.get('limit')) || 50));
+    const rows = db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?').all(limit);
+    return json(res, 200, rows.map(r => parseCols(r, ['detail'])));
+  }
 
   // 工作区整体状态同步（前端 localStorage 的完整快照：activeDatasetId + datasets）
   if (pathname === '/api/state') {
@@ -157,25 +186,49 @@ async function handleApi(req, res, pathname) {
   if (pathname === '/api/llm-config') {
     if (req.method === 'GET') {
       const row = db.prepare('SELECT * FROM llm_config WHERE id = 1').get();
-      return json(res, 200, row ? { vendor: row.vendor, base_url: row.base_url, api_key: row.api_key, model: row.model, temperature: row.temperature, reasoning_effort: row.reasoning_effort, timeout_seconds: row.timeout_seconds } : {});
+      if (!row) return json(res, 200, {});
+      const authed = checkApiAuth(req);
+      const maskedKey = row.api_key ? ('***' + String(row.api_key).slice(-4)) : '';
+      return json(res, 200, {
+        vendor: row.vendor,
+        base_url: row.base_url,
+        api_key: authed ? row.api_key : maskedKey,
+        has_api_key: !!row.api_key,
+        model: row.model,
+        temperature: row.temperature,
+        reasoning_effort: row.reasoning_effort,
+        timeout_seconds: row.timeout_seconds
+      });
     }
     if (req.method === 'POST') {
+      if (!checkApiAuth(req)) return json(res, 401, { error: '未授权：缺少或无效的 API Token' });
       const b = await readBody(req);
       db.prepare(`INSERT INTO llm_config (id, vendor, base_url, api_key, model, temperature, reasoning_effort, timeout_seconds, updated_at) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET vendor=excluded.vendor, base_url=excluded.base_url, api_key=excluded.api_key, model=excluded.model, temperature=excluded.temperature, reasoning_effort=excluded.reasoning_effort, timeout_seconds=excluded.timeout_seconds, updated_at=excluded.updated_at`)
         .run(b.vendor || null, b.base_url || '', b.api_key || '', b.model || '', Number(b.temperature) || 0.2, b.reasoning_effort || null, Number(b.timeout_seconds) || 60, new Date().toISOString());
+      writeAuditLog('llm_config_update', 'llm_config', req, { vendor: b.vendor || null, model: b.model || '' });
       return json(res, 200, { ok: true });
     }
   }
 
-  // LLM 代理调用（后端转发到 MaaS，避免前端暴露 API Key）
+  // LLM 代理调用（后端转发到 MaaS，避免前端暴露 API Key，支持环境变量配额限流）
   if (pathname === '/api/llm/chat' && req.method === 'POST') {
+    const dailyLimit = Number(process.env.ZHICE_LLM_DAILY_LIMIT) || 0;
+    if (dailyLimit > 0) {
+      const todayPrefix = new Date().toISOString().slice(0, 10);
+      const cntRow = db.prepare("SELECT COUNT(*) AS cnt FROM audit_logs WHERE action = 'llm_proxy_call' AND created_at LIKE ?").get(todayPrefix + '%');
+      if (cntRow && cntRow.cnt >= dailyLimit) {
+        return json(res, 429, { error: `已达今日大模型调用配额上限（${dailyLimit} 次/日），系统仍支持离线本地规则与数学引擎推理` });
+      }
+    }
     const cfg = db.prepare('SELECT * FROM llm_config WHERE id = 1').get();
     if (!cfg || !cfg.base_url || !cfg.api_key) return json(res, 400, { error: '尚未配置大模型接口' });
     const b = await readBody(req);
     const base = (cfg.base_url || '').trim().replace(/\/+$/, '');
     const payload = { model: cfg.model, messages: b.messages || [], temperature: cfg.temperature ?? 0.2, stream: false };
     if (cfg.reasoning_effort) payload.reasoning_effort = cfg.reasoning_effort;
+    if (Array.isArray(b.tools) && b.tools.length > 0) payload.tools = b.tools;
+    if (b.tool_choice !== undefined) payload.tool_choice = b.tool_choice;
     const controller = new AbortController();
     const timeoutMs = (Number(cfg.timeout_seconds) || 60) * 1000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -190,6 +243,7 @@ async function handleApi(req, res, pathname) {
       return json(res, upstream.status, { error: 'LLM 请求失败：' + errText.slice(0, 300) });
     }
     const data = await upstream.json();
+    writeAuditLog('llm_proxy_call', cfg.model || 'llm', req, { dailyLimit: Number(process.env.ZHICE_LLM_DAILY_LIMIT) || 0 });
     return json(res, 200, data);
   }
 
@@ -252,7 +306,9 @@ async function handleApi(req, res, pathname) {
     return json(res, 200, { deleted: delById('knowledge', id) });
   }
   if (pathname === '/api/knowledge/clear' && req.method === 'POST') {
+    if (!checkApiAuth(req)) return json(res, 401, { error: '未授权：缺少或无效的 API Token' });
     db.prepare('DELETE FROM knowledge').run();
+    writeAuditLog('knowledge_clear', 'knowledge', req);
     return json(res, 200, { ok: true });
   }
 
@@ -276,6 +332,7 @@ async function handleApi(req, res, pathname) {
     });
   }
   if (pathname === '/api/external/sync-dataset' && req.method === 'POST') {
+    if (!checkApiAuth(req)) return json(res, 401, { error: '未授权：缺少或无效的 API Token' });
     const b = await readBody(req);
     const name = String(b.name || '').trim();
     if (!name) return json(res, 400, { error: '数据集名称 name 不能为空' });
@@ -338,13 +395,124 @@ async function handleApi(req, res, pathname) {
       ON CONFLICT(id) DO UPDATE SET active_dataset_id=excluded.active_dataset_id, datasets=excluded.datasets, updated_at=excluded.updated_at`)
       .run(activeId, JSON.stringify(datasets), nowIso);
 
+    writeAuditLog('external_dataset_sync', name, req, { action, id: targetId, rowCount: b.rows.length, source: b.source || 'external_db' });
     return json(res, 200, { ok: true, action, id: targetId, name, rowCount: b.rows.length, updatedAt: nowIso });
+  }
+
+  // 标准 MCP / Skill 工具协议接口（供外部 Agent / IDE 发现与调用）
+  const MCP_TOOLS = [
+    {
+      name: 'zhice.workspace.list_datasets',
+      description: '列出当前工作区所有已保存的数据集及其业务领域、时间粒度与北极星指标',
+      inputSchema: { type: 'object', properties: {} }
+    },
+    {
+      name: 'zhice.engine.evaluate_tree',
+      description: '基于指定数据集与参数覆盖值，执行因果指标树拓扑求值',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          datasetId: { type: 'string', description: '数据集 ID（可选，默认取当前激活数据集）' },
+          overrides: { type: 'object', description: '底层参数覆盖键值，如 {"客单价": 120}' }
+        }
+      }
+    },
+    {
+      name: 'zhice.engine.compute_vif',
+      description: '计算指定特征列的多重共线性方差膨胀因子 (VIF)',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          datasetId: { type: 'string' },
+          featureCols: { type: 'array', items: { type: 'string' } }
+        },
+        required: ['featureCols']
+      }
+    },
+    {
+      name: 'zhice.engine.goal_seek',
+      description: '针对北极星目标值执行多因子组合达标反推（支持锁定指标与自定义边界）',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          datasetId: { type: 'string' },
+          targetValue: { type: 'number' },
+          constraints: { type: 'object' }
+        },
+        required: ['targetValue']
+      }
+    },
+    {
+      name: 'zhice.audit.recent_logs',
+      description: '查询最近系统操作审计日志',
+      inputSchema: { type: 'object', properties: { limit: { type: 'integer' } } }
+    }
+  ];
+
+  if (pathname === '/api/mcp/tools' && req.method === 'GET') {
+    return json(res, 200, { protocol: 'mcp/1.0-lite', server: 'zhice-copilot-mcp', tools: MCP_TOOLS });
+  }
+
+  if (pathname === '/api/mcp/call' && req.method === 'POST') {
+    if (!checkApiAuth(req)) return json(res, 401, { error: '未授权：缺少或无效的 API Token' });
+    const b = await readBody(req);
+    const toolName = String(b.name || '');
+    const args = b.arguments || {};
+    const wsRow = db.prepare('SELECT active_dataset_id, datasets FROM workspace WHERE id = 1').get();
+    let dsList = [];
+    if (wsRow && wsRow.datasets) { try { dsList = JSON.parse(wsRow.datasets); } catch (e) {} }
+
+    if (toolName === 'zhice.workspace.list_datasets') {
+      return json(res, 200, {
+        ok: true,
+        tool: toolName,
+        result: dsList.map(d => ({
+          id: d.id, name: d.name, category: d.category || '', timeGrain: d.timeGrain || 'month',
+          northStarCol: d.northStarCol || '', rowCount: Array.isArray(d.rows) ? d.rows.length : 0
+        }))
+      });
+    }
+    if (toolName === 'zhice.audit.recent_logs') {
+      const lim = Math.min(100, Math.max(1, Number(args.limit) || 20));
+      const logs = db.prepare('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ?').all(lim).map(r => parseCols(r, ['detail']));
+      return json(res, 200, { ok: true, tool: toolName, result: logs });
+    }
+
+    const targetId = args.datasetId || (wsRow && wsRow.active_dataset_id);
+    const ds = dsList.find(d => d.id === targetId) || dsList[0];
+    if (!ds) return json(res, 404, { error: '未找到可用数据集' });
+
+    require('../js/engine.js');
+    const Engine = global.UnifiedCausalEngine;
+    const eng = new Engine();
+    eng.loadDataset(ds.headers || [], ds.rows || [], ds.timeCol, ds.timeGrain);
+    eng.metricMeta = JSON.parse(JSON.stringify(ds.columnMeta || {}));
+    const ts = (ds.treeSchemes || []).find(t => t.id === ds.activeTreeSchemeId) || (ds.treeSchemes || [])[0];
+    eng.northStarCol = (ts && ts.northStarCol) || ds.northStarCol || '';
+    eng.nodes = JSON.parse(JSON.stringify((ts && ts.nodes) || ds.nodes || {}));
+
+    if (toolName === 'zhice.engine.evaluate_tree') {
+      const evalRes = eng.evaluateTree(args.overrides || {});
+      return json(res, 200, { ok: true, tool: toolName, dataset: ds.name, result: evalRes });
+    }
+    if (toolName === 'zhice.engine.compute_vif') {
+      const vifs = eng.computeFeatureVIF(args.featureCols || []);
+      return json(res, 200, { ok: true, tool: toolName, dataset: ds.name, result: vifs });
+    }
+    if (toolName === 'zhice.engine.goal_seek') {
+      const gsRes = eng.solveCombinedGoalSeek(Number(args.targetValue), 6, args.constraints || null);
+      writeAuditLog('mcp_goal_seek', ds.name, req, { targetValue: args.targetValue, feasible: gsRes.feasible });
+      return json(res, 200, { ok: true, tool: toolName, dataset: ds.name, result: gsRes });
+    }
+    return json(res, 400, { error: '未知 MCP 工具: ' + toolName });
   }
 
   // 手动触发内置案例 seed
   if (pathname === '/api/seed' && req.method === 'POST') {
+    if (!checkApiAuth(req)) return json(res, 401, { error: '未授权：缺少或无效的 API Token' });
     const { seed } = require('./seed');
     const n = seed();
+    writeAuditLog('seed_run', 'datasets', req, { seeded: n });
     return json(res, 200, { ok: true, seeded: n });
   }
 
@@ -361,15 +529,19 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  // 首次启动自动写入内置案例（已有数据则跳过），并自愈历史 UTF-8 分块损坏
-  try {
-    const seedMod = require('./seed');
-    const healed = seedMod.healCorruptedData();
-    if (healed > 0) console.log('已自愈 ' + healed + ' 个被 UTF-8 分块损坏的内置案例');
-    const n = seedMod.seed();
-    if (n > 0) console.log('已 seed ' + n + ' 个内置案例');
-  } catch (e) { console.log('seed 跳过:', e.message); }
-  console.log('智策 Copilot 服务已启动: http://' + HOST + ':' + PORT);
-  console.log('数据库文件:', require('./db').DB_PATH);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    // 首次启动自动写入内置案例（已有数据则跳过），并自愈历史 UTF-8 分块损坏
+    try {
+      const seedMod = require('./seed');
+      const healed = seedMod.healCorruptedData();
+      if (healed > 0) console.log('已自愈 ' + healed + ' 个被 UTF-8 分块损坏的内置案例');
+      const n = seedMod.seed();
+      if (n > 0) console.log('已 seed ' + n + ' 个内置案例');
+    } catch (e) { console.log('seed 跳过:', e.message); }
+    console.log('智策 Copilot 服务已启动: http://' + HOST + ':' + PORT);
+    console.log('数据库文件:', require('./db').DB_PATH);
+  });
+}
+
+module.exports = { server, handleApi, checkApiAuth, writeAuditLog };

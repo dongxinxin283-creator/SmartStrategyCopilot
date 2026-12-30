@@ -97,6 +97,14 @@ CREATE TABLE IF NOT EXISTS knowledge (
   source TEXT,
   created_at TEXT
 );
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id TEXT PRIMARY KEY,
+  action TEXT NOT NULL,
+  target TEXT,
+  actor TEXT,
+  detail TEXT,
+  created_at TEXT
+);
 `);
 
 module.exports = { db, DB_PATH, DATA_DIR, UPLOAD_DIR, ROWS_DIR };

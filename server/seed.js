@@ -7,6 +7,7 @@ require('../js/agent/knowledge.js');
 require('../js/agent/llmClient.js');
 require('../js/aiAgent.js');
 require('../js/dupontCase.js');
+require('../js/cases.js');
 require('../js/routeCases.js');
 const { db } = require('./db');
 const UnifiedCausalEngine = global.UnifiedCausalEngine;
@@ -316,6 +317,7 @@ function buildDatasetFromCase(caseDef, idx) {
     return {
         id: dsId,
         name: caseDef.name,
+        category: caseDef.category || '',
         headers: caseDef.headers,
         rows,
         timeCol: engine.timeCol,
@@ -342,21 +344,37 @@ function getSeededCases() {
     if (global.DUPONT_CASE) cases.push(global.DUPONT_CASE);
     if (global.ROUTE_COMP_CASE) cases.push(global.ROUTE_COMP_CASE);
     if (global.ROUTE_FIT_CASE) cases.push(global.ROUTE_FIT_CASE);
+    if (Array.isArray(global.EXTRA_ZHICE_CASES)) {
+        global.EXTRA_ZHICE_CASES.forEach(c => cases.push(c));
+    }
     return cases;
 }
 
 function seed() {
-    const existing = db.prepare('SELECT datasets FROM workspace WHERE id = 1').get();
-    if (existing && existing.datasets) {
-        try { if (JSON.parse(existing.datasets).length > 0) return 0; } catch (e) {}
+    const existingRow = db.prepare('SELECT active_dataset_id, datasets FROM workspace WHERE id = 1').get();
+    let existingDatasets = [];
+    if (existingRow && existingRow.datasets) {
+        try {
+            const parsed = JSON.parse(existingRow.datasets);
+            if (Array.isArray(parsed)) existingDatasets = parsed;
+        } catch (e) {}
     }
+    const existingNames = new Set(existingDatasets.map(d => d && d.name));
     const cases = getSeededCases();
-    const datasets = cases.map((c, i) => buildDatasetFromCase(c, i + 1));
-    if (!datasets.length) return 0;
+    const added = [];
+    cases.forEach((c, i) => {
+        if (!existingNames.has(c.name)) {
+            added.push(buildDatasetFromCase(c, i + 1));
+        }
+    });
+    if (added.length === 0) return 0;
+
+    const merged = existingDatasets.concat(added);
+    const activeId = (existingRow && existingRow.active_dataset_id) || merged[0].id;
     db.prepare(`INSERT INTO workspace (id, active_dataset_id, datasets, updated_at) VALUES (1, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET active_dataset_id=excluded.active_dataset_id, datasets=excluded.datasets, updated_at=excluded.updated_at`)
-        .run(datasets[0].id, JSON.stringify(datasets), new Date().toISOString());
-    return datasets.length;
+        .run(activeId, JSON.stringify(merged), new Date().toISOString());
+    return added.length;
 }
 
 // 检测历史数据里是否混入了 UTF-8 解码损坏字符（U+FFFD，网络分块边界切碎中文所导致）。
@@ -392,7 +410,37 @@ function healCorruptedData() {
     return healed;
 }
 
-module.exports = { seed, healCorruptedData, buildEngineForCase, generateReports };
+// 刷新内置案例（仅替换内置案例，保留用户自建数据集）
+function refreshBuiltinCases() {
+    const existingRow = db.prepare('SELECT active_dataset_id, datasets FROM workspace WHERE id = 1').get();
+    let existingDatasets = [];
+    if (existingRow && existingRow.datasets) {
+        try {
+            const parsed = JSON.parse(existingRow.datasets);
+            if (Array.isArray(parsed)) existingDatasets = parsed;
+        } catch (e) {}
+    }
+    const userDatasets = existingDatasets.filter(d => d && !d.isBuiltin && !String(d.id || '').startsWith('ds_seed_'));
+    const freshBuiltins = getSeededCases().map((c, i) => buildDatasetFromCase(c, i + 1));
+    const merged = freshBuiltins.concat(userDatasets);
+    const activeId = (merged[0] && merged[0].id) || null;
+    db.prepare(`INSERT INTO workspace (id, active_dataset_id, datasets, updated_at) VALUES (1, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET active_dataset_id=excluded.active_dataset_id, datasets=excluded.datasets, updated_at=excluded.updated_at`)
+        .run(activeId, JSON.stringify(merged), new Date().toISOString());
+    return freshBuiltins.length;
+}
+
+if (require.main === module) {
+    if (process.argv.includes('--refresh')) {
+        const n = refreshBuiltinCases();
+        console.log('已刷新 ' + n + ' 个最新内置案例（含指标体系与预生成报告）');
+    } else {
+        const n = seed();
+        console.log(n > 0 ? ('已写入 ' + n + ' 个内置案例到数据库') : '数据库已有数据，跳过 seed');
+    }
+}
+
+module.exports = { seed, refreshBuiltinCases, healCorruptedData, buildEngineForCase, generateReports };
 if (require.main === module) {
     const healed = healCorruptedData();
     if (healed > 0) console.log(`已自愈 ${healed} 个被 UTF-8 分块损坏的内置案例`);
