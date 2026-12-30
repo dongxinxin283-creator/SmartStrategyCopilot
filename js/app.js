@@ -523,9 +523,11 @@
         grid.querySelectorAll('[data-domain-jump]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const targetCat = btn.getAttribute('data-domain-jump');
-                loadAllCases();
+                loadAllCases(true);
+                activeDsListDomain = targetCat || '全部';
                 const hit = datasets.find(d => (d.category || inferDatasetCategory(d)) === targetCat);
                 if (hit) activateDataset(hit.id);
+                renderDatasetList();
                 document.body.classList.remove('landing-mode');
                 switchView('ds-list');
             });
@@ -535,7 +537,9 @@
         if (loadAllBtn && !loadAllBtn._bound) {
             loadAllBtn._bound = true;
             loadAllBtn.addEventListener('click', () => {
-                loadAllCases();
+                loadAllCases(true);
+                activeDsListDomain = '全部';
+                renderDatasetList();
                 document.body.classList.remove('landing-mode');
                 switchView('ds-list');
             });
