@@ -5865,6 +5865,140 @@ body:not(.landing-mode) #landingView {
     background: #eff6ff;
     transform: translateY(-1px);
 }
+
+/* ==============================================================
+   Unified Modern Executive UI System (Cohesive Surfaces & Hierarchy)
+   ============================================================== */
+.agent-shell {
+    background:
+        radial-gradient(900px 420px at 18% -10%, rgba(37, 99, 235, 0.06), transparent 60%),
+        radial-gradient(760px 380px at 88% 0%, rgba(99, 102, 241, 0.05), transparent 60%),
+        #f3f6fb !important;
+}
+.topbar {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+.brand-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+}
+.brand-title-wrap h1 {
+    font-size: 15.5px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+}
+.nav-rail,
+.assistant-pane {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-color: rgba(15, 23, 42, 0.08) !important;
+    box-shadow: none !important;
+}
+.nav-link {
+    border-radius: 8px;
+    color: #475569;
+    font-weight: 500;
+}
+.nav-link:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+.nav-link.active {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    font-weight: 650;
+    box-shadow: inset 3px 0 0 #2563eb !important;
+}
+.nav-link.active .nav-dot {
+    background: #2563eb !important;
+}
+.bento-card,
+.route-banner {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.03) !important;
+}
+.bento-card:hover {
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 10px 28px rgba(15, 23, 42, 0.045) !important;
+}
+.card-head-row {
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 10px;
+}
+.card-sub {
+    color: #64748b;
+    font-size: 12.5px;
+}
+.studio-table-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: auto;
+    background: #ffffff;
+}
+.studio-table th {
+    background: #f8fafc !important;
+    color: #475569 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 9px 12px;
+}
+.studio-table td {
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding: 9px 12px;
+}
+.studio-table tbody tr:hover td {
+    background: #f8fafc;
+}
+.aux-action-btn,
+.reset-btn {
+    border-radius: 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 550;
+    transition: all 0.15s ease;
+}
+.aux-action-btn:hover,
+.reset-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1 !important;
+    color: #0f172a;
+}
+.ai-copilot-btn {
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+}
+.l-hero {
+    background: radial-gradient(900px 480px at 50% -10%, rgba(37, 99, 235, 0.26), transparent 65%),
+                linear-gradient(155deg, #091326 0%, #0f1f3d 55%, #12284c 100%);
+}
+.l-hero h1 {
+    letter-spacing: -0.02em;
+}
+.l-hero h1 .l-accent1,
+.l-hero h1 .l-accent2,
+.l-hero h1 .l-accent3 {
+    background: linear-gradient(90deg, #93c5fd, #6ee7b7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.l-stat {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 .assistant-input {
     padding: 10px 12px 12px;
     background: #f8fafc;
