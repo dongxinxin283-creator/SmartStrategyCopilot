@@ -70,17 +70,14 @@
         }
 
         clearChat(containerId) {
-            if (this._typeTimer) {
-                clearInterval(this._typeTimer);
-                this._typeTimer = null;
-            }
-            this.isTyping = false;
+            this.stopGeneration();
             this.chatHistory = [];
             const container = document.getElementById(containerId);
             if (container) {
                 container.innerHTML = `
-                    <div class="ai-welcome-hint" style="color:var(--text-muted); font-size:12.5px; line-height:1.7;">
-                        可结合当前数据集、体系方案、参数联动、周期对比和目标反推结果，既能分析解读，也能直接执行调参、目标反推、组合达标和生成报告。
+                    <div class="ai-msg-bot ai-welcome-hint">
+                        <div class="ai-welcome-title">👋 已开启新对话</div>
+                        <div class="ai-welcome-desc">上下文将随当前页面与数据集自动附带，可继续提问或点击上方快捷动作。</div>
                     </div>
                 `;
             }

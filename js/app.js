@@ -6538,7 +6538,10 @@
     function initAiDrawer() {
         document.getElementById('toggleAiBtn')?.addEventListener('click', () => toggleAiPanel(false));
         document.getElementById('aiEdgeToggle')?.addEventListener('click', () => toggleAiPanel());
-        document.getElementById('clearAiChatBtn')?.addEventListener('click', () => aiAgent.clearChat('aiChatBody'));
+        document.getElementById('clearAiChatBtn')?.addEventListener('click', () => {
+            aiAgent.clearChat('aiChatBody');
+            if (typeof setAiBusy === 'function') setAiBusy(false);
+        });
         document.getElementById('exportChatBtn')?.addEventListener('click', () => exportChat());
 
         // 助手面板左右拖动调整宽度
@@ -6787,14 +6790,6 @@
         stopBtn?.addEventListener('click', () => {
             aiAgent.stopGeneration();
             setAiBusy(false);
-        });
-        document.getElementById('aiClearChatBtn')?.addEventListener('click', () => {
-            aiAgent.clearHistory();
-            setAiBusy(false);
-            const chatBody = document.getElementById('aiChatBody');
-            if (chatBody) {
-                chatBody.innerHTML = `<div class="ai-msg-bot ai-welcome-hint"><b>已开启新对话</b><br>上下文将随当前页面与数据集自动注入，可继续提问或点击「🤖 多智能体决策」。</div>`;
-            }
         });
 
         const sendQuestion = () => {

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智策 Copilot · 企业经营因果推演中枢</title>
     <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
-    <link rel="stylesheet" href="css/style.css?v=20261230y">
+    <link rel="stylesheet" href="css/style.css?v=20261230z">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="lib/echarts.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
@@ -1490,65 +1490,66 @@
             <div class="assistant-head">
                 <div class="assistant-title-row">
                     <div class="assistant-title-left">
-                        <h3>智能助手</h3>
-                        <span class="model-pill" id="aiStatusText">本地规则模式</span>
+                        <h3>智策 Copilot</h3>
+                        <span class="model-pill" id="aiStatusText">本地规则</span>
                     </div>
                     <div class="assistant-head-actions">
-                        <button class="ai-settings-btn" id="exportChatBtn" title="导出当前对话">导出对话</button>
-                        <button class="ai-settings-btn" id="clearAiChatBtn" title="清空对话">清空</button>
+                        <details class="agent-skills-drawer" id="agentSkillsDrawer" title="查看已挂载的可执行工具">
+                            <summary>🛠️ 工具</summary>
+                            <div class="agent-skills-popover">
+                                <div class="agent-skills-popover-title">已挂载可执行工具链（6 项）</div>
+                                <div class="agent-skills-list" id="agentSkillsList"></div>
+                            </div>
+                        </details>
+                        <button class="ai-settings-btn" id="exportChatBtn" title="导出当前对话">导出</button>
+                        <button class="ai-settings-btn" id="clearAiChatBtn" title="清空对话并开启新会话">新对话</button>
                     </div>
-                </div>
-                <div class="assistant-subtitle">
-                    既能分析解读，也能直接执行：调参、目标反推、组合达标、生成报告。
                 </div>
 
                 <div class="ai-config-banner" id="aiConfigBanner" style="display:none;">
-                    <span id="aiConfigBannerText">已接入大模型接口。</span>
+                    <span id="aiConfigBannerText">已接入大模型接口</span>
                     <button class="ai-config-banner-btn" id="openLlmConfigBtn2">设置</button>
                 </div>
+            </div>
 
-                <div class="agent-modules-grid" id="agentModulesGrid">
-                    <button type="button" class="agent-module-btn active" data-agentmod="workflow">流程</button>
-                    <button type="button" class="agent-module-btn" data-agentmod="data">数据</button>
-                    <button type="button" class="agent-module-btn" data-agentmod="tree">体系</button>
-                    <button type="button" class="agent-module-btn" data-agentmod="calc">测算</button>
-                    <button type="button" class="agent-module-btn" data-agentmod="report">报告</button>
+            <div class="assistant-toolbar">
+                <div class="agent-modules-grid" id="agentModulesGrid" title="切换工作区诊断视角">
+                    <button type="button" class="agent-module-btn active" data-agentmod="workflow" title="查看当前处于哪一步及下一步建议">流程</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="data" title="诊断当前数据集结构与字段质量">数据</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="tree" title="诊断指标体系树结构与覆盖度">体系</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="calc" title="诊断参数推演、周期对比与目标反推">测算</button>
+                    <button type="button" class="agent-module-btn" data-agentmod="report" title="诊断经营测算报告与导出状态">报告</button>
                 </div>
-                <div class="agent-module-hint" id="agentModuleHint">数据 → 指标体系 → 测算 → 报告：说明当前在哪一步、下一步建议做什么。</div>
-
-                <div class="ai-quick-section">
-                    <span class="ai-quick-label">快捷动作</span>
-                    <div class="ai-quick-actions">
-                        <button class="quick-action-pill quick-action-primary" id="aiQuickMultiAgent" title="4个专业智能体接力：数据体检 → 跨领域语义建树与验真 → 组合反推 → 反思审计">🤖 多智能体决策</button>
-                        <button class="quick-action-pill" id="aiQuickAutopilot">⚡ 一键报告</button>
-                        <button class="quick-action-pill" id="aiQuickAutoTree" title="自动探测数据恒等式与强相关拟合，一键搭建指标树">🌲 智能建树</button>
-                        <button class="quick-action-pill" id="aiQuickPeriod">周期对比</button>
-                        <button class="quick-action-pill" id="aiQuickReport">变动归因</button>
-                        <button class="quick-action-pill" id="aiQuickGoal">目标反推</button>
-                    </div>
-                    <details class="agent-skills-drawer" id="agentSkillsDrawer">
-                        <summary>🛠️ 已挂载 Skill / MCP 工具链（6 个可执行工具）</summary>
-                        <div class="agent-skills-list" id="agentSkillsList"></div>
-                    </details>
+                <div class="ai-quick-actions">
+                    <button class="quick-action-pill quick-action-primary" id="aiQuickMultiAgent" title="4个专业智能体接力：数据体检 → 语义建树与验真 → 组合反推 → 反思审计">🤖 多智能体决策</button>
+                    <button class="quick-action-pill" id="aiQuickAutopilot">⚡ 一键报告</button>
+                    <button class="quick-action-pill" id="aiQuickAutoTree" title="自动探测数据恒等式与强相关拟合，一键搭建指标树">🌲 智能建树</button>
+                    <button class="quick-action-pill" id="aiQuickPeriod">📊 周期对比</button>
+                    <button class="quick-action-pill" id="aiQuickReport">🔍 变动归因</button>
+                    <button class="quick-action-pill" id="aiQuickGoal">🎯 目标反推</button>
                 </div>
             </div>
 
             <div class="ai-chat-body" id="aiChatBody">
                 <div class="ai-msg-bot ai-welcome-hint">
-                    <b>智策 Copilot 已就绪（离线 / 在线双引擎）</b><br>
-                    • <b>全景问答</b>：点上方 5 个模块按钮看工作区全貌，或问风险异常、极值趋势、提升突破口及平台口径/算法；<br>
-                    • <b>直接执行</b>：支持「帮我自动建树」「把某指标降低5%」「目标提升5%」「对 XX 体系一键生成报告」（未指定则按最新数据集与最新体系执行）。
+                    <div class="ai-welcome-title">👋 智策 Copilot 已就绪</div>
+                    <div class="ai-welcome-desc">结合当前数据集与指标体系，支持全景问答与直接执行：</div>
+                    <ul class="ai-welcome-list">
+                        <li><b>诊断视角</b>：点上方「流程 / 数据 / 体系 / 测算 / 报告」查看当前状态</li>
+                        <li><b>快捷指令</b>：直接输入「帮我自动建树」「目标提升5%」「一键生成报告」</li>
+                    </ul>
                 </div>
             </div>
 
             <div class="assistant-input">
-                <textarea id="aiInput" rows="2" placeholder="输入问题或指令，如：对XX体系一键生成报告 / 目标提升5% / 有哪些风险？"></textarea>
-                <div class="assistant-input-foot">
-                    <span class="assistant-input-hint">上下文随页面自动附带 · Enter 发送</span>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <button type="button" class="aux-action-btn" id="aiClearChatBtn" style="padding:5px 9px; font-size:11.5px;" title="清空当前对话上下文">🧹 清空</button>
-                        <button type="button" class="reset-btn" id="aiStopBtn" style="display:none; padding:5px 10px; font-size:11.5px;">⏹ 停止</button>
-                        <button class="ai-send-btn" id="aiSendBtn">发送</button>
+                <div class="assistant-composer">
+                    <textarea id="aiInput" rows="2" placeholder="输入问题或指令，如：目标提升5% / 帮我自动建树 / 有哪些风险？"></textarea>
+                    <div class="assistant-input-foot">
+                        <span class="assistant-input-hint">自动附带页面上下文 · Enter 发送</span>
+                        <div class="assistant-input-btns">
+                            <button type="button" class="reset-btn ai-stop-btn" id="aiStopBtn" style="display:none;">⏹ 停止</button>
+                            <button class="ai-send-btn" id="aiSendBtn">发送</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1794,12 +1795,12 @@
 
     <script src="js/engine.js?v=20261230a"></script>
     <script src="js/agent/knowledge.js?v=20261230a"></script>
-    <script src="js/agent/llmClient.js?v=20261230y"></script>
-    <script src="js/aiAgent.js?v=20261230y"></script>
+    <script src="js/agent/llmClient.js?v=20261230z"></script>
+    <script src="js/aiAgent.js?v=20261230z"></script>
     <script src="js/dupontCase.js?v=20261230a"></script>
     <script src="js/cases.js?v=20261230s"></script>
     <script src="js/routeCases.js?v=20261230h"></script>
-    <script src="js/app.js?v=20261230y"></script>
+    <script src="js/app.js?v=20261230z"></script>
 </body>
 
 </html>
