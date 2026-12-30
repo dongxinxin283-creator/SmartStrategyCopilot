@@ -6691,6 +6691,18 @@
                 const resultEl = pipeCard.querySelector('.ma-pipe-result');
                 if (resultEl) {
                     resultEl.innerHTML = aiAgent.simpleMarkdownToHtml(res.markdown);
+                    if (res.combined && res.combined.overrides && Object.keys(res.combined.overrides).length > 0) {
+                        const applyWrap = document.createElement('div');
+                        applyWrap.style.cssText = 'margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;';
+                        applyWrap.innerHTML = `<button type="button" class="ai-copilot-btn" style="padding:6px 12px; font-size:12px;">⚡ 应用协同方案到参数联动测算</button>`;
+                        applyWrap.querySelector('button')?.addEventListener('click', () => {
+                            leafOverrides = { ...res.combined.overrides };
+                            switchView('calc-sim');
+                            renderCalcSimView();
+                            showToast('已将多智能体协同方案应用到参数联动测算', 'success');
+                        });
+                        resultEl.appendChild(applyWrap);
+                    }
                 }
                 const now = new Date().toLocaleString('zh-CN', { hour12: false });
                 savedReports.unshift({

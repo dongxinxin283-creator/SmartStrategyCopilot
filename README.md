@@ -1,20 +1,22 @@
 # 智策 Copilot
 
-招商轮船首届「海辽杯」AI 创新大赛参赛项目 —— 面向航运经营分析场景的 AI 决策助手。
+面向跨行业经营决策场景的 **多智能体（Multi-Agent）因果推演与决策助手**。
 
-导入业务数据后，智策 Copilot 可自动生成指标体系、进行情景测算与归因分析，并由 AI 智能体用自然语言解读结果、生成分析报告。
+导入任意业务表格或选用内置行业模型后，智策 Copilot 通过 **4-Agent 协同流水线**（数据体检 → 语义建模与数学验真 → 推演反推 → 反思审计）自动构建可解释的北极星指标因果树，结合统计回归与 GBDT 机器学习拟合、受约束目标反推（Goal-Seek）与多步 Tool Calling，输出可追溯的分析结论与中英文执行摘要。
 
-## 功能特性
+- **在线体验（GitHub Pages）**：`https://dongxinxin283-creator.github.io/SmartStrategyCopilot/`
 
-- **数据导入**：支持 Excel/CSV 导入，也内置杜邦分析、航线效益构成、航线效益拟合等示例案例
-- **指标体系**：以北极星指标为核心自动构建指标树，支持拖拽调整
-- **情景测算**：基于指标树做多情景 What-if 测算，对比各情景对各指标的影响
-- **可视化**：ECharts 图表联动展示趋势、构成与敏感性
-- **AI 智能体**：
-  - 本地知识库检索（模糊匹配 + 分词）回答业务问题，离线可用
-  - 配置兼容 OpenAI 接口的大模型（如 MaaS 服务）后，支持流式对话与深度解读
-- **报告生成**：一键生成 Markdown 分析报告，可导出
-- **数据持久化**：后端可达时自动同步到服务器 SQLite；不可达时回退本地 localStorage，双击 `index.html` 也能离线使用
+## 核心特性
+
+- **6 大行业领域 · 21 个示范模型**：覆盖 **财务管理、商业与营销、医疗与健康、教育与文创、航运与物流、运营与供应链**，涵盖纯公式、纯拟合与混合建模三种形态，支持按日 / 按周 / 按月多时间粒度。
+- **4-Agent 协同与双轮防幻觉**：
+  - **🔍 数据体检 Agent**：自动扫描样本量、波动率（CV）与特征多重共线性（VIF）；
+  - **🌲 语义建模与验真 Agent**：大模型语义规划 + 确定性数学引擎全量验真（公式相对误差 > 2% 自动降级拟合）；
+  - **⚡ 推演与反推决策 Agent**：敏感度杠杆排序 + 支持「刚性锁定与自定义上下限」的组合 Goal-Seek，支持一键应用至参数联动沙盘；
+  - **🛡️ 反思与审计 Agent**：自动审查回测 MAPE、弱拟合节点与边界风险。
+- **统计回归 + 机器学习混合引擎**：内置线性/多项式/幂律/指数/对数/岭回归及纯 JS **轻量梯度提升决策树（GBDT）**，按训练集/测试集 RMSE 与 AICc 公平选优。
+- **多步 Tool Calling 与 MCP 协议**：内置 6 个可执行 Skill 工具，支持复合自然语言指令多步串联；后端提供标准 `/api/mcp/tools` 与 `/api/mcp/call` 协议端点。
+- **中英文报告与双模式运行**：支持一键生成中文经营报告、英文执行摘要（EN Pitch Summary）及 PDF 导出；后端可达时同步 SQLite，离线双击 `index.html` 或静态托管亦可通过 `localStorage` 完整运行。
 
 ## 快速开始
 
@@ -22,46 +24,49 @@
 
 **Windows 一键启动：**
 
+```bash
+start.bat
 ```
-双击 start.bat
-```
-
-脚本会自动初始化数据库、写入内置案例并打开浏览器访问 `http://127.0.0.1:8080`。
 
 **手动启动：**
 
 ```bash
-node server/seed.js     # 首次：建库 + 写入内置案例
+node server/seed.js     # 首次：建库 + 写入 21 个内置案例
 node server/server.js   # 启动服务，默认 127.0.0.1:8080
 ```
 
-也可直接双击 `index.html`，以纯前端本地模式（localStorage）使用全部分析功能。
+**运行自动化测试：**
+
+```bash
+node --test tests/engine.test.js tests/server.test.js tests/agent.test.js
+```
+
+也可直接访问纯静态版本或双击 `index.html`，首次打开将自动加载全部 21 个内置案例。
 
 ## 目录结构
 
-```
-├── index.html          # 单页应用入口
+```text
+├── index.html          # 单页应用入口（首页 + 三栏空间玻璃工作台）
 ├── start.bat           # Windows 一键启动脚本
-├── css/style.css       # 样式
+├── css/style.css       # 空间玻璃质感样式与响应式布局
 ├── js/
-│   ├── app.js          # 主应用逻辑（导入、图表、报告、UI）
-│   ├── engine.js       # 指标体系与情景测算引擎
-│   ├── aiAgent.js      # AI 对话与提示词编排
-│   ├── agent/          # 知识库检索 + 大模型客户端
-│   └── *Case.js        # 内置示例案例数据
+│   ├── engine.js       # 因果推演、GBDT/统计拟合、VIF 诊断与受约束 Goal-Seek 引擎
+│   ├── aiAgent.js      # 4-Agent 协同流水线、多步 Tool Calling 与英文摘要生成
+│   ├── agent/          # 39 条跨行业方法论知识库 + 大模型客户端
+│   ├── cases.js        # 跨行业案例工厂与 18 个多粒度示范模型
+│   ├── dupontCase.js   # 杜邦分析案例
+│   ├── routeCases.js   # 航运与物流脱敏案例
+│   └── app.js          # 主应用控制、ECharts 图表与状态同步
 ├── lib/                # 第三方库（ECharts、SheetJS）
-└── server/             # 零依赖 Node.js 后端（HTTP + SQLite）
+├── server/             # 零依赖 Node.js 后端（HTTP + SQLite + MCP 端点 + Token 鉴权/审计/限流）
+└── tests/              # node:test 引擎、智能体与服务端自动化测试套件
 ```
 
-## AI 配置
+## 安全与环境变量（服务端部署）
 
-在页面右上角「AI 配置」中填写大模型服务的 `base_url`、`api_key`、`model`（兼容 OpenAI Chat Completions 接口），配置可保存到后端，Key 只存服务器本地数据库，不写入前端代码。
+在页面右上角「AI 配置」中填写兼容 OpenAI Chat Completions 接口的服务配置，Key 仅存服务器本地数据库，经 `/api/llm/chat` 代理转发。服务端支持以下可选环境变量：
 
-## 后端接口
-
-详见 [server/README.md](server/README.md)。
-
-## 说明
-
-- 项目中的业务数据均为脱敏示例数据
-- 运行时数据库 `server/data/zhice.db` 由 `server/seed.js` 自动生成，不纳入版本控制
+- `HOST=0.0.0.0` / `PORT=8080`：监听地址与端口
+- `ZHICE_API_TOKEN=...`：开启管理与写入接口（含 MCP 调用、数仓同步）的 Bearer / `X-Api-Token` 鉴权
+- `ZHICE_LLM_DAILY_LIMIT=100`：限制每日大模型代理调用次数上限
+- `DATA_DIR=...`：自定义 SQLite 数据与上传文件存储目录

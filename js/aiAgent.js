@@ -1685,6 +1685,7 @@
                 northStarCol: engine.northStarCol,
                 stages,
                 warnings,
+                combined,
                 markdown: lines.join('\n')
             };
         }
