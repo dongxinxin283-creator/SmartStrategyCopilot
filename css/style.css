@@ -5679,6 +5679,116 @@ body:not(.landing-mode) #landingView {
     .assistant-resize-handle {
         display: none;
     }
+    .nav-rail {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .nav-rail::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-link {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 6px 12px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    html, body {
+        overflow-x: hidden;
+    }
+    .topbar {
+        padding: 0 12px !important;
+        gap: 8px !important;
+    }
+    .brand-title-wrap h1 {
+        font-size: 15px !important;
+    }
+    .main-pane {
+        padding: 10px !important;
+    }
+    .bento-card {
+        padding: 14px !important;
+        border-radius: 14px !important;
+    }
+    .card-head-row {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .profile-split-layout,
+    .sandbox-layout,
+    .builder-split,
+    .compare-grid,
+    .fit-candidates-grid,
+    .l-hero-stats,
+    .l-metrics {
+        grid-template-columns: 1fr !important;
+    }
+    .fit-setup-row,
+    .goal-page-controls,
+    .tree-toolbar-row,
+    .ds-list-filter-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+    .fit-setup-row .form-group,
+    #dsListSearchInput,
+    #sandboxTreeSchemeSelect,
+    #goalPageTargetInput {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .sim-sticky-banner {
+        position: static !important;
+    }
+    .banner-kpis {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .studio-table-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .l-hero {
+        padding: 28px 16px 40px !important;
+    }
+    .l-hero h1 {
+        font-size: 28px !important;
+        line-height: 1.3 !important;
+    }
+    .l-hero-sub {
+        font-size: 14px !important;
+    }
+    .l-footer {
+        padding: 36px 16px !important;
+    }
+    .l-domain-capsule {
+        padding: 8px 13px;
+        font-size: 12.5px;
+    }
+    .assistant-pane {
+        height: 440px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cloud-status-pill {
+        display: none;
+    }
+    .ds-explore-tabs {
+        width: 100%;
+    }
+    .ds-explore-tab {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 6px 8px;
+        font-size: 12px;
+    }
 }
 
 /* 首页页脚 */
