@@ -77,10 +77,23 @@
                 container.innerHTML = `
                     <div class="ai-msg-bot ai-welcome-hint">
                         <div class="ai-welcome-title">👋 已开启新对话</div>
-                        <div class="ai-welcome-desc">上下文将随当前页面与数据集自动附带，可继续提问或点击上方快捷动作。</div>
+                        <div class="ai-welcome-desc">上下文将随当前页面与数据集自动附带，点击下方示例或直接输入提问：</div>
+                        <div class="ai-starter-chips">
+                            <button type="button" class="ai-starter-chip" data-ai-prompt="帮我自动建树">🌲 帮我自动建树</button>
+                            <button type="button" class="ai-starter-chip" data-ai-prompt="目标提升5%怎么调整">🎯 目标提升 5%</button>
+                            <button type="button" class="ai-starter-chip" data-ai-prompt="当前数据有哪些风险异常？">🔍 排查风险异常</button>
+                        </div>
                     </div>
                 `;
             }
+        }
+
+        _detectKbDomain(engine) {
+            if (!engine || !engine.columns || !engine.columns.length) return '';
+            const h = this.inferSchemaAndTreeHeuristic(engine);
+            if (h.domain === '航运与物流') return '航运与双碳';
+            if (h.domain === '通用经营分析') return '通用经营方法论';
+            return h.domain || '';
         }
 
         _appendUserBubble(container, text) {
@@ -300,7 +313,8 @@
             if (this.isConfigured()) {
                 try {
                     const context = this.buildContext(engine, leafOverrides, extraCtx);
-                    const prior = this.knowledge.query(displayQ, { module: effectiveRole, minScore: 0.35 });
+                    const kbDomain = this._detectKbDomain(engine);
+                    const prior = this.knowledge.query(displayQ, { module: effectiveRole, domain: kbDomain, minScore: 0.35 });
                     const priorHint = (prior && prior.entry && prior.entry.answer)
                         ? `\n历史高分分析框架参考（可在此基础上优化结构，数值必须严格以当前上下文 JSON 为准）：${this._extractKbSections(prior.entry.answer).join(' → ') || prior.entry.question}`
                         : '';
@@ -368,6 +382,7 @@
                             question: displayQ,
                             answer: full,
                             module: effectiveRole,
+                            domain: kbDomain || '通用经营方法论',
                             northStarCol: engine ? engine.northStarCol : '',
                             source: 'llm'
                         });
@@ -645,8 +660,9 @@
             const skipKbForExplicit = !!(extraCtx && extraCtx.resolvedContext && extraCtx.resolvedContext.explicit);
             const isLiveModuleQuery = /^(?:请|帮我)?(?:查看|分析|看看|说明|介绍|检查|说一下)?(?:一下|下)?(?:当前|最新|全部)?(?:工作区)?(?:指标体系|体系|体系方案|数据|数据集|流程|领航|测算|测算工具|报告|经营测算报告)[？?。！!]?$/.test(lookupQ);
             if (lookupQ && !skipKbForExplicit && !isLiveModuleQuery) {
-                const hit = this.knowledge.query(lookupQ, { module: roleId, minScore: 0.46 })
-                    || this.knowledge.query(lookupQ, { minScore: 0.54 });
+                const kbDomain = this._detectKbDomain(engine);
+                const hit = this.knowledge.query(lookupQ, { module: roleId, domain: kbDomain, minScore: 0.46 })
+                    || this.knowledge.query(lookupQ, { domain: kbDomain, minScore: 0.54 });
                 if (hit && hit.entry && hit.entry.answer) {
                     this.knowledge.markHit(hit.entry.id);
                     this.typewriteMarkdown(targetElOrId, prefix + hit.entry.answer);

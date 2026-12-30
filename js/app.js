@@ -6659,8 +6659,14 @@
             }).join('');
         }
         renderAgentSkillsDrawer();
-        document.getElementById('agentSkillsDrawer')?.addEventListener('toggle', () => {
+        const skillsDrawer = document.getElementById('agentSkillsDrawer');
+        skillsDrawer?.addEventListener('toggle', () => {
             renderAgentSkillsDrawer();
+        });
+        document.addEventListener('click', (e) => {
+            if (skillsDrawer && skillsDrawer.open && !skillsDrawer.contains(e.target)) {
+                skillsDrawer.open = false;
+            }
         });
         // 桌面端默认已展开副驾时，同步顶栏按钮显隐状态
         if (window.innerWidth > 960 && !document.querySelector('.agent-shell')?.classList.contains('ai-collapsed')) {
@@ -6792,15 +6798,21 @@
             setAiBusy(false);
         });
 
-        const sendQuestion = () => {
+        const sendQuestion = (overrideText) => {
             const input = document.getElementById('aiInput');
-            const q = input?.value.trim();
+            const q = (typeof overrideText === 'string' ? overrideText : input?.value || '').trim();
             if (!q) return;
-            input.value = '';
+            if (typeof overrideText !== 'string' && input) input.value = '';
             lastResolvedContext = resolveTargetContextFromQuestion(q);
             aiAgent.handleUserQuestion(q, engine, leafOverrides, 'aiChatBody', { ...getAssistantExtraCtx(), onBusyChange: setAiBusy });
         };
-        document.getElementById('aiSendBtn')?.addEventListener('click', sendQuestion);
+        document.getElementById('aiChatBody')?.addEventListener('click', (e) => {
+            const chip = e.target.closest('[data-ai-prompt]');
+            if (!chip) return;
+            const prompt = chip.getAttribute('data-ai-prompt');
+            if (prompt) sendQuestion(prompt);
+        });
+        document.getElementById('aiSendBtn')?.addEventListener('click', () => sendQuestion());
         document.getElementById('aiInput')?.addEventListener('keydown', e => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
