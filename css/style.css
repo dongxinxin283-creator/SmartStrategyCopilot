@@ -1752,14 +1752,47 @@ input[type="range"] {
 }
 
 .model-pill {
-    border: 1px solid #c8d6dc;
-    color: #31505b;
-    background: #eef6f8;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    background: #f1f5f9;
     border-radius: 999px;
-    padding: 2px 8px;
+    padding: 2px 9px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 650;
     white-space: nowrap;
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.model-pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+}
+.model-pill:hover {
+    border-color: #94a3b8;
+    background: #e2e8f0;
+}
+.model-pill.is-online {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+}
+.model-pill.is-online::before {
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+.model-pill.is-online:hover {
+    background: #d1fae5;
+    border-color: #6ee7b7;
 }
 
 .assistant-head-actions {

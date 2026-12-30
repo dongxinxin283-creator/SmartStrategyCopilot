@@ -7309,6 +7309,7 @@
 
     function initAiConfigPage() {
         document.getElementById('openLlmConfigBtn2')?.addEventListener('click', () => switchView('ai-config'));
+        document.getElementById('aiStatusText')?.addEventListener('click', () => switchView('ai-config'));
 
         document.getElementById('aiCfgVendor')?.addEventListener('change', (e) => applyLlmVendor(e.target.value));
 
@@ -7497,26 +7498,26 @@
 
     function renderAiStatus() {
         const configured = aiAgent.isConfigured();
+        const cfg = configured ? aiAgent.getConfig() : null;
         const statusText = document.getElementById('aiStatusText');
         const banner = document.getElementById('aiConfigBanner');
         const pageBadge = document.getElementById('aiConfigPageBadge');
-        if (statusText) statusText.textContent = configured ? '大模型模式' : '本地规则模式';
+        if (statusText) {
+            statusText.classList.toggle('is-online', configured);
+            statusText.classList.toggle('is-local', !configured);
+            statusText.textContent = configured
+                ? (cfg?.model ? `大模型 · ${cfg.model}` : '大模型在线')
+                : '本地规则';
+            statusText.title = configured
+                ? `已接入大模型（${cfg?.model || '已配置'}），点击管理模型配置`
+                : '当前为本地规则模式，点击去配置大模型';
+        }
         if (pageBadge) {
             pageBadge.textContent = configured ? '当前：大模型在线模式' : '当前：本地规则模式';
             pageBadge.className = configured ? 'pill-badge-green' : 'pill-badge-blue';
         }
         if (banner) {
-            banner.style.display = 'flex';
-            const bannerText = document.getElementById('aiConfigBannerText');
-            const bannerBtn = document.getElementById('openLlmConfigBtn2');
-            if (configured) {
-                const cfg = aiAgent.getConfig();
-                if (bannerText) bannerText.textContent = `已接入模型（${cfg.model}）· 问答自动沉淀`;
-                if (bannerBtn) bannerBtn.textContent = '设置';
-            } else {
-                if (bannerText) bannerText.textContent = '配置大模型可沉淀问答库，持续升级问答能力';
-                if (bannerBtn) bannerBtn.textContent = '去配置';
-            }
+            banner.style.display = 'none';
         }
     }
 
