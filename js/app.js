@@ -2938,13 +2938,47 @@
         document.getElementById('metricLibraryTypeFilter')?.addEventListener('change', renderMetricLibrary);
     }
 
+    let activeTreeListDomain = '全部';
+    let treeListSearchQuery = '';
+
     function renderTreeSchemesLibrary() {
         const tbody = document.getElementById('treeSchemesTableBody');
         const filterSel = document.getElementById('treeListDatasetFilter');
+        const chipsEl = document.getElementById('treeDomainFilterChips');
+        const searchEl = document.getElementById('treeListSearchInput');
         if (!tbody) return;
 
         const datasetsByTime = [...datasets].sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt));
         const totalAll = datasets.reduce((s, d) => s + ((d.treeSchemes || []).length || 0), 0);
+
+        if (chipsEl) {
+            const domainCounts = { '全部': totalAll };
+            datasetsByTime.forEach(d => {
+                const dom = getDatasetDomain(d);
+                domainCounts[dom] = (domainCounts[dom] || 0) + ((d.treeSchemes || []).length || 0);
+            });
+            const domains = ['全部', ...Object.keys(domainCounts).filter(k => k !== '全部')];
+            if (!domains.includes(activeTreeListDomain)) activeTreeListDomain = '全部';
+            chipsEl.innerHTML = domains.map(dom => `
+                <button type="button" class="ds-domain-chip ${activeTreeListDomain === dom ? 'active' : ''}" data-tree-domain="${dom}">
+                    ${dom}<span>${domainCounts[dom] || 0}</span>
+                </button>
+            `).join('');
+            chipsEl.querySelectorAll('[data-tree-domain]').forEach(btn => {
+                btn.onclick = () => {
+                    activeTreeListDomain = btn.getAttribute('data-tree-domain') || '全部';
+                    renderTreeSchemesLibrary();
+                };
+            });
+        }
+        if (searchEl && !searchEl._bound) {
+            searchEl._bound = true;
+            searchEl.addEventListener('input', () => {
+                treeListSearchQuery = (searchEl.value || '').trim().toLowerCase();
+                renderTreeSchemesLibrary();
+            });
+        }
+
         if (filterSel) {
             if (treeListFilterDsId !== '__all__' && !datasets.some(d => d.id === treeListFilterDsId)) {
                 treeListFilterDsId = '__all__';
@@ -2959,9 +2993,10 @@
             };
         }
 
-        const targetDatasets = treeListFilterDsId === '__all__'
+        const targetDatasets = (treeListFilterDsId === '__all__'
             ? datasetsByTime
-            : datasetsByTime.filter(d => d.id === treeListFilterDsId);
+            : datasetsByTime.filter(d => d.id === treeListFilterDsId))
+            .filter(d => activeTreeListDomain === '全部' || getDatasetDomain(d) === activeTreeListDomain);
 
         const rows = [];
         const tmpEngine = new window.UnifiedCausalEngine();
@@ -2972,6 +3007,10 @@
             } catch (e) { return; }
 
             (ds.treeSchemes || []).forEach(ts => {
+                if (treeListSearchQuery) {
+                    const hay = `${ts.name || ''} ${ts.northStarCol || ''} ${ds.name || ''} ${getDatasetDomain(ds)}`.toLowerCase();
+                    if (!hay.includes(treeListSearchQuery)) return;
+                }
                 let fCnt = 0, fitCnt = 0, leafCnt = 0;
                 let nsName = ts.northStarCol || '-';
                 let btTxt = '尚未配置拆分';
