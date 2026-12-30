@@ -546,8 +546,41 @@
         }
     }
 
+    // 主题切换（Light / Dark）
+    function initThemeToggle() {
+        const THEME_KEY = 'zhice_theme_v1';
+        const applyTheme = (theme) => {
+            const mode = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', mode);
+            try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+            const icon = mode === 'dark' ? '☀️' : '🌙';
+            const tip = mode === 'dark' ? '切换为浅色模式' : '切换为深色模式';
+            ['themeToggleBtn', 'landingThemeToggleBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.textContent = icon;
+                    btn.title = tip;
+                }
+            });
+        };
+        let saved = 'light';
+        try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+        applyTheme(saved);
+        ['themeToggleBtn', 'landingThemeToggleBtn'].forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn && !btn._themeBound) {
+                btn._themeBound = true;
+                btn.addEventListener('click', () => {
+                    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                    applyTheme(cur === 'dark' ? 'light' : 'dark');
+                });
+            }
+        });
+    }
+
     // 平台首页：进入工作台 / 返回首页
     function initLanding() {
+        initThemeToggle();
         const enter = () => {
             document.body.classList.remove('landing-mode');
             document.querySelector('.main-pane')?.scrollTo({ top: 0, behavior: 'auto' });
