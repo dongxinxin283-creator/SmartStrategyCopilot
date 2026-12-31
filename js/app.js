@@ -25,7 +25,7 @@
     let currentView = 'ds-list';
     let dsExploreNeedsSelection = false;
     let treeDesignNeedsSelection = false;
-    let activeDsExploreTab = 'charts';
+    let activeDsExploreTab = 'preview';
     const escHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     let activeTreeStep = 1;
     let leafOverrides = {};
