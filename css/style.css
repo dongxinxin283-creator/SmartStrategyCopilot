@@ -7680,3 +7680,15 @@ html:root[data-theme="dark"] .main-pane .ai-copilot-btn span {
     background: rgba(248, 113, 113, 0.14);
     color: #fca5a5;
 }
+
+/* 修复筛选器多选下拉框被下方卡片层叠上下文遮挡 */
+.bento-card {
+    overflow: visible;
+}
+.bento-card.dropdown-open-card {
+    position: relative;
+    z-index: 80 !important;
+}
+.filter-dropdown-menu.show {
+    z-index: 90 !important;
+}

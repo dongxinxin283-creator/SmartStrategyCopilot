@@ -1278,8 +1278,10 @@
             e.stopPropagation();
             const isOpen = menu.classList.contains('show');
             document.querySelectorAll('.filter-dropdown-menu.show').forEach(m => m.classList.remove('show'));
+            document.querySelectorAll('.bento-card.dropdown-open-card').forEach(c => c.classList.remove('dropdown-open-card'));
             if (!isOpen) {
                 menu.classList.add('show');
+                container.closest('.bento-card')?.classList.add('dropdown-open-card');
                 searchInput.focus();
             }
         });
@@ -1305,6 +1307,7 @@
             window._msOutsideBound = true;
             document.addEventListener('click', () => {
                 document.querySelectorAll('.filter-dropdown-menu.show').forEach(m => m.classList.remove('show'));
+                document.querySelectorAll('.bento-card.dropdown-open-card').forEach(c => c.classList.remove('dropdown-open-card'));
             });
         }
 
