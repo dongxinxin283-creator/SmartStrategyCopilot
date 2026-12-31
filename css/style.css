@@ -7146,3 +7146,42 @@ body:not(.landing-mode) #landingView {
     background: var(--zc-inner) !important;
     border-color: var(--zc-line) !important;
 }
+/* 全面兜底 Dark 模式下的文字可读性与容器背景（解决 #1a1a1a / #495057 / #6c757d / #3730a3 等硬编码暗色文字） */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .main-pane,
+:root[data-theme="dark"] .assistant-pane,
+:root[data-theme="dark"] .modal-overlay {
+    color: var(--zc-ink);
+}
+:root[data-theme="dark"] .main-pane :is(div, td, th, li, dt, dd, summary, label, a, strong, b, h1, h2, h3, h4, h5):not([class*="pill-badge"]):not([class*="delta-"]):not([class*="badge"]):not(.profile-kpi-card):not(.l-accent1):not(.l-accent2):not(.l-accent3),
+:root[data-theme="dark"] .modal-overlay :is(div, td, th, li, summary, label, strong, b, h1, h2, h3, h4, pre),
+:root[data-theme="dark"] #landingView :is(h2, h3, b, strong) {
+    color: var(--zc-ink);
+}
+:root[data-theme="dark"] .main-pane :is(small, .sub-tag, .nav-section, .ai-config-hint, .form-hint, .step-desc),
+:root[data-theme="dark"] .modal-overlay :is(p, small) {
+    color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] .main-pane :is(code, pre),
+:root[data-theme="dark"] .assistant-pane :is(code, pre) {
+    background: rgba(30, 41, 59, 0.72) !important;
+    color: #99f6e4 !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .main-pane details,
+:root[data-theme="dark"] .modal-overlay details,
+:root[data-theme="dark"] .modal-overlay pre,
+:root[data-theme="dark"] #compassChart,
+:root[data-theme="dark"] .compass-wrap {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .delta-good,
+:root[data-theme="dark"] .good {
+    color: #fda4af !important;
+}
+:root[data-theme="dark"] .delta-bad,
+:root[data-theme="dark"] .bad {
+    color: #6ee7b7 !important;
+}

@@ -6740,8 +6740,8 @@
             });
         }
 
-        // 窄屏（< 1400px）自动收起右侧分析助手，留出主区空间
-        if (window.innerWidth < 1400) {
+        // 窄屏桌面（960px ~ 1400px）自动收起右侧分析助手，留出主区空间；手机端（< 960px）保持展示在底部
+        if (window.innerWidth >= 960 && window.innerWidth < 1400) {
             toggleAiPanel(true);
         }
 
