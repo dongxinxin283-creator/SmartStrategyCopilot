@@ -2310,9 +2310,15 @@
             const bar = document.createElement('div');
             bar.className = 'ai-msg-actions';
             bar.innerHTML =
-                '<button type="button" class="ai-msg-act-btn" data-msg-act="copy" title="复制回复内容">📋 复制</button>' +
-                '<button type="button" class="ai-msg-act-btn" data-msg-act="up" title="有帮助">👍</button>' +
-                '<button type="button" class="ai-msg-act-btn" data-msg-act="down" title="需改进">👎</button>';
+                '<button type="button" class="ai-msg-act-btn" data-msg-act="copy" title="复制回复" aria-label="复制回复">' +
+                    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>' +
+                '</button>' +
+                '<button type="button" class="ai-msg-act-btn" data-msg-act="up" title="有帮助" aria-label="有帮助">' +
+                    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7.2V13.5H3.2a1 1 0 0 1-1-1V8.2a1 1 0 0 1 1-1h2.3Zm0 0 2.1-4.3a1.1 1.1 0 0 1 2 .5v2.3h2.6a1.2 1.2 0 0 1 1.2 1.4l-.8 4.6a1.3 1.3 0 0 1-1.3 1.1H5.5"/></svg>' +
+                '</button>' +
+                '<button type="button" class="ai-msg-act-btn" data-msg-act="down" title="需改进" aria-label="需改进">' +
+                    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8.8V2.5H3.2a1 1 0 0 0-1 1v4.3a1 1 0 0 0 1 1h2.3Zm0 0 2.1 4.3a1.1 1.1 0 0 0 2-.5v-2.3h2.6a1.2 1.2 0 0 0 1.2-1.4l-.8-4.6A1.3 1.3 0 0 0 11.3 3H5.5"/></svg>' +
+                '</button>';
             botBubble.appendChild(bar);
         }
 

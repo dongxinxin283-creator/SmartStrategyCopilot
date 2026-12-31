@@ -7012,11 +7012,11 @@
                 if (act === 'copy') {
                     const text = bubble.dataset.md || bubble.innerText || '';
                     const doneCopy = () => {
-                        const prevText = actBtn.textContent;
-                        actBtn.textContent = '✓ 已复制';
+                        const prevHtml = actBtn.innerHTML;
+                        actBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.4 11.5 12.8 4.8"/></svg>';
                         actBtn.classList.add('active');
                         setTimeout(() => {
-                            actBtn.textContent = prevText;
+                            actBtn.innerHTML = prevHtml;
                             actBtn.classList.remove('active');
                         }, 1600);
                         showToast('已复制回复内容', 'success');

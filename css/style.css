@@ -7624,63 +7624,59 @@ html:root[data-theme="dark"] .main-pane .ai-copilot-btn span {
     background: var(--zc-raised) !important;
 }
 
-/* AI 回复底部快捷操作栏（复制 / 点赞 / 踩） */
+/* AI 回复底部快捷操作栏（复制 / 点赞 / 踩 - 极简线性图标） */
 .ai-msg-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--zc-line, #e2e8f0);
+    gap: 2px;
+    margin-top: 8px;
 }
 .ai-msg-act-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
     border-radius: 6px;
-    border: 1px solid transparent;
+    border: none;
     background: transparent;
     color: var(--zc-muted, #64748b);
-    font-size: 11px;
-    line-height: 1.4;
+    opacity: 0.72;
     cursor: pointer;
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    transition: background 0.15s, color 0.15s, opacity 0.15s;
+}
+.ai-msg-act-btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
 }
 .ai-msg-act-btn:hover {
+    opacity: 1;
     background: rgba(15, 23, 42, 0.06);
     color: var(--zc-ink, #0f172a);
-    border-color: var(--zc-line, #cbd5e1);
 }
 .ai-msg-act-btn.active {
+    opacity: 1;
     background: rgba(13, 148, 136, 0.12);
     color: #0f766e;
-    border-color: rgba(13, 148, 136, 0.35);
-    font-weight: 600;
 }
 .ai-msg-act-btn[data-msg-act="down"].active {
     background: rgba(239, 68, 68, 0.10);
     color: #dc2626;
-    border-color: rgba(239, 68, 68, 0.30);
-}
-:root[data-theme="dark"] .ai-msg-actions {
-    border-top-color: rgba(148, 163, 184, 0.22);
 }
 :root[data-theme="dark"] .ai-msg-act-btn {
-    color: var(--zc-muted, #cbd5e1);
+    color: var(--zc-muted, #94a3b8);
 }
 :root[data-theme="dark"] .ai-msg-act-btn:hover {
     background: rgba(255, 255, 255, 0.08);
     color: var(--zc-ink, #f1f5f9);
-    border-color: rgba(148, 163, 184, 0.35);
 }
 :root[data-theme="dark"] .ai-msg-act-btn.active {
-    background: rgba(94, 234, 212, 0.16);
+    background: rgba(94, 234, 212, 0.14);
     color: var(--zc-teal, #5eead4);
-    border-color: rgba(94, 234, 212, 0.40);
 }
 :root[data-theme="dark"] .ai-msg-act-btn[data-msg-act="down"].active {
-    background: rgba(248, 113, 113, 0.16);
+    background: rgba(248, 113, 113, 0.14);
     color: #fca5a5;
-    border-color: rgba(248, 113, 113, 0.40);
 }
