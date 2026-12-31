@@ -2179,13 +2179,13 @@
         const dom = document.getElementById('chartDistribution');
         const titleEl = document.getElementById('distChartTitle');
         if (!dom || typeof echarts === 'undefined' || !colName) return;
-        if (titleEl) titleEl.textContent = `${colName} · 数值分布直方图`;
 
         const dist = engine.getColumnDistribution(colName);
+        if (titleEl) titleEl.textContent = `${colName} · 数值分布直方图（按极差等宽分 ${dist.bins.length} 组）`;
         if (!chartInstances.dist) chartInstances.dist = initThemedChart(dom);
         chartInstances.dist.setOption({
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-            grid: { left: 42, right: 14, top: 18, bottom: 48 },
+            grid: { left: 46, right: 16, top: 30, bottom: 48 },
             xAxis: {
                 type: 'category',
                 data: dist.bins.map(b => b.label),
@@ -2193,6 +2193,8 @@
             },
             yAxis: {
                 type: 'value',
+                name: '频数（期）',
+                nameTextStyle: { color: '#64748B', fontSize: 10.5 },
                 minInterval: 1,
                 splitLine: { lineStyle: { color: '#F1F5F9' } },
                 axisLabel: { color: '#64748B', fontSize: 10.5 }
@@ -2201,7 +2203,15 @@
                 name: '频数',
                 type: 'bar',
                 barMaxWidth: 34,
-                itemStyle: { color: '#1a3c5e', borderRadius: [3, 3, 0, 0] },
+                itemStyle: { color: '#1a3c5e', borderRadius: [4, 4, 0, 0] },
+                label: {
+                    show: true,
+                    position: 'top',
+                    color: '#1a3c5e',
+                    fontWeight: 700,
+                    fontSize: 11.5,
+                    formatter: '{c} 期'
+                },
                 data: dist.bins.map(b => b.count)
             }]
         }, true);
