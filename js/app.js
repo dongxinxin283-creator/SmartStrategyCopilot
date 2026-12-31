@@ -595,10 +595,7 @@
     }
 
     function initThemedChart(dom) {
-        const chart = echarts.init(dom);
-        const origSetOption = chart.setOption.bind(chart);
-        chart.setOption = (opt, ...rest) => origSetOption(adaptChartOptionForTheme(opt), ...rest);
-        return chart;
+        return echarts.init(dom);
     }
 
     // 主题切换（Light / Dark）
@@ -4694,7 +4691,7 @@
             `;
         }
 
-        const darkMode = isDarkTheme();
+        const darkMode = false;
         const richStyles = {
             title: { fontSize: 12, fontWeight: 700, color: darkMode ? '#f8fafc' : '#0f172a', lineHeight: 18 },
             tagRoot: { fontSize: 10, fontWeight: 700, color: '#ffffff', backgroundColor: darkMode ? '#0f766e' : '#1a3c5e', borderRadius: 3, padding: [2, 5] },

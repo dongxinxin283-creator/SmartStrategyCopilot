@@ -7220,6 +7220,42 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .ai-vendor-row:hover {
     background: var(--zc-raised) !important;
 }
+/* 「暗夜玻璃外框 + 明亮图表/报告纸张」：图表画布与报告正文在 Dark 模式下保留通透浅色纸张 + 深色墨字 */
+:root[data-theme="dark"] .dist-chart-card,
+:root[data-theme="dark"] .trend-chart,
+:root[data-theme="dark"] .backtest-chart,
+:root[data-theme="dark"] .fit-chart,
+:root[data-theme="dark"] .fit-chart-box,
+:root[data-theme="dark"] .fit-cand-mini-chart,
+:root[data-theme="dark"] .tree-canvas-chart,
+:root[data-theme="dark"] #compassCanvasChart,
+:root[data-theme="dark"] #chartWaterfall,
+:root[data-theme="dark"] #chartSensitivity,
+:root[data-theme="dark"] #periodWaterfallChart,
+:root[data-theme="dark"] .report-preview-box,
+:root[data-theme="dark"] .report-detail-body {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 14px;
+    color: #0f172a !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18) !important;
+}
+:root[data-theme="dark"] .dist-chart-card :is(div, span, b, strong),
+:root[data-theme="dark"] .report-preview-box :is(h1, h2, h3, h4, p, li, div, span, td, th, strong, b, code, pre, blockquote),
+:root[data-theme="dark"] .report-detail-body :is(h1, h2, h3, h4, p, li, div, span, td, th, strong, b, code, pre, blockquote) {
+    color: #1e293b !important;
+}
+:root[data-theme="dark"] .report-preview-box th,
+:root[data-theme="dark"] .report-detail-body th {
+    background: #eef4fa !important;
+    color: #1a3c5e !important;
+    border-color: #cbd5e1 !important;
+}
+:root[data-theme="dark"] .report-preview-box td,
+:root[data-theme="dark"] .report-detail-body td {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
 :root[data-theme="dark"] [style*="color:#0f172a"],
 :root[data-theme="dark"] [style*="color:#1a3c5e"],
 :root[data-theme="dark"] [style*="color:#1e293b"],
