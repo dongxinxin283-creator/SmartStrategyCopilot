@@ -2754,9 +2754,17 @@
     function applyWorkspaceState(parsed) {
         if (parsed && Array.isArray(parsed.datasets) && parsed.datasets.length > 0) {
             datasets = parsed.datasets;
-            const targetId = parsed.activeDatasetId && datasets.some(d => d.id === parsed.activeDatasetId)
+            let targetId = parsed.activeDatasetId && datasets.some(d => d.id === parsed.activeDatasetId)
                 ? parsed.activeDatasetId
                 : datasets[0].id;
+            try {
+                const MIG_KEY = 'zhice_default_ds_migrated_20261231';
+                if (!localStorage.getItem(MIG_KEY)) {
+                    localStorage.setItem(MIG_KEY, '1');
+                    const retail = datasets.find(d => d.name === '商业与营销·零售增长ROI');
+                    if (retail) targetId = retail.id;
+                }
+            } catch (e) {}
             activateDataset(targetId);
         } else if (datasets.length === 0 && !cloudBackendReady) {
             // 纯静态部署/首次打开且本地无缓存时，自动载入全部内置案例，真正开箱即用
