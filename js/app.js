@@ -473,8 +473,13 @@
             trendEndIdx = -1;
             trendScale = 'raw';
         } else if (view === 'tree-design') {
-            activeTreeStep = 1;
-            maxTreeProgressIdx = 0;
+            if (activeTreeSchemeId && treeSchemes.some(t => t.id === activeTreeSchemeId)) {
+                applyTreeSchemeToEngine(activeTreeSchemeId, false);
+                activeTreeStep = getVisibleTreeSteps()[maxTreeProgressIdx] || 1;
+            } else {
+                activeTreeStep = 1;
+                maxTreeProgressIdx = 0;
+            }
             pendingFitResult = null;
             fitDraftFeatures = {};
         }
@@ -3243,7 +3248,7 @@
                 if (act === 'detail') {
                     if (dsId !== activeDatasetId) activateDataset(dsId);
                     applyTreeSchemeToEngine(tsId, false);
-                    activeTreeStep = 1;
+                    activeTreeStep = getVisibleTreeSteps()[maxTreeProgressIdx] || 1;
                     switchView('tree-design');
                     return;
                 }
