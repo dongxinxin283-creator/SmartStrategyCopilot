@@ -5793,11 +5793,9 @@ body:not(.landing-mode) #landingView {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 .assistant-toolbar .ai-quick-actions {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: flex;
+    flex-wrap: wrap;
     gap: 5px;
-    padding-bottom: 1px;
 }
 .assistant-toolbar .ai-quick-actions::-webkit-scrollbar {
     display: none;
@@ -5893,9 +5891,13 @@ body:not(.landing-mode) #landingView {
     mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 85%);
     -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 85%);
 }
-.agent-shell > * {
+.agent-shell > :not(.ai-edge-toggle) {
     position: relative;
     z-index: 1;
+}
+.ai-edge-toggle {
+    position: fixed !important;
+    z-index: 30 !important;
 }
 .topbar {
     border-radius: 999px !important;

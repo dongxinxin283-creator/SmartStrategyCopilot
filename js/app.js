@@ -4840,39 +4840,6 @@
 
         document.getElementById('backToReportListBtn')?.addEventListener('click', () => switchView('calc-compare'));
         document.getElementById('backtrackReportBtn')?.addEventListener('click', backtrackReport);
-        document.getElementById('reportDetailEnSummaryBtn')?.addEventListener('click', async () => {
-            const contentEl = document.getElementById('reportDetailContent');
-            if (!contentEl) return;
-            const btn = document.getElementById('reportDetailEnSummaryBtn');
-            const prevText = btn ? btn.textContent : '';
-            if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
-            try {
-                const rawMd = contentEl.dataset.rawMd || activeReportMarkdown || contentEl.innerText || '';
-                const enMd = await aiAgent.generateEnglishPitchSummary(rawMd, engine, !!window.__cloudBackendReady);
-                let box = document.getElementById('reportEnSummaryBox');
-                if (!box) {
-                    box = document.createElement('div');
-                    box.id = 'reportEnSummaryBox';
-                    box.className = 'en-pitch-summary-box';
-                    contentEl.insertBefore(box, contentEl.firstChild);
-                }
-                box.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <span style="font-size:12px; font-weight:800; color:#1e3a8a;">🌐 English Executive Pitch Summary</span>
-                        <button type="button" class="aux-action-btn" id="copyEnSummaryBtn" style="padding:3px 10px; font-size:11px;">复制英文摘要</button>
-                    </div>
-                    <div>${aiAgent.simpleMarkdownToHtml(enMd)}</div>
-                `;
-                document.getElementById('copyEnSummaryBtn')?.addEventListener('click', () => {
-                    navigator.clipboard?.writeText(enMd).then(() => showToast('英文摘要已复制到剪贴板', 'success')).catch(() => {});
-                });
-                showToast('已生成英文执行摘要', 'success');
-            } catch (e) {
-                showToast('生成英文摘要失败：' + e.message, 'error');
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = prevText || '🌐 英文摘要 (EN)'; }
-            }
-        });
         document.getElementById('reportDetailExportPdfBtn')?.addEventListener('click', printExecutiveReport);
     }
 

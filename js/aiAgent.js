@@ -77,8 +77,9 @@
                 container.innerHTML = `
                     <div class="ai-msg-bot ai-welcome-hint">
                         <div class="ai-welcome-title">👋 已开启新对话</div>
-                        <div class="ai-welcome-desc">上下文将随当前页面与数据集自动附带，点击下方示例或直接输入提问：</div>
+                        <div class="ai-welcome-desc">上下文将随当前页面与数据集自动附带，点击「你能做什么？」查看功能说明或直接提问：</div>
                         <div class="ai-starter-chips">
+                            <button type="button" class="ai-starter-chip" data-ai-prompt="你能做什么？">✨ 你能做什么？</button>
                             <button type="button" class="ai-starter-chip" data-ai-prompt="帮我自动建树">🌲 帮我自动建树</button>
                             <button type="button" class="ai-starter-chip" data-ai-prompt="目标提升5%怎么调整">🎯 目标提升 5%</button>
                             <button type="button" class="ai-starter-chip" data-ai-prompt="当前数据有哪些风险异常？">🔍 排查风险异常</button>
@@ -1990,6 +1991,18 @@
             }
             if (/风险|异常|波动|短板|问题|警告|预警/.test(q)) {
                 this._answerRiskAuditLocal(engine, leafOverrides, targetElOrId, ctxPrefix, extraCtx);
+                return;
+            }
+            if (/你能做什么|有什么功能|你会什么|介绍一下.*功能|能帮我做什么/.test(q)) {
+                this.typewriteMarkdown(targetElOrId, prefix +
+                    `### ✨ 我能帮你做什么？\n\n` +
+                    `我是 **智策 Copilot**，既能读懂你当前的表格与指标树进行问答，也能直接帮你操作平台：\n\n` +
+                    `1. **🤖 多智能体决策**（点上方「多智能体决策」）：4 个专业智能体接力完成「数据体检 → 跨领域建树与验真 → 组合达标反推 → 反思审计」；\n` +
+                    `2. **🌲 智能建树**（点上方「智能建树」或输入\`帮我自动建树\`）：自动探测数据公式与相关性拟合，一键搭出指标树；\n` +
+                    `3. **⚡ 一键出完整报告**（点上方「一键报告」「周期对比」「变动归因」「目标反推」）：直接生成完整版三类经营测算报告并支持导出 PDF；\n` +
+                    `4. **🎯 直接对话调参与反推**：可直接输入\`把营业收入提高 10%\`、\`目标提升 5% 怎么调整\`、\`当前数据有哪些风险异常\`；\n` +
+                    `5. **🧭 工作区诊断**：点击上方「流程 / 数据 / 体系 / 测算 / 报告」即可快速诊断当前处于哪一步。`
+                );
                 return;
             }
             if (/怎么提高|如何提升|如何优化|优化建议|突破口|怎么改|提升.*方法|改善/.test(q)) {

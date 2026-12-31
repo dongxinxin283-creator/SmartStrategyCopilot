@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智策 Copilot · 企业经营因果推演中枢</title>
     <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
-    <link rel="stylesheet" href="css/style.css?v=20261231c">
+    <link rel="stylesheet" href="css/style.css?v=20261231d">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="lib/echarts.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
@@ -1204,7 +1204,6 @@
                         <div style="display:flex; gap:8px; flex-shrink:0;">
                             <button class="reset-btn" id="backToReportListBtn" style="padding:6px 12px; font-size:12px;">返回报告列表</button>
                             <button class="aux-action-btn" id="backtrackReportBtn" style="padding:6px 12px; font-size:12px;">回溯测算</button>
-                            <button class="aux-action-btn" id="reportDetailEnSummaryBtn" style="padding:6px 12px; font-size:12px;" title="一键生成适合英文路演 Pitch Deck 的执行摘要">🌐 英文摘要 (EN)</button>
                             <button class="ai-copilot-btn" id="reportDetailExportPdfBtn">导出 PDF</button>
                         </div>
                     </div>
@@ -1539,13 +1538,10 @@
 
             <div class="ai-chat-body" id="aiChatBody">
                 <div class="ai-msg-bot ai-welcome-hint">
-                    <div class="ai-welcome-title">👋 智策 Copilot 已就绪</div>
-                    <div class="ai-welcome-desc">结合当前数据集与指标体系，支持全景问答与直接执行：</div>
-                    <ul class="ai-welcome-list">
-                        <li><b>诊断视角</b>：点上方「流程 / 数据 / 体系 / 测算 / 报告」查看当前状态</li>
-                        <li><b>快捷指令</b>：点击下方示例或直接输入指令即可执行</li>
-                    </ul>
+                    <div class="ai-welcome-title">👋 你好，我是智策 Copilot</div>
+                    <div class="ai-welcome-desc">不知道怎么开始？点下方「你能做什么？」查看全部功能说明，或直接点击示例指令体验：</div>
                     <div class="ai-starter-chips">
+                        <button type="button" class="ai-starter-chip" data-ai-prompt="你能做什么？">✨ 你能做什么？</button>
                         <button type="button" class="ai-starter-chip" data-ai-prompt="帮我自动建树">🌲 帮我自动建树</button>
                         <button type="button" class="ai-starter-chip" data-ai-prompt="目标提升5%怎么调整">🎯 目标提升 5%</button>
                         <button type="button" class="ai-starter-chip" data-ai-prompt="当前数据有哪些风险异常？">🔍 排查风险异常</button>
@@ -1817,12 +1813,12 @@
 
     <script src="js/engine.js?v=20261230a"></script>
     <script src="js/agent/knowledge.js?v=20261230a"></script>
-    <script src="js/agent/llmClient.js?v=20261231c"></script>
-    <script src="js/aiAgent.js?v=20261231c"></script>
+    <script src="js/agent/llmClient.js?v=20261231d"></script>
+    <script src="js/aiAgent.js?v=20261231d"></script>
     <script src="js/dupontCase.js?v=20261230a"></script>
     <script src="js/cases.js?v=20261230s"></script>
     <script src="js/routeCases.js?v=20261230h"></script>
-    <script src="js/app.js?v=20261231c"></script>
+    <script src="js/app.js?v=20261231d"></script>
 </body>
 
 </html>
