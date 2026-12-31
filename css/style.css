@@ -7119,8 +7119,30 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] [style*="background:#f8fafc"],
 :root[data-theme="dark"] [style*="background: #f8fafc"],
 :root[data-theme="dark"] [style*="background:#f8f9fa"],
-:root[data-theme="dark"] [style*="background: #f8f9fa"] {
+:root[data-theme="dark"] [style*="background: #f8f9fa"],
+:root[data-theme="dark"] [style*="background:#eef4fa"],
+:root[data-theme="dark"] [style*="background:#eff6ff"],
+:root[data-theme="dark"] [style*="background:#f4f8fa"] {
     background: var(--zc-inner) !important;
     color: var(--zc-ink) !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] [style*="color:#0f172a"],
+:root[data-theme="dark"] [style*="color:#1a3c5e"],
+:root[data-theme="dark"] [style*="color:#1e293b"],
+:root[data-theme="dark"] [style*="color:#1a1a1a"],
+:root[data-theme="dark"] [style*="color:#334155"],
+:root[data-theme="dark"] .tcs-kpi-val,
+:root[data-theme="dark"] .katex,
+:root[data-theme="dark"] .katex * {
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] [style*="color:#475569"],
+:root[data-theme="dark"] [style*="color:#64748b"],
+:root[data-theme="dark"] .tcs-kpi-label {
+    color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] .tcs-kpi {
+    background: var(--zc-inner) !important;
     border-color: var(--zc-line) !important;
 }

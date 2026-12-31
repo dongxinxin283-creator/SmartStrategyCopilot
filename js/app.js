@@ -546,12 +546,67 @@
         }
     }
 
+    function isDarkTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+    }
+
+    function adaptChartOptionForTheme(opt) {
+        if (!opt || typeof opt !== 'object' || !isDarkTheme()) return opt;
+        const patchAxis = (ax) => {
+            if (!ax) return ax;
+            const list = Array.isArray(ax) ? ax : [ax];
+            list.forEach(a => {
+                if (!a || typeof a !== 'object') return;
+                a.axisLabel = { color: '#cbd5e1', ...(a.axisLabel || {}) };
+                if (a.axisLabel.color === '#475569' || a.axisLabel.color === '#64748b' || a.axisLabel.color === '#334155' || a.axisLabel.color === '#1e293b' || a.axisLabel.color === '#1a1a1a') {
+                    a.axisLabel.color = '#cbd5e1';
+                }
+                a.nameTextStyle = { color: '#cbd5e1', ...(a.nameTextStyle || {}) };
+                a.axisLine = { ...(a.axisLine || {}), lineStyle: { color: 'rgba(203,213,225,0.28)', ...((a.axisLine && a.axisLine.lineStyle) || {}) } };
+                if (a.splitLine !== false) {
+                    a.splitLine = { ...(a.splitLine || {}), lineStyle: { color: 'rgba(203,213,225,0.12)', ...((a.splitLine && a.splitLine.lineStyle) || {}) } };
+                }
+            });
+            return ax;
+        };
+        if (opt.title) {
+            const titles = Array.isArray(opt.title) ? opt.title : [opt.title];
+            titles.forEach(t => {
+                if (t) {
+                    t.textStyle = { ...(t.textStyle || {}), color: '#f1f5f9' };
+                    if (t.subtextStyle) t.subtextStyle.color = '#cbd5e1';
+                }
+            });
+        }
+        if (opt.legend) {
+            const legs = Array.isArray(opt.legend) ? opt.legend : [opt.legend];
+            legs.forEach(l => {
+                if (l) l.textStyle = { ...(l.textStyle || {}), color: '#e2e8f0' };
+            });
+        }
+        if (opt.xAxis) patchAxis(opt.xAxis);
+        if (opt.yAxis) patchAxis(opt.yAxis);
+        if (opt.tooltip && typeof opt.tooltip === 'object') {
+            opt.tooltip.backgroundColor = 'rgba(30, 41, 59, 0.96)';
+            opt.tooltip.borderColor = 'rgba(148, 163, 184, 0.28)';
+            opt.tooltip.textStyle = { ...(opt.tooltip.textStyle || {}), color: '#f1f5f9' };
+        }
+        return opt;
+    }
+
+    function initThemedChart(dom) {
+        const chart = echarts.init(dom);
+        const origSetOption = chart.setOption.bind(chart);
+        chart.setOption = (opt, ...rest) => origSetOption(adaptChartOptionForTheme(opt), ...rest);
+        return chart;
+    }
+
     // 主题切换（Light / Dark）
     function initThemeToggle() {
         const THEME_KEY = 'zhice_theme_v1';
         const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
         const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
-        const applyTheme = (theme) => {
+        const applyTheme = (theme, rerenderCharts = false) => {
             const mode = theme === 'dark' ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', mode);
             try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
@@ -564,17 +619,20 @@
                     btn.title = tip;
                 }
             });
+            if (rerenderCharts && typeof currentView === 'string' && !document.body.classList.contains('landing-mode')) {
+                setTimeout(() => switchView(currentView), 20);
+            }
         };
         let saved = 'light';
         try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
-        applyTheme(saved);
+        applyTheme(saved, false);
         ['themeToggleBtn', 'landingThemeToggleBtn'].forEach(id => {
             const btn = document.getElementById(id);
             if (btn && !btn._themeBound) {
                 btn._themeBound = true;
                 btn.addEventListener('click', () => {
                     const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-                    applyTheme(cur === 'dark' ? 'light' : 'dark');
+                    applyTheme(cur === 'dark' ? 'light' : 'dark', true);
                 });
             }
         });
@@ -2129,7 +2187,7 @@
         if (titleEl) titleEl.textContent = `${colName} · 数值分布直方图`;
 
         const dist = engine.getColumnDistribution(colName);
-        if (!chartInstances.dist) chartInstances.dist = echarts.init(dom);
+        if (!chartInstances.dist) chartInstances.dist = initThemedChart(dom);
         chartInstances.dist.setOption({
             tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
             grid: { left: 42, right: 14, top: 18, bottom: 48 },
@@ -2226,7 +2284,7 @@
     function renderTrendChart() {
         const dom = document.getElementById('chartTrend');
         if (!dom || typeof echarts === 'undefined' || engine.rawData.length === 0) return;
-        if (!chartInstances.trend) chartInstances.trend = echarts.init(dom);
+        if (!chartInstances.trend) chartInstances.trend = initThemedChart(dom);
 
         const n = engine.rawData.length;
         const start = Math.max(0, trendStartIdx);
@@ -4185,7 +4243,7 @@
             if (chartInstances[chartKey]) {
                 chartInstances[chartKey].dispose();
             }
-            const chart = echarts.init(dom);
+            const chart = initThemedChart(dom);
             chartInstances[chartKey] = chart;
 
             if (chartMode === 'curve') {
@@ -4419,7 +4477,7 @@
         }
 
         if (typeof echarts !== 'undefined') {
-            if (!chartInstances.backtest) chartInstances.backtest = echarts.init(dom);
+            if (!chartInstances.backtest) chartInstances.backtest = initThemedChart(dom);
             chartInstances.backtest.setOption({
                 tooltip: { trigger: 'axis' },
                 legend: { data: ['历史真实值', '模型回测值'], top: 2, textStyle: { fontSize: 11 } },
@@ -4473,7 +4531,7 @@
             chartInstances.compass.dispose();
             delete chartInstances.compass;
         }
-        chartInstances.compass = echarts.init(dom);
+        chartInstances.compass = initThemedChart(dom);
 
         const base = engine.evaluateTree({});
         const sim = engine.evaluateTree(leafOverrides);
@@ -4636,14 +4694,15 @@
             `;
         }
 
+        const darkMode = isDarkTheme();
         const richStyles = {
-            title: { fontSize: 12, fontWeight: 700, color: '#0f172a', lineHeight: 18 },
-            tagRoot: { fontSize: 10, fontWeight: 700, color: '#ffffff', backgroundColor: '#1a3c5e', borderRadius: 3, padding: [2, 5] },
-            tagFormula: { fontSize: 10, fontWeight: 700, color: '#1d4ed8', backgroundColor: '#dbeafe', borderRadius: 3, padding: [2, 5] },
-            tagFitted: { fontSize: 10, fontWeight: 700, color: '#6d28d9', backgroundColor: '#ede9fe', borderRadius: 3, padding: [2, 5] },
-            tagLeaf: { fontSize: 10, fontWeight: 700, color: '#047857', backgroundColor: '#d1fae5', borderRadius: 3, padding: [2, 5] },
-            val: { fontSize: 13, fontWeight: 700, color: '#1a3c5e', lineHeight: 19, padding: [2, 0] },
-            rel: { fontSize: 10, color: '#64748b', lineHeight: 14 }
+            title: { fontSize: 12, fontWeight: 700, color: darkMode ? '#f8fafc' : '#0f172a', lineHeight: 18 },
+            tagRoot: { fontSize: 10, fontWeight: 700, color: '#ffffff', backgroundColor: darkMode ? '#0f766e' : '#1a3c5e', borderRadius: 3, padding: [2, 5] },
+            tagFormula: { fontSize: 10, fontWeight: 700, color: darkMode ? '#bfdbfe' : '#1d4ed8', backgroundColor: darkMode ? 'rgba(59,130,246,0.28)' : '#dbeafe', borderRadius: 3, padding: [2, 5] },
+            tagFitted: { fontSize: 10, fontWeight: 700, color: darkMode ? '#ddd6fe' : '#6d28d9', backgroundColor: darkMode ? 'rgba(139,92,246,0.28)' : '#ede9fe', borderRadius: 3, padding: [2, 5] },
+            tagLeaf: { fontSize: 10, fontWeight: 700, color: darkMode ? '#99f6e4' : '#047857', backgroundColor: darkMode ? 'rgba(20,184,166,0.26)' : '#d1fae5', borderRadius: 3, padding: [2, 5] },
+            val: { fontSize: 13, fontWeight: 700, color: darkMode ? '#5eead4' : '#1a3c5e', lineHeight: 19, padding: [2, 0] },
+            rel: { fontSize: 10, color: darkMode ? '#cbd5e1' : '#64748b', lineHeight: 14 }
         };
 
         chartInstances.compass.setOption({
@@ -4685,13 +4744,13 @@
                 edgeSymbolSize: [0, 6],
                 data: nodes,
                 links: validLinks,
-                lineStyle: { color: '#94a3b8', width: 1.4, curveness: 0.05, opacity: 0.85 },
-                emphasis: { focus: 'adjacency', lineStyle: { width: 2.5, color: '#1a3c5e' } },
+                lineStyle: { color: darkMode ? '#94a3b8' : '#94a3b8', width: 1.4, curveness: 0.05, opacity: 0.85 },
+                emphasis: { focus: 'adjacency', lineStyle: { width: 2.5, color: darkMode ? '#5eead4' : '#1a3c5e' } },
                 label: {
                     show: true,
                     position: 'inside',
-                    backgroundColor: '#ffffff',
-                    borderColor: '#cbd5e1',
+                    backgroundColor: darkMode ? '#334155' : '#ffffff',
+                    borderColor: darkMode ? 'rgba(203, 213, 225, 0.34)' : '#cbd5e1',
                     borderWidth: 1.2,
                     borderRadius: 6,
                     padding: [7, 10],
@@ -5082,7 +5141,7 @@
         const finalLeafVals = options.finalLeafValues || leafOverrides;
         const dom = document.getElementById(domId);
         if (!dom || typeof echarts === 'undefined') return;
-        if (!chartInstances[chartKey]) chartInstances[chartKey] = echarts.init(dom);
+        if (!chartInstances[chartKey]) chartInstances[chartKey] = initThemedChart(dom);
 
         const categories = [baseLabel, ...attr.factors.map(f => f.name), finalLabel];
         const placeholders = [0];
@@ -5232,7 +5291,7 @@
         // 展示全部可调指标，高度随条目数自适应
         const chartHeight = Math.max(340, top.length * 30 + 70);
         dom.style.height = `${chartHeight}px`;
-        if (!chartInstances.sensitivity) chartInstances.sensitivity = echarts.init(dom);
+        if (!chartInstances.sensitivity) chartInstances.sensitivity = initThemedChart(dom);
         const chart = chartInstances.sensitivity;
         if (top.length === 0) {
             chart.clear();
