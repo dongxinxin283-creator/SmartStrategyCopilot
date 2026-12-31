@@ -7500,3 +7500,26 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .ds-ai-insight-bar strong {
     color: #5eead4 !important;
 }
+:root[data-theme="dark"] .tree-step-pill.active,
+:root[data-theme="dark"] .tree-step-pill.active span:not(.step-num),
+:root[data-theme="dark"] .nav-link.active,
+:root[data-theme="dark"] .nav-link.active span,
+:root[data-theme="dark"] .ds-domain-chip.active,
+:root[data-theme="dark"] .ds-domain-chip.active span,
+:root[data-theme="dark"] .ds-explore-tab.active,
+:root[data-theme="dark"] .ds-explore-tab.active span,
+:root[data-theme="dark"] .mode-pill.active,
+:root[data-theme="dark"] .mode-pill.active span,
+:root[data-theme="dark"] .ai-copilot-btn,
+:root[data-theme="dark"] .ai-copilot-btn span {
+    color: var(--zc-primary-ink) !important;
+}
+:root[data-theme="dark"] .tree-progress-track {
+    background: rgba(148, 163, 184, 0.22) !important;
+}
+:root[data-theme="dark"] .tree-progress-fill {
+    background: linear-gradient(90deg, #0d9488, #5eead4) !important;
+}
+:root[data-theme="dark"] .tree-progress-label {
+    color: var(--zc-muted) !important;
+}
