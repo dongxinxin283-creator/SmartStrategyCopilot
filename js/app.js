@@ -2926,11 +2926,32 @@
         showToast(`已保存当前方案「${cur.name}」`, 'success');
     }
 
+    function cascadeDeleteSchemeArtifacts(ds, tsId, tsName) {
+        if (!ds) return 0;
+        const matchRep = (r) => r.treeSchemeId === tsId
+            || (!r.treeSchemeId && tsName && r.treeSchemeName === tsName)
+            || ((ds.treeSchemes || []).length === 0 && !r.treeSchemeId);
+        const beforeLen = (ds.savedReports || []).length;
+        ds.savedReports = (ds.savedReports || []).filter(r => !matchRep(r));
+        ds.schemes = (ds.schemes || []).filter(s => s.treeSchemeId !== tsId);
+        if (ds.id === activeDatasetId) {
+            savedReports = ds.savedReports;
+            schemes = ds.schemes;
+            if (calcTreeSchemeId === tsId) {
+                calcTreeSchemeId = treeSchemes[0] ? treeSchemes[0].id : null;
+            }
+        }
+        return beforeLen - ds.savedReports.length;
+    }
+
     async function deleteTreeSchemeById(id) {
         const target = treeSchemes.find(t => t.id === id);
         if (!target) return showToast('当前没有可删除的指标体系方案', 'warn');
-        if (!(await appConfirm(`确定删除指标体系方案「${target.name}」吗？`, '删除指标体系方案'))) return;
+        if (!(await appConfirm(`确定删除指标体系方案「${target.name}」吗？（关联的测算报告与情景方案也将同步删除）`, '删除指标体系方案'))) return;
         treeSchemes = treeSchemes.filter(t => t.id !== id);
+        const curDs = datasets.find(d => d.id === activeDatasetId);
+        if (curDs) curDs.treeSchemes = treeSchemes;
+        const removedReports = cascadeDeleteSchemeArtifacts(curDs, id, target.name);
         if (activeTreeSchemeId === id) {
             if (treeSchemes.length > 0) {
                 activeTreeSchemeId = treeSchemes[0].id;
@@ -2945,8 +2966,10 @@
             }
         }
         syncActiveDatasetState();
+        renderSavedReportList();
+        renderSchemeList();
         switchView(currentView);
-        showToast(`已删除方案「${target.name}」`, 'info');
+        showToast(removedReports > 0 ? `已删除方案「${target.name}」及 ${removedReports} 份关联报告` : `已删除方案「${target.name}」`, 'info');
     }
 
     // 方案名称全局唯一校验（跨所有数据集）
@@ -3286,7 +3309,7 @@
                     if (!ds) return;
                     const target = (ds.treeSchemes || []).find(t => t.id === tsId);
                     if (!target) return;
-                    if (!(await appConfirm(`确定删除指标体系方案「${target.name}」吗？`, '删除指标体系方案'))) return;
+                    if (!(await appConfirm(`确定删除指标体系方案「${target.name}」吗？（关联的测算报告与情景方案也将同步删除）`, '删除指标体系方案'))) return;
                     ds.treeSchemes = (ds.treeSchemes || []).filter(t => t.id !== tsId);
                     if (dsId === activeDatasetId) {
                         treeSchemes = ds.treeSchemes;
@@ -3302,11 +3325,14 @@
                             }
                         }
                     }
+                    const removedReports = cascadeDeleteSchemeArtifacts(ds, tsId, target.name);
                     persistDatasets();
                     renderTreeSchemesLibrary();
                     renderAllTreeSchemeSelectors();
                     renderDatasetList();
-                                showToast(`已删除方案「${target.name}」`, 'info');
+                    renderSavedReportList();
+                    renderSchemeList();
+                    showToast(removedReports > 0 ? `已删除方案「${target.name}」及 ${removedReports} 份关联报告` : `已删除方案「${target.name}」`, 'info');
                 }
             });
         });
