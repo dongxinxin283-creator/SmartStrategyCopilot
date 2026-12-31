@@ -6976,6 +6976,7 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .ds-domain-chip,
 :root[data-theme="dark"] .ds-explore-tab,
 :root[data-theme="dark"] .tree-step-pill,
+:root[data-theme="dark"] .mode-pill,
 :root[data-theme="dark"] .quick-action-pill:not(.quick-action-primary),
 :root[data-theme="dark"] .ai-starter-chip {
     background: var(--zc-inner) !important;
@@ -7002,6 +7003,7 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .ds-domain-chip.active,
 :root[data-theme="dark"] .ds-explore-tab.active,
 :root[data-theme="dark"] .tree-step-pill.active,
+:root[data-theme="dark"] .mode-pill.active,
 :root[data-theme="dark"] .assistant-toolbar .agent-module-btn.active {
     background: var(--zc-primary) !important;
     color: var(--zc-primary-ink) !important;
