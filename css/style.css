@@ -7523,3 +7523,43 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .tree-progress-label {
     color: var(--zc-muted) !important;
 }
+/* 全局搜索框与下拉筛选器视觉优化（Light / Dark 统一胶囊质感 + 清晰占位符与聚焦高亮） */
+.modern-input,
+.modern-select,
+.faq-search-input {
+    border-radius: 999px !important;
+    padding: 7px 14px !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.modern-input:focus,
+.modern-select:focus,
+.faq-search-input:focus {
+    border-color: #0f766e !important;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+    outline: none;
+}
+:root[data-theme="dark"] .modern-input,
+:root[data-theme="dark"] .modern-select,
+:root[data-theme="dark"] .faq-search-input {
+    background: rgba(45, 58, 78, 0.85) !important;
+    border: 1px solid rgba(203, 213, 225, 0.28) !important;
+    color: #f8fafc !important;
+}
+:root[data-theme="dark"] .modern-input::placeholder,
+:root[data-theme="dark"] .faq-search-input::placeholder,
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+    color: rgba(226, 232, 240, 0.68) !important;
+    opacity: 1;
+}
+:root[data-theme="dark"] .modern-input:focus,
+:root[data-theme="dark"] .modern-select:focus,
+:root[data-theme="dark"] .faq-search-input:focus {
+    border-color: #5eead4 !important;
+    box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.18) !important;
+    background: rgba(54, 69, 93, 0.95) !important;
+}
+:root[data-theme="dark"] select option {
+    background: #2d3a4e;
+    color: #f8fafc;
+}
