@@ -2568,7 +2568,7 @@
             document.querySelectorAll('.ds-explore-pane').forEach(pane => {
                 pane.style.display = pane.getAttribute('data-explore-pane') === tabName ? 'block' : 'none';
             });
-            if (tabName === 'charts') {
+            if (tabName === 'charts' || tabName === 'trend') {
                 setTimeout(() => {
                     chartInstances.dist?.resize();
                     chartInstances.trend?.resize();
