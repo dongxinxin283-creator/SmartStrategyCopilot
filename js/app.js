@@ -6423,20 +6423,36 @@
         return '';
     }
 
-    // 汇总所有数据集下的报告（经营测算报告是全局报告中心）
+    // 汇总所有数据集下的报告（自动清理已删除体系方案遗留的孤儿报告）
     function getAllSavedReports() {
         const all = [];
+        let pruned = false;
         datasets.forEach(ds => {
-            (Array.isArray(ds.savedReports) ? ds.savedReports : []).forEach(r => {
-                const schemeName = r.treeSchemeName || getSchemeNameById(r.treeSchemeId);
+            const tsList = Array.isArray(ds.treeSchemes) ? ds.treeSchemes : [];
+            const validIds = new Set(tsList.map(t => t.id));
+            const validNames = new Set(tsList.map(t => t.name));
+            const rawReports = Array.isArray(ds.savedReports) ? ds.savedReports : [];
+            const kept = rawReports.filter(r => {
+                if (r.treeSchemeId) return validIds.has(r.treeSchemeId);
+                if (r.treeSchemeName) return validNames.has(r.treeSchemeName);
+                return tsList.length > 0;
+            });
+            if (kept.length !== rawReports.length) {
+                ds.savedReports = kept;
+                if (ds.id === activeDatasetId) savedReports = kept;
+                pruned = true;
+            }
+            kept.forEach(r => {
+                const schemeName = getSchemeNameById(r.treeSchemeId) || r.treeSchemeName;
                 all.push({
                     ...r,
                     _dsId: ds.id,
                     _dsName: ds.name || '未命名数据集',
-                    _schemeName: schemeName || (ds.treeSchemes && ds.treeSchemes.length === 1 ? ds.treeSchemes[0].name : '') || '—'
+                    _schemeName: schemeName || (tsList.length === 1 ? tsList[0].name : '') || '—'
                 });
             });
         });
+        if (pruned) persistDatasets();
         all.sort((a, b) => timeValue(b.createdAt) - timeValue(a.createdAt));
         return all;
     }
