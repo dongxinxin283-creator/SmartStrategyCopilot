@@ -7491,3 +7491,12 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .topbar-ai-input::placeholder {
     color: #cbd5e1 !important;
 }
+:root[data-theme="dark"] .ds-ai-insight-bar {
+    background: linear-gradient(90deg, rgba(20, 184, 166, 0.16), rgba(59, 130, 246, 0.14)) !important;
+    border-color: rgba(94, 234, 212, 0.28) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .ds-ai-insight-bar b,
+:root[data-theme="dark"] .ds-ai-insight-bar strong {
+    color: #5eead4 !important;
+}
