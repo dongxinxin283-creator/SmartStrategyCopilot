@@ -546,43 +546,8 @@
         }
     }
 
-    // 主题切换（Light / Dark）
-    function initThemeToggle() {
-        const THEME_KEY = 'zhice_theme_v1';
-        const MOON_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-        const SUN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
-        const applyTheme = (theme) => {
-            const mode = theme === 'dark' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', mode);
-            try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
-            const icon = mode === 'dark' ? SUN_SVG : MOON_SVG;
-            const tip = mode === 'dark' ? '切换为浅色模式' : '切换为深色模式';
-            ['themeToggleBtn', 'landingThemeToggleBtn'].forEach(id => {
-                const btn = document.getElementById(id);
-                if (btn) {
-                    btn.innerHTML = icon;
-                    btn.title = tip;
-                }
-            });
-        };
-        let saved = 'light';
-        try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
-        applyTheme(saved);
-        ['themeToggleBtn', 'landingThemeToggleBtn'].forEach(id => {
-            const btn = document.getElementById(id);
-            if (btn && !btn._themeBound) {
-                btn._themeBound = true;
-                btn.addEventListener('click', () => {
-                    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-                    applyTheme(cur === 'dark' ? 'light' : 'dark');
-                });
-            }
-        });
-    }
-
     // 平台首页：进入工作台 / 返回首页
     function initLanding() {
-        initThemeToggle();
         const enter = () => {
             document.body.classList.remove('landing-mode');
             document.querySelector('.main-pane')?.scrollTo({ top: 0, behavior: 'auto' });
