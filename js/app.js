@@ -1760,7 +1760,8 @@
         if (loaded === 0 && existed === 0) return;
         persistDatasets();
         renderDatasetList();
-        const firstDs = fresh[0] || datasets.find(d => d.name === cases[0].name);
+        const preferredCase = cases.find(c => c.id === 'retailRoi') || cases[0];
+        const firstDs = (preferredCase && datasets.find(d => d.name === preferredCase.name)) || fresh[0] || datasets.find(d => d.name === cases[0].name);
         if (firstDs) activateDataset(firstDs.id);
         if (!silent) showToast(`已加载内置案例（新增 ${loaded} 个，已存在 ${existed} 个）`, 'success');
     }
@@ -6790,36 +6791,46 @@
             });
         }
 
-        // 快捷动作 = 基于当前指标体系，直接生成对应的经营测算报告并保存到报告中心
+        // 快捷动作 = 基于当前数据集与指标体系，直接生成对应测算结果并跳转到对应功能页
         const ensureLatestDatasetAndScheme = () => {
             if (!Array.isArray(datasets) || datasets.length === 0) return;
-            const latestDs = [...datasets].sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt))[0];
-            if (latestDs && latestDs.id !== activeDatasetId) activateDataset(latestDs.id);
+            const curDs = activeDatasetId ? datasets.find(d => d.id === activeDatasetId) : null;
+            if (!curDs) {
+                const latestDs = [...datasets].sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt))[0];
+                if (latestDs) activateDataset(latestDs.id);
+            }
+            const curTs = calcTreeSchemeId && treeSchemes.find(t => t.id === calcTreeSchemeId);
             const sortedTs = [...treeSchemes].sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt));
-            const latestTsId = (sortedTs[0]?.id) || activeTreeSchemeId || null;
-            if (latestTsId && latestTsId !== calcTreeSchemeId) {
-                calcTreeSchemeId = latestTsId;
-                applyTreeSchemeToEngine(latestTsId, false);
+            const targetTsId = (curTs && curTs.id) || activeTreeSchemeId || (sortedTs[0]?.id) || null;
+            if (targetTsId && targetTsId !== calcTreeSchemeId) {
+                calcTreeSchemeId = targetTsId;
+                applyTreeSchemeToEngine(targetTsId, false);
                 leafOverrides = {};
                 renderAllTreeSchemeSelectors();
             }
         };
-        const quickGenerate = (fn, label, detailDesc) => {
+        const VIEW_LABELS = {
+            'calc-period': '周期变动对比',
+            'calc-sim': '参数联动测算',
+            'calc-goal': '目标达标反推',
+            'calc-compare': '经营测算报告'
+        };
+        const quickGenerate = (fn, label, detailDesc, targetView = 'calc-compare') => {
             ensureLatestDatasetAndScheme();
             const ok = fn();
             renderSavedReportList();
-            switchView('calc-compare');
-            showToast(ok ? '已生成并保存测算报告' : '生成报告失败，请确认已载入数据和指标体系', ok ? 'success' : 'warn');
+            switchView(targetView);
+            showToast(ok ? `已完成「${label}」并跳转至${VIEW_LABELS[targetView] || '对应页面'}` : '生成失败，请确认已载入数据和指标体系', ok ? 'success' : 'warn');
             const dsObj = datasets.find(d => d.id === activeDatasetId);
             const schemeName = getSchemeNameById(calcTreeSchemeId || activeTreeSchemeId) || engine.northStarCol || '-';
             const latestRep = savedReports[0];
             if (ok) {
                 aiAgent.typewriteMarkdown('aiChatBody',
                     `### 已完成「${label}」并保存报告\n\n` +
-                    `> 未指定具体数据集或体系，已默认按最新数据集「**${dsObj ? dsObj.name : (engine.northStarCol || '-')}**」与最新指标体系「**${schemeName}**」执行。\n\n` +
-                    `• **生成报告**：${latestRep ? `「**${latestRep.name}**」` : label}\n` +
+                    `> 基于当前数据集「**${dsObj ? dsObj.name : (engine.northStarCol || '-')}**」与指标体系「**${schemeName}**」执行。\n\n` +
+                    `• **生成报告**：${latestRep ? `「**${latestRep.name}**」` : label}（已同步归档至报告中心）\n` +
                     `• **执行内容**：${detailDesc}\n\n` +
-                    `已为您切换至「**经营测算报告**」页，点击「查看」即可阅读详情或导出 PDF。`
+                    `已为您切换至「**${VIEW_LABELS[targetView] || '经营测算报告'}**」页，可直接交互调整或查看归档报告。`
                 );
             } else {
                 aiAgent.typewriteMarkdown('aiChatBody',
@@ -6829,19 +6840,20 @@
         };
         document.getElementById('aiQuickPeriod')?.addEventListener('click', () => {
             activateAgentModule('calc');
-            quickGenerate(generatePeriodCompareReportNow, '周期对比', '自动选取最近两期作为基准期与对比期，完成瀑布图变动归因并生成周期对比报告。');
+            quickGenerate(generatePeriodCompareReportNow, '周期对比', '自动选取最近两期作为基准期与对比期，完成瀑布图变动归因并生成周期对比报告。', 'calc-period');
         });
         document.getElementById('aiQuickReport')?.addEventListener('click', () => {
             activateAgentModule('calc');
-            quickGenerate(generateScenarioReportNow, '变动归因', '基于关键底层指标生成多组对照推演情景，完成二阶 Shapley 归因对比并保存报告。');
+            quickGenerate(generateScenarioReportNow, '变动归因', '基于关键底层指标生成多组对照推演情景，完成二阶 Shapley 归因对比并保存报告。', 'calc-sim');
         });
         document.getElementById('aiQuickGoal')?.addEventListener('click', () => {
             activateAgentModule('calc');
-            quickGenerate(generateGoalSeekReportNow, '目标反推', '以北极星基准值提升 5% 为目标，同步求解单项反推与多参数组合达标方案并生成报告。');
+            quickGenerate(generateGoalSeekReportNow, '目标反推', '以北极星基准值提升 5% 为目标，同步求解单项反推与多参数组合达标方案并生成报告。', 'calc-goal');
         });
         document.getElementById('aiQuickAutoTree')?.addEventListener('click', () => {
             activateAgentModule('tree');
             ensureLatestDatasetAndScheme();
+            switchView('tree-design');
             lastResolvedContext = { explicit: false, datasetName: (datasets.find(d => d.id === activeDatasetId)?.name || engine.northStarCol || '-'), schemeName: getSchemeNameById(calcTreeSchemeId || activeTreeSchemeId) };
             aiAgent.handleUserQuestion('帮我自动建树', engine, leafOverrides, 'aiChatBody', getAssistantExtraCtx());
         });
