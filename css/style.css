@@ -4595,10 +4595,11 @@ input[type="range"] {
 /* ==========================================================================
    平台首页（Landing）
    ========================================================================== */
+html:has(body.landing-mode),
 body.landing-mode {
-    height: auto;
+    height: auto !important;
     min-height: 100vh;
-    overflow-y: auto;
+    overflow-y: auto !important;
     overflow-x: hidden;
     background: #dde5f1;
 }
@@ -6960,10 +6961,41 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] #landingView .l-hero-sub,
 :root[data-theme="dark"] #landingView .l-footer p,
 :root[data-theme="dark"] #landingView .l-stat span,
+:root[data-theme="dark"] #landingView .l-lead,
+:root[data-theme="dark"] #landingView .l-feature p,
+:root[data-theme="dark"] #landingView .l-metric .l-desc,
+:root[data-theme="dark"] #landingView .l-p-pain p,
+:root[data-theme="dark"] #landingView .l-p-fix p,
 :root[data-theme="dark"] .card-sub,
 :root[data-theme="dark"] .profile-kpi-label,
 :root[data-theme="dark"] .faq-module p {
     color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] #landingView .l-kicker,
+:root[data-theme="dark"] #landingView .l-p-arrow {
+    color: var(--zc-teal) !important;
+}
+:root[data-theme="dark"] #landingView .l-feature .l-f-ico {
+    background: rgba(94, 234, 212, 0.14) !important;
+    color: var(--zc-teal) !important;
+}
+:root[data-theme="dark"] #landingView .l-p-pain {
+    background: rgba(244, 63, 94, 0.14) !important;
+    border-color: rgba(251, 113, 133, 0.30) !important;
+}
+:root[data-theme="dark"] #landingView .l-p-fix {
+    background: rgba(20, 184, 166, 0.14) !important;
+    border-color: rgba(94, 234, 212, 0.30) !important;
+}
+:root[data-theme="dark"] #landingView .l-p-pain .l-p-tag {
+    color: #fda4af !important;
+}
+:root[data-theme="dark"] #landingView .l-p-fix .l-p-tag {
+    color: #5eead4 !important;
+}
+:root[data-theme="dark"] #landingView .l-p-pain b,
+:root[data-theme="dark"] #landingView .l-p-fix b {
+    color: #f8fafc !important;
 }
 :root[data-theme="dark"] #landingView .l-hero h1 .l-accent1,
 :root[data-theme="dark"] #landingView .l-hero h1 .l-accent2,
