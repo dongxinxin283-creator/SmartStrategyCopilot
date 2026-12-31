@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智策 Copilot · 企业经营因果推演中枢</title>
     <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
-    <link rel="stylesheet" href="css/style.css?v=20261231q">
+    <link rel="stylesheet" href="css/style.css?v=20261231r">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="lib/echarts.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
@@ -33,7 +33,7 @@
             <div class="l-hero-inner">
                 <div class="l-hero-badge">企业经营 · 多智能体决策中枢</div>
                 <h1>让经营指标 <span class="l-accent1">看得懂</span> · <span class="l-accent2">拆得开</span> · <span class="l-accent3">算得准</span></h1>
-                <p class="l-hero-sub">融合大模型语义规划、确定性数学验真与 GBDT 机器学习拟合；4 个专业智能体协同完成数据体检、因果建树、受约束目标反推与风险反思审计，零依赖开箱即用。</p>
+                <p class="l-hero-sub">导入经营表格，AI 自动拆解因果指标树、联动推演归因、反推达标路径并一键生成完整测算报告；零依赖开箱即用。</p>
                 <div class="l-hero-cta">
                     <button class="l-btn-primary" id="enterWorkbenchBtn">进入工作台</button>
                 </div>
@@ -206,7 +206,6 @@
                             <thead>
                                 <tr>
                                     <th>数据集名称</th>
-                                    <th>业务领域</th>
                                     <th>数据期数</th>
                                     <th>时间维度列</th>
                                     <th>时间粒度</th>
@@ -282,7 +281,7 @@
                 <div class="bento-card empty-state" id="dsExploreEmptyState">
                     <div class="empty-state-title" id="dsExploreEmptyTitle">尚未导入或选中任何数据集</div>
                     <div class="empty-state-desc" id="dsExploreEmptyText">请点击下方「+ 新建数据」导入 Excel /
-                        CSV 数据文件（如《航线效益构成.xlsx》），即可在此平铺查看数据概况、趋势对比并筛选保存。</div>
+                        CSV 数据文件（支持包含时间列与数值指标列的 .xlsx / .csv 文件），即可在此查看数据概况、趋势对比并筛选保存。</div>
                     <div class="empty-state-select" id="dsExploreSelectWrap" style="display:none;">
                         <span class="empty-state-select-label">选择数据集：</span>
                         <select id="dsExploreDatasetSelect" class="modern-select" style="width:280px;"></select>
@@ -1807,12 +1806,12 @@
 
     <script src="js/engine.js?v=20261230a"></script>
     <script src="js/agent/knowledge.js?v=20261230a"></script>
-    <script src="js/agent/llmClient.js?v=20261231q"></script>
-    <script src="js/aiAgent.js?v=20261231q"></script>
+    <script src="js/agent/llmClient.js?v=20261231r"></script>
+    <script src="js/aiAgent.js?v=20261231r"></script>
     <script src="js/dupontCase.js?v=20261230a"></script>
     <script src="js/cases.js?v=20261230s"></script>
     <script src="js/routeCases.js?v=20261230h"></script>
-    <script src="js/app.js?v=20261231q"></script>
+    <script src="js/app.js?v=20261231r"></script>
 </body>
 
 </html>

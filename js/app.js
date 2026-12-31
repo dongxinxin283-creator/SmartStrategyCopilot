@@ -231,7 +231,7 @@
 
         if (selWrap) selWrap.style.display = 'none';
         if (titleEl) titleEl.textContent = '尚未导入或选中任何数据集';
-        if (textEl) textEl.textContent = '请点击下方「+ 新建数据」导入 Excel / CSV 数据文件（如《航线效益构成.xlsx》），即可在此平铺查看数据概况、趋势对比并筛选保存。';
+        if (textEl) textEl.textContent = '请点击下方「+ 新建数据」导入 Excel / CSV 数据文件（支持包含时间列与数值指标列的 .xlsx / .csv 文件），即可在此查看数据概况、趋势对比并筛选保存。';
         if (emptyEl) emptyEl.style.display = hasData ? 'none' : 'block';
         if (contentEl) contentEl.style.display = hasData ? 'flex' : 'none';
         if (!hasData) return;
@@ -467,14 +467,12 @@
     // 点击左侧导航进入页面时重置该页面的临时状态
     function resetViewStateOnNav(view) {
         if (view === 'ds-explore') {
-            dsExploreNeedsSelection = true;
             selectedDistCol = '';
             trendSelectedMetrics = new Set();
             trendStartIdx = 0;
             trendEndIdx = -1;
             trendScale = 'raw';
         } else if (view === 'tree-design') {
-            treeDesignNeedsSelection = true;
             activeTreeStep = 1;
             maxTreeProgressIdx = 0;
             pendingFitResult = null;
@@ -2652,7 +2650,7 @@
         }
 
         if (datasets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:28px;">暂无已保存的数据集。请点击右上角「+ 新建数据」导入 Excel / CSV 文件。</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:28px;">暂无已保存的数据集。请点击右上角「+ 新建数据」导入 Excel / CSV 文件。</td></tr>';
             return;
         }
 
@@ -2669,17 +2667,15 @@
             .sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt));
 
         if (sortedDatasets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:24px;">当前筛选条件下没有匹配的数据集。</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">当前筛选条件下没有匹配的数据集。</td></tr>';
             return;
         }
         tbody.innerHTML = sortedDatasets.map(ds => {
             const schemeCnt = Array.isArray(ds.treeSchemes) ? ds.treeSchemes.length : 0;
             const metricCnt = Math.max(0, (ds.headers || []).length - 1);
-            const domainLabel = inferDatasetCategory(ds);
             return `
                 <tr data-dsid="${escHtml(ds.id)}">
                     <td style="font-weight:700;">${escHtml(ds.name)}</td>
-                    <td><span class="l-case-tag" style="background:#eef2ff; color:#1e40af; border-color:#c7d2fe;">${escHtml(domainLabel)}</span></td>
                     <td class="tabular-num">${ds.rows.length} 期</td>
                     <td>${ds.timeCol || '时间'}</td>
                     <td><span class="pill-badge-green">${GRAIN_LABELS[ds.timeGrain] || '按月'}</span></td>
