@@ -6815,11 +6815,12 @@
             'calc-goal': '目标达标反推',
             'calc-compare': '经营测算报告'
         };
-        const quickGenerate = (fn, label, detailDesc, targetView = 'calc-compare') => {
+        const quickGenerate = (fn, label, detailDesc, targetView = 'calc-compare', afterSwitch = null) => {
             ensureLatestDatasetAndScheme();
             const ok = fn();
             renderSavedReportList();
             switchView(targetView);
+            if (ok && typeof afterSwitch === 'function') afterSwitch();
             showToast(ok ? `已完成「${label}」并跳转至${VIEW_LABELS[targetView] || '对应页面'}` : '生成失败，请确认已载入数据和指标体系', ok ? 'success' : 'warn');
             const dsObj = datasets.find(d => d.id === activeDatasetId);
             const schemeName = getSchemeNameById(calcTreeSchemeId || activeTreeSchemeId) || engine.northStarCol || '-';
@@ -6848,12 +6849,19 @@
         });
         document.getElementById('aiQuickGoal')?.addEventListener('click', () => {
             activateAgentModule('calc');
-            quickGenerate(generateGoalSeekReportNow, '目标反推', '以北极星基准值提升 5% 为目标，同步求解单项反推与多参数组合达标方案并生成报告。', 'calc-goal');
+            quickGenerate(generateGoalSeekReportNow, '目标反推', '以北极星基准值提升 5% 为目标，同步求解单项反推与多参数组合达标方案并生成报告。', 'calc-goal', () => {
+                const baseNS = engine.evaluateTree({}).northStarValue;
+                const input = document.getElementById('goalPageTargetInput');
+                if (input && Number.isFinite(baseNS)) input.value = Number((baseNS * 1.05).toFixed(2));
+                if (typeof executeAllGoalSeekPage === 'function') executeAllGoalSeekPage();
+                if (typeof executeCombinedGoalSeekPage === 'function') executeCombinedGoalSeekPage();
+            });
         });
         document.getElementById('aiQuickAutoTree')?.addEventListener('click', () => {
             activateAgentModule('tree');
             ensureLatestDatasetAndScheme();
             switchView('tree-design');
+            if (typeof switchTreeStep === 'function') switchTreeStep(4, true);
             lastResolvedContext = { explicit: false, datasetName: (datasets.find(d => d.id === activeDatasetId)?.name || engine.northStarCol || '-'), schemeName: getSchemeNameById(calcTreeSchemeId || activeTreeSchemeId) };
             aiAgent.handleUserQuestion('帮我自动建树', engine, leafOverrides, 'aiChatBody', getAssistantExtraCtx());
         });
