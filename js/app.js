@@ -1547,22 +1547,79 @@
                     const ns1 = engine.evaluateTree({ [leaf]: v0 + dv }).northStarValue;
                     return { name: leaf, delta: ns1 - baseNS };
                 }).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+                // 1) 完整版「参数联动测算」报告（与点击保存测算报告完全一致）
+                const simScenarios = impacts.slice(0, 3).map((imp, idx) => {
+                    const col = imp.name;
+                    const v0 = baseVals[col] || 0;
+                    const ratio = engine.isNegativeMetric && engine.isNegativeMetric(col) ? 0.95 : 1.05;
+                    const v1 = Number((v0 * ratio).toFixed(Math.abs(v0) < 10 ? 4 : 2));
+                    const ov = { [col]: v1 };
+                    return {
+                        name: `情景 ${idx + 1}`,
+                        overrides: ov,
+                        result: engine.evaluateTree(ov)
+                    };
+                });
+                const simMd = aiAgent.generateExecutiveReport(engine, {}, simScenarios);
+
+                // 2) 完整版「目标达标反推（+5%）」报告
                 const targetNS = baseNS * 1.05;
+                const goalObj = {
+                    targetVal: targetNS,
+                    baseNS,
+                    gap: targetNS - baseNS,
+                    gapPct: Math.abs(baseNS) > 1e-6 ? ((targetNS - baseNS) / Math.abs(baseNS)) * 100 : null,
+                    results: engine.solveAllGoalSeekToTarget(targetNS)
+                };
                 const combined = engine.solveCombinedGoalSeek(targetNS, 5);
-                let simMd = `### 参数联动敏度分析 · ${caseDef.tree.name}\n\n- **北极星指标**：\`${engine.northStarCol}\`（当前基准 **${fmtCol(baseNS, engine.northStarCol)}**）\n`;
-                if (impacts.length > 0) {
-                    simMd += `\n| 底层因子 | +10% 变动对北极星影响 |\n|---|---|\n`;
-                    impacts.slice(0, 6).forEach(x => { simMd += `| ${x.name} | ${x.delta >= 0 ? '+' : ''}${fmtNs(x.delta)} |\n`; });
-                }
-                let goalMd = `### 目标达标反推（+5%） · ${caseDef.tree.name}\n\n- 基准 **${fmtNs(baseNS)}** → 目标 **${fmtNs(targetNS)}**（${combined.feasible ? '可达标' : `仍差 ${fmtNs(combined.remaining)}`}）\n`;
-                if (combined.steps && combined.steps.length > 0) {
-                    goalMd += `\n| 指标 | 建议调整 | 对目标贡献 |\n|---|---|---|\n`;
-                    combined.steps.forEach(s => { goalMd += `| ${s.leafName} | ${s.change >= 0 ? '+' : ''}${fmt(s.change)} | ${s.contribution >= 0 ? '+' : ''}${fmtNs(s.contribution)} |\n`; });
-                }
+                const goalMd = buildGoalSeekReportMarkdown(goalObj, combined);
+
                 initialReports = [
-                    { id: 'rp_sim_' + Date.now() + '_1', name: `参数联动敏度 · ${caseDef.tree.name}`, createdAt: now, type: 'sim', treeSchemeId: ts.id, treeSchemeName: ts.name, markdown: simMd },
-                    { id: 'rp_goal_' + Date.now() + '_2', name: `目标达标反推 · ${caseDef.tree.name}`, createdAt: now, type: 'goal', treeSchemeId: ts.id, treeSchemeName: ts.name, markdown: goalMd }
+                    { id: nextReportId('rp_sim'), name: `参数联动测算 · ${caseDef.tree.name} · ${simScenarios.length}个情景`, createdAt: now, type: 'sim', treeSchemeId: ts.id, treeSchemeName: ts.name, markdown: simMd },
+                    { id: nextReportId('rp_goal'), name: `目标达标反推 · ${engine.northStarCol} +5.0%`, createdAt: now, type: 'goal', treeSchemeId: ts.id, treeSchemeName: ts.name, markdown: goalMd }
                 ];
+
+                // 3) 若至少 2 期，补充完整版「周期变动对比」报告
+                const periods = getPeriodLabels();
+                if (periods.length >= 2) {
+                    const n = periods.length;
+                    const base = evaluatePeriodRange(n - 2, n - 2, periods);
+                    const comp = evaluatePeriodRange(n - 1, n - 1, periods);
+                    const baseOv = {}, compOv = {};
+                    leaves.forEach(l => {
+                        baseOv[l] = typeof base.res.values[l] === 'number' ? base.res.values[l] : 0;
+                        compOv[l] = typeof comp.res.values[l] === 'number' ? comp.res.values[l] : 0;
+                    });
+                    const attr = engine.computeAttributionBetween(baseOv, compOv);
+                    attr.factors.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+                    const delta = comp.res.northStarValue - base.res.northStarValue;
+                    const pObj = {
+                        baseLabel: base.rangeLabel,
+                        compLabel: comp.rangeLabel,
+                        baseNS: base.res.northStarValue,
+                        compNS: comp.res.northStarValue,
+                        delta,
+                        pct: Math.abs(base.res.northStarValue) > 1e-6 ? (delta / Math.abs(base.res.northStarValue)) * 100 : null,
+                        reachable: engine.getReachableCols(engine.northStarCol),
+                        baseValues: base.res.values,
+                        compValues: comp.res.values,
+                        baseLeafValues: baseOv,
+                        compLeafValues: compOv,
+                        attrFactors: attr.factors,
+                        baseRows: base.rowsCount,
+                        compRows: comp.rowsCount
+                    };
+                    initialReports.unshift({
+                        id: nextReportId('rp_period'),
+                        name: `周期变动对比 ${pObj.baseLabel} → ${pObj.compLabel}`,
+                        createdAt: now,
+                        type: 'period',
+                        treeSchemeId: ts.id,
+                        treeSchemeName: ts.name,
+                        markdown: buildPeriodCompareReportMarkdown(pObj)
+                    });
+                }
             } catch (e) { /* ignore report gen error */ }
         }
 
@@ -2989,7 +3046,7 @@
         if (chipsEl) {
             const domainCounts = { '全部': totalAll };
             datasetsByTime.forEach(d => {
-                const dom = getDatasetDomain(d);
+                const dom = inferDatasetCategory(d);
                 domainCounts[dom] = (domainCounts[dom] || 0) + ((d.treeSchemes || []).length || 0);
             });
             const domains = ['全部', ...Object.keys(domainCounts).filter(k => k !== '全部')];
@@ -3031,7 +3088,7 @@
         const targetDatasets = (treeListFilterDsId === '__all__'
             ? datasetsByTime
             : datasetsByTime.filter(d => d.id === treeListFilterDsId))
-            .filter(d => activeTreeListDomain === '全部' || getDatasetDomain(d) === activeTreeListDomain);
+            .filter(d => activeTreeListDomain === '全部' || inferDatasetCategory(d) === activeTreeListDomain);
 
         const rows = [];
         const tmpEngine = new window.UnifiedCausalEngine();
@@ -3043,7 +3100,7 @@
 
             (ds.treeSchemes || []).forEach(ts => {
                 if (treeListSearchQuery) {
-                    const hay = `${ts.name || ''} ${ts.northStarCol || ''} ${ds.name || ''} ${getDatasetDomain(ds)}`.toLowerCase();
+                    const hay = `${ts.name || ''} ${ts.northStarCol || ''} ${ds.name || ''} ${inferDatasetCategory(ds)}`.toLowerCase();
                     if (!hay.includes(treeListSearchQuery)) return;
                 }
                 let fCnt = 0, fitCnt = 0, leafCnt = 0;
@@ -5685,12 +5742,14 @@
         showToast(`已将 ${Object.keys(leafOverrides).length} 项组合参数应用到参数联动测算`, 'success');
     }
 
-    function saveGoalSeekReport() {
-        const g = lastGoalSeekResult;
-        if (!g) return showToast('请先执行目标达标反推', 'warn');
+    let _rpIdSeq = 0;
+    function nextReportId(prefix = 'rp') {
+        return `${prefix}_${Date.now()}_${++_rpIdSeq}`;
+    }
+
+    function buildGoalSeekReportMarkdown(g, c) {
         const nsName = engine.northStarCol;
         const sign = g.gap >= 0 ? '+' : '';
-        const c = lastCombinedGoalResult;
         const sortedSteps = (c && c.steps) ? [...c.steps].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution)) : [];
 
         let md = `# 目标达标反推报告 · ${nsName}\n\n`;
@@ -5748,11 +5807,19 @@
         }
 
         md += `\n> 颜色说明：红色 = 利好，绿色 = 利空。\n`;
+        return md;
+    }
 
+    function saveGoalSeekReport() {
+        const g = lastGoalSeekResult;
+        if (!g) return showToast('请先执行目标达标反推', 'warn');
+        const nsName = engine.northStarCol;
+        const sign = g.gap >= 0 ? '+' : '';
+        const md = buildGoalSeekReportMarkdown(g, lastCombinedGoalResult);
         const now = new Date().toLocaleString('zh-CN', { hour12: false });
         const targetLabel = g.gapPct !== null ? `${sign}${g.gapPct.toFixed(1)}%` : fmtNs(g.targetVal);
         savedReports.unshift({
-            id: 'rp_' + Date.now(),
+            id: nextReportId('rp'),
             name: `目标达标反推 · ${nsName} ${targetLabel}`,
             createdAt: now,
             type: 'goal',
@@ -5943,9 +6010,7 @@
         if (saveBtn) saveBtn.disabled = false;
     }
 
-    function savePeriodCompareReport() {
-        const r = lastPeriodCompareResult;
-        if (!r) return showToast('请先计算周期变动对比', 'warn');
+    function buildPeriodCompareReportMarkdown(r) {
         const nsName = engine.northStarCol;
 
         const levelNames = ['顶层', '一级分类', '二级分类', '三级分类', '四级分类'];
@@ -6026,10 +6091,16 @@
         });
 
         md += `\n> 颜色说明：红色 = 利好，绿色 = 利空；贡献占比 = 该指标贡献 ÷ 基准${nsName}值。\n`;
+        return md;
+    }
 
+    function savePeriodCompareReport() {
+        const r = lastPeriodCompareResult;
+        if (!r) return showToast('请先计算周期变动对比', 'warn');
+        const md = buildPeriodCompareReportMarkdown(r);
         const now = new Date().toLocaleString('zh-CN', { hour12: false });
         savedReports.unshift({
-            id: 'rp_' + Date.now(),
+            id: nextReportId('rp'),
             name: `周期变动对比 ${r.baseLabel} → ${r.compLabel}`,
             createdAt: now,
             type: 'period',
@@ -6237,7 +6308,7 @@
         const now = new Date().toLocaleString('zh-CN', { hour12: false });
         const schemeName = getSchemeNameById(calcTreeSchemeId) || '未命名体系';
         const rep = {
-            id: 'rp_' + Date.now(),
+            id: nextReportId('rp'),
             name: `参数联动测算 · ${schemeName} · ${scoped.length}个情景`,
             createdAt: now,
             type: 'sim',
@@ -7134,22 +7205,15 @@
                 : (lastResolvedContext && lastResolvedContext.explicit
                     ? `> 已按指定指标体系「**${usedSchemeName || engine.northStarCol}**」（数据集：${curDs ? curDs.name : engine.northStarCol}）执行分析。\n\n`
                     : '');
-            const { md } = buildAutoPilotMarkdown(engine, extraCtx);
-            const now = new Date().toLocaleString('zh-CN', { hour12: false });
-            const rep = {
-                id: 'rp_' + Date.now(),
-                name: `一键自动分析 · ${usedSchemeName || engine.northStarCol}`,
-                createdAt: now,
-                type: 'autopilot',
-                treeSchemeId: usedSchemeId,
-                treeSchemeName: usedSchemeName,
-                markdown: md
-            };
-            savedReports.unshift(rep);
-            persistReportState();
+            // 统一调用完整版三类报告生成器，保证与手动点击「保存测算报告」内容 100% 一致
+            const pOk = generatePeriodCompareReportNow();
+            const sOk = generateScenarioReportNow();
+            const gOk = generateGoalSeekReportNow();
             renderSavedReportList();
             switchView('calc-compare');
-            return ctxNote + md + `\n\n> 已生成报告「**${rep.name}**」并跳转到「经营测算报告」页，可点击「查看」阅读完整分析。`;
+            const { md } = buildAutoPilotMarkdown(engine, extraCtx);
+            const cnt = [pOk, sOk, gOk].filter(Boolean).length;
+            return ctxNote + md + `\n\n> 已同步生成 **${cnt} 份完整版经营测算报告**（周期变动对比 / 参数联动测算 / 目标达标反推）并归档到「经营测算报告」页，点击「查看」即可阅读全量明细与导出 PDF。`;
         });
 
         // 1. 调参：直接修改 leafOverrides 并跳到参数联动页
@@ -7265,28 +7329,21 @@
             return md;
         });
 
-        // 4. 生成并保存报告
+        // 4. 生成并保存报告（统一走完整版报告生成链路）
         aiAgent.registerActionHandler('generateReport', (engine, _ov, extraCtx) => {
             if (!calcTreeSchemeId) {
                 return `### 生成报告\n\n请先选择「测算所用体系方案」并完成测算。`;
             }
             const scoped = getCalcScopedSchemes();
-            const md = aiAgent.generateExecutiveReport(engine, leafOverrides, scoped);
-            const now = new Date().toLocaleString('zh-CN', { hour12: false });
-            const rep = {
-                id: 'rp_' + Date.now(),
-                name: `参数联动测算报告 ${savedReports.filter(r => r.type === 'sim').length + 1}`,
-                createdAt: now,
-                type: 'sim',
-                treeSchemeId: calcTreeSchemeId || null,
-                treeSchemeName: getSchemeNameById(calcTreeSchemeId),
-                markdown: md
-            };
-            savedReports.unshift(rep);
-            persistReportState();
+            if (scoped.length === 0) {
+                generateScenarioReportNow();
+            } else {
+                saveCompareReport();
+            }
             renderSavedReportList();
             switchView('calc-compare');
-            return `### 已生成并保存报告\n\n已保存「**${rep.name}**」，并跳转到「经营测算报告」页，可在列表中查看或导出 PDF。`;
+            const latestRep = savedReports[0];
+            return `### 已生成并保存完整版报告\n\n已保存「**${latestRep ? latestRep.name : '参数联动测算报告'}**」，并跳转到「经营测算报告」页，可在列表中查看全量明细或导出 PDF。`;
         });
 
         // 5. 智能自动建树（离线数学探测：恒等式 + 相关性拟合）

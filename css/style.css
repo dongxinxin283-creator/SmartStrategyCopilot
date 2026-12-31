@@ -6449,47 +6449,47 @@ body:not(.landing-mode) #landingView {
 }
 
 :root[data-theme="dark"] {
-    --zc-ink: #eef4fb;
-    --zc-muted: #b8c9dc;
-    --zc-line: rgba(186, 214, 244, 0.18);
-    --zc-rim: rgba(203, 224, 248, 0.24);
-    --zc-edge-light: rgba(226, 240, 255, 0.34);
-    --zc-edge-shade: rgba(6, 15, 28, 0.34);
-    --zc-gloss: rgba(214, 232, 252, 0.11);
-    --zc-frame: rgba(24, 46, 74, 0.54);
-    --zc-rail: rgba(28, 52, 82, 0.62);
-    --zc-card: rgba(30, 56, 88, 0.54);
-    --zc-card-light: rgba(88, 124, 168, 0.22);
-    --zc-raised: rgba(46, 78, 118, 0.78);
-    --zc-inner: rgba(40, 70, 106, 0.48);
-    --zc-surface: #1b3454;
-    --zc-primary: #e6eef8;
-    --zc-primary-ink: #10243e;
-    --zc-teal: #75dac0;
-    --zc-coral: #ff9f87;
-    --zc-shadow: 5 12 24;
+    --zc-ink: #eef2f7;
+    --zc-muted: #9aa7b8;
+    --zc-line: rgba(148, 163, 184, 0.16);
+    --zc-rim: rgba(255, 255, 255, 0.14);
+    --zc-edge-light: rgba(255, 255, 255, 0.12);
+    --zc-edge-shade: rgba(0, 0, 0, 0.38);
+    --zc-gloss: rgba(255, 255, 255, 0.05);
+    --zc-frame: rgba(24, 29, 38, 0.74);
+    --zc-rail: rgba(28, 34, 45, 0.78);
+    --zc-card: rgba(32, 39, 51, 0.72);
+    --zc-card-light: rgba(255, 255, 255, 0.04);
+    --zc-raised: rgba(45, 54, 70, 0.88);
+    --zc-inner: rgba(38, 46, 60, 0.68);
+    --zc-surface: #1b212b;
+    --zc-primary: #e8eef6;
+    --zc-primary-ink: #11161f;
+    --zc-teal: #5eead4;
+    --zc-coral: #fda4af;
+    --zc-shadow: 0 0 0;
 
-    --navy-deep: #eef4fb;
+    --navy-deep: #eef2f7;
     --ink-black: #f8fafc;
-    --text-primary: #eef4fb;
-    --text-secondary: #d4e2f2;
-    --text-muted: #b8c9dc;
-    --text-dim: #8aa3bf;
-    --canvas-bg: #152b47;
+    --text-primary: #eef2f7;
+    --text-secondary: #cbd5e1;
+    --text-muted: #9aa7b8;
+    --text-dim: #7c8b9e;
+    --canvas-bg: #141820;
     --surface-card: var(--zc-card);
     --surface-light: var(--zc-inner);
     --surface-hover: var(--zc-raised);
     --card-border: var(--zc-rim);
     --card-border-subtle: var(--zc-line);
-    --badge-blue-bg: rgba(147, 197, 253, 0.16);
-    --badge-blue-text: #d6e9ff;
-    --badge-blue-border: rgba(147, 197, 253, 0.28);
-    --badge-green-bg: rgba(117, 218, 192, 0.16);
+    --badge-blue-bg: rgba(96, 165, 250, 0.16);
+    --badge-blue-text: #bfdbfe;
+    --badge-blue-border: rgba(96, 165, 250, 0.28);
+    --badge-green-bg: rgba(45, 212, 191, 0.16);
     --badge-green-text: #99f6e4;
-    --badge-green-border: rgba(117, 218, 192, 0.28);
-    --badge-red-bg: rgba(255, 159, 135, 0.16);
+    --badge-green-border: rgba(45, 212, 191, 0.28);
+    --badge-red-bg: rgba(251, 113, 133, 0.16);
     --badge-red-text: #fecdd3;
-    --badge-red-border: rgba(255, 159, 135, 0.28);
+    --badge-red-border: rgba(251, 113, 133, 0.28);
     color-scheme: dark;
 }
 
@@ -6497,9 +6497,9 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .agent-shell,
 :root[data-theme="dark"] #landingView {
     background:
-        radial-gradient(880px 460px at 14% 12%, rgba(96, 165, 250, 0.14), transparent 62%),
-        radial-gradient(760px 420px at 86% 18%, rgba(45, 212, 191, 0.12), transparent 60%),
-        linear-gradient(155deg, #132742 0%, #193456 54%, #1e3e64 100%) !important;
+        radial-gradient(880px 460px at 16% 10%, rgba(20, 184, 166, 0.10), transparent 60%),
+        radial-gradient(760px 420px at 84% 16%, rgba(59, 130, 246, 0.08), transparent 60%),
+        linear-gradient(160deg, #13171f 0%, #171c26 55%, #1c222e 100%) !important;
     color: var(--zc-ink);
 }
 :root[data-theme="dark"] .agent-shell::before,
@@ -6719,6 +6719,84 @@ body:not(.landing-mode) #landingView {
     background: var(--zc-surface) !important;
     border-color: var(--zc-rim) !important;
     color: var(--zc-ink) !important;
+}
+/* 全面修复 Dark 模式下内部子组件、图表容器、报告正文与硬编码字体颜色 */
+:root[data-theme="dark"] .main-pane h1,
+:root[data-theme="dark"] .main-pane h2,
+:root[data-theme="dark"] .main-pane h3,
+:root[data-theme="dark"] .main-pane h4,
+:root[data-theme="dark"] .main-pane label,
+:root[data-theme="dark"] .main-pane th,
+:root[data-theme="dark"] .main-pane strong,
+:root[data-theme="dark"] .main-pane b,
+:root[data-theme="dark"] .report-detail-body,
+:root[data-theme="dark"] .report-detail-body h1,
+:root[data-theme="dark"] .report-detail-body h2,
+:root[data-theme="dark"] .report-detail-body h3,
+:root[data-theme="dark"] .report-detail-body p,
+:root[data-theme="dark"] .report-detail-body li,
+:root[data-theme="dark"] .faq-module h4,
+:root[data-theme="dark"] .tuner-card,
+:root[data-theme="dark"] .leaf-row,
+:root[data-theme="dark"] .scheme-card,
+:root[data-theme="dark"] .tree-node-card {
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .main-pane p,
+:root[data-theme="dark"] .main-pane span:not([class*="pill-badge"]):not([class*="badge"]):not([style*="color"]),
+:root[data-theme="dark"] .faq-module p,
+:root[data-theme="dark"] .l-feature p,
+:root[data-theme="dark"] .l-problem p,
+:root[data-theme="dark"] .l-metric .l-desc {
+    color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] .tuner-card,
+:root[data-theme="dark"] .leaf-row,
+:root[data-theme="dark"] .scheme-card,
+:root[data-theme="dark"] .faq-module,
+:root[data-theme="dark"] .report-detail-body,
+:root[data-theme="dark"] .tuner-info-box,
+:root[data-theme="dark"] .goal-method-details,
+:root[data-theme="dark"] .md-table,
+:root[data-theme="dark"] .md-table th,
+:root[data-theme="dark"] .md-table td,
+:root[data-theme="dark"] .tree-step-panel,
+:root[data-theme="dark"] .empty-state {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .l-p-pain {
+    background: rgba(244, 63, 94, 0.12) !important;
+    border-color: rgba(251, 113, 133, 0.28) !important;
+}
+:root[data-theme="dark"] .l-p-fix {
+    background: rgba(20, 184, 166, 0.12) !important;
+    border-color: rgba(94, 234, 212, 0.28) !important;
+}
+:root[data-theme="dark"] .l-p-pain b,
+:root[data-theme="dark"] .l-p-fix b,
+:root[data-theme="dark"] .l-feature h3,
+:root[data-theme="dark"] .l-metric .l-lab {
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .l-metric .l-num {
+    color: var(--zc-teal) !important;
+}
+:root[data-theme="dark"] .pill-badge-blue {
+    background: var(--badge-blue-bg) !important;
+    color: var(--badge-blue-text) !important;
+    border: 1px solid var(--badge-blue-border) !important;
+}
+:root[data-theme="dark"] .pill-badge-green {
+    background: var(--badge-green-bg) !important;
+    color: var(--badge-green-text) !important;
+    border: 1px solid var(--badge-green-border) !important;
+}
+:root[data-theme="dark"] .pill-badge-red {
+    background: var(--badge-red-bg) !important;
+    color: var(--badge-red-text) !important;
+    border: 1px solid var(--badge-red-border) !important;
 }
 .assistant-input {
     padding: 10px 12px 12px;
