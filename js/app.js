@@ -6462,6 +6462,7 @@
         if (!box) return;
         const allReports = getAllSavedReports();
         const typeLabel = (t) => t === 'period' ? '周期变动对比' : (t === 'goal' ? '目标达标反推' : (t === 'autopilot' ? '一键自动分析' : '参数联动测算'));
+        const typeBadgeClass = (t) => t === 'period' ? 'pill-badge-teal' : (t === 'goal' ? 'pill-badge-purple' : (t === 'autopilot' ? 'pill-badge-amber' : 'pill-badge-blue'));
 
         // 指标体系筛选下拉框（去重，保留当前选中）
         const filterSel = document.getElementById('reportSchemeFilter');
@@ -6499,7 +6500,7 @@
                         ${filtered.map(r => `
                             <tr>
                                 <td style="font-weight:700;">${r.name}</td>
-                                <td><span class="pill-badge-blue" style="font-size:10px;">${typeLabel(r.type)}</span></td>
+                                <td><span class="${typeBadgeClass(r.type)}" style="font-size:10px;">${typeLabel(r.type)}</span></td>
                                 <td>${r._schemeName}</td>
                                 <td>${r._dsName}</td>
                                 <td class="tabular-num" style="color:var(--text-muted);">${r.createdAt || '-'}</td>
