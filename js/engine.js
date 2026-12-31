@@ -2176,9 +2176,10 @@
         }
 
         /**
-         * 离线数学探测自动建树：
-         * 1) 优先探测严格数值恒等式（A-B / A+B / A*B / A/B）构建公式节点（最多递归 2 层）；
-         * 2) 无精确公式时按皮尔逊相关系数选取强相关因子，调用 fitAuto 构建最优拟合节点。
+         * 强化版离线智能自动建树：
+         * 1) 结合业务语义先验对候选因子排序；
+         * 2) 探测二元/三元精确恒等式（含 ×100/×1000 等单位换算），并用前向逐步 OLS 还原多因子会计加减式（最多 6 项）；
+         * 3) 无法精确表达时采用低共线性残差贪心选特征 + fitAuto 构建拟合节点，并向下递归展开（最多 3 层）。
          */
         autoSuggestTree(targetRoot = this.northStarCol) {
             const root = targetRoot || this.northStarCol;
@@ -2192,7 +2193,7 @@
             const formulasAdded = [];
             const fitsAdded = [];
 
-            const isCloseSeries = (target, predFn) => {
+            const isCloseSeries = (target, predFn, tol = 1e-4) => {
                 let maxRel = 0;
                 let valid = 0;
                 for (let i = 0; i < rows.length; i++) {
@@ -2202,15 +2203,120 @@
                     const denom = Math.max(Math.abs(y), 1);
                     const rel = Math.abs(y - p) / denom;
                     if (rel > maxRel) maxRel = rel;
-                    if (maxRel > 1e-4) return false;
+                    if (maxRel > tol) return false;
                     valid++;
                 }
                 return valid >= Math.min(3, rows.length);
             };
 
-            const findPairFormula = (target, excludeSet) => {
-                const cands = colNames.filter(c => c !== target && !excludeSet.has(c));
-                // 1) 二元精确恒等式：A-B, A+B, A*B, A/B
+            const pearsonVec = (xs, ys) => {
+                const n = Math.min(xs.length, ys.length);
+                if (n < 3) return 0;
+                let mx = 0, my = 0;
+                for (let i = 0; i < n; i++) { mx += xs[i]; my += ys[i]; }
+                mx /= n; my /= n;
+                let num = 0, dx = 0, dy = 0;
+                for (let i = 0; i < n; i++) {
+                    const a = xs[i] - mx, b = ys[i] - my;
+                    num += a * b; dx += a * a; dy += b * b;
+                }
+                return (dx > 1e-12 && dy > 1e-12) ? num / Math.sqrt(dx * dy) : 0;
+            };
+
+            const semanticScore = (target, cand) => {
+                let s = 0;
+                if (/净收益|净利润|结余|利润/.test(target)) {
+                    if (/毛利|收入|营收/.test(cand)) s += 30;
+                    if (/成本|费用|支出|营销|税|履约/.test(cand)) s += 25;
+                } else if (/毛利/.test(target)) {
+                    if (/GMV|收入|营收|毛利率|成本/.test(cand)) s += 30;
+                } else if (/GMV|销售额|营收|营业收入/.test(target)) {
+                    if (/访客|客流|流量|用户|销量|单价|客单价|转化率/.test(cand)) s += 30;
+                } else if (/转化率|复购率|留存率/.test(target)) {
+                    if (/营销|折扣|投入|触达|曝光|评分|满意/.test(cand)) s += 30;
+                } else if (/总资产|净资产/.test(target)) {
+                    if (/货币|应收|存货|固定|无形|资本|公积|利润/.test(cand)) s += 30;
+                } else if (/ROE|净资产收益率/.test(target)) {
+                    if (/净利率|周转率|权益乘数|净利润|净资产/.test(cand)) s += 35;
+                }
+                return s;
+            };
+
+            const rankCandidates = (target, excludeSet) => {
+                const corrMap = {};
+                this.computeCorrelations(target).forEach(c => { corrMap[c.name] = Math.abs(c.r); });
+                return colNames
+                    .filter(c => c !== target && !excludeSet.has(c))
+                    .sort((a, b) => (semanticScore(target, b) + (corrMap[b] || 0) * 10) - (semanticScore(target, a) + (corrMap[a] || 0) * 10));
+            };
+
+            const findExactLinearFormula = (target, cands) => {
+                const yVec = rows.map(r => Number(r[target]));
+                if (yVec.some(v => !isFinite(v))) return null;
+                const yScale = Math.max(1, ...yVec.map(v => Math.abs(v)));
+                const UNIT_MULTS = [1, 10, 100, 1000, 10000, 0.1, 0.01, 0.001];
+
+                const snapUnit = (w) => {
+                    const sign = w >= 0 ? 1 : -1;
+                    const aw = Math.abs(w);
+                    for (const m of UNIT_MULTS) {
+                        if (Math.abs(aw - m) / Math.max(m, 1e-9) <= 0.015) return sign * m;
+                    }
+                    return null;
+                };
+
+                const selected = [];
+                let residual = yVec.slice();
+                for (let step = 0; step < Math.min(6, cands.length); step++) {
+                    let bestCol = null;
+                    let bestAbsR = -1;
+                    for (const c of cands) {
+                        if (selected.includes(c)) continue;
+                        const xVec = rows.map(r => Number(r[c]));
+                        if (xVec.some(v => !isFinite(v))) continue;
+                        const bonus = semanticScore(target, c) * 0.005;
+                        const score = Math.abs(pearsonVec(residual, xVec)) + bonus;
+                        if (score > bestAbsR) {
+                            bestAbsR = score;
+                            bestCol = c;
+                        }
+                    }
+                    if (!bestCol) break;
+                    selected.push(bestCol);
+                    if (selected.length >= 2) {
+                        try {
+                            const fit = this.fitOLS(target, selected);
+                            if (fit && fit.r2 >= 0.999 && Math.abs(fit.intercept || 0) <= yScale * 1e-3) {
+                                const snapped = fit.weights.map(snapUnit);
+                                if (snapped.every(v => v !== null)) {
+                                    const terms = [];
+                                    const usedDeps = [];
+                                    snapped.forEach((coef, idx) => {
+                                        const name = selected[idx];
+                                        usedDeps.push(name);
+                                        const absC = Math.abs(coef);
+                                        const expr = absC === 1 ? name : (absC < 1 ? `${name}/${Math.round(1 / absC)}` : `${name}*${absC}`);
+                                        if (terms.length === 0) terms.push(coef < 0 ? `-${expr}` : expr);
+                                        else terms.push(coef < 0 ? `-${expr}` : `+${expr}`);
+                                    });
+                                    const formula = terms.join('');
+                                    const predFn = (r) => usedDeps.reduce((acc, dep, i) => acc + snapped[i] * r[dep], 0);
+                                    if (isCloseSeries(target, predFn, 2e-3)) {
+                                        return { formula, deps: usedDeps };
+                                    }
+                                }
+                            }
+                            if (fit && Array.isArray(fit.predictions)) {
+                                residual = yVec.map((y, i) => y - fit.predictions[i]);
+                            }
+                        } catch (_) { break; }
+                    }
+                }
+                return null;
+            };
+
+            const findFormula = (target, excludeSet) => {
+                const cands = rankCandidates(target, excludeSet);
                 for (let i = 0; i < cands.length; i++) {
                     const a = cands[i];
                     for (let j = 0; j < cands.length; j++) {
@@ -2222,7 +2328,6 @@
                         if (isCloseSeries(target, r => Math.abs(r[b]) > 1e-9 ? r[a] / r[b] : NaN)) return { formula: `${a}/${b}`, deps: [a, b] };
                     }
                 }
-                // 2) 三元精确恒等式（取相关性前 12 个候选，兼顾速度）：A*B*C, A+B+C, A-B-C
                 const ranked = cands.slice(0, 12);
                 for (let i = 0; i < ranked.length; i++) {
                     const a = ranked[i];
@@ -2247,29 +2352,61 @@
                         }
                     }
                 }
-                return null;
+                return findExactLinearFormula(target, cands);
+            };
+
+            const selectLowCollinearFeatures = (target, excludeSet, maxFeats = 4) => {
+                const cands = rankCandidates(target, excludeSet);
+                const yVec = rows.map(r => Number(r[target]));
+                const chosen = [];
+                let residual = yVec.slice();
+                for (let step = 0; step < maxFeats; step++) {
+                    let best = null;
+                    let bestScore = -1;
+                    for (const c of cands) {
+                        if (chosen.includes(c)) continue;
+                        const xVec = rows.map(r => Number(r[c]));
+                        if (xVec.some(v => !isFinite(v))) continue;
+                        const rRes = Math.abs(pearsonVec(residual, xVec));
+                        if (step === 0 && rRes < 0.35) continue;
+                        if (step > 0 && rRes < 0.22) continue;
+                        const collinear = chosen.some(prev => {
+                            const pVec = rows.map(r => Number(r[prev]));
+                            return Math.abs(pearsonVec(xVec, pVec)) >= 0.92;
+                        });
+                        if (collinear) continue;
+                        const score = rRes + semanticScore(target, c) * 0.003;
+                        if (score > bestScore) { bestScore = score; best = c; }
+                    }
+                    if (!best) break;
+                    chosen.push(best);
+                    try {
+                        const fit = this.fitOLS(target, chosen);
+                        if (fit && Array.isArray(fit.predictions)) {
+                            residual = yVec.map((y, i) => y - fit.predictions[i]);
+                        }
+                    } catch (_) {}
+                }
+                return chosen;
             };
 
             const visited = new Set();
             const tryExpand = (col, depth) => {
                 if (depth > 3 || visited.has(col)) return;
                 visited.add(col);
-                const hit = findPairFormula(col, visited);
+                const hit = findFormula(col, visited);
                 if (hit) {
                     newNodes[col] = { type: 'formula', formula: hit.formula, polarity: this.getMetricPolarity(col) };
                     formulasAdded.push({ col, formula: hit.formula });
                     hit.deps.forEach(d => tryExpand(d, depth + 1));
                     return;
                 }
-                // 若未能匹配精确公式，则在深度 <= 2 时尝试多因子强相关拟合（R² >= 0.80），继续向下展开子节点
                 if (depth <= 2) {
-                    const corrs = this.computeCorrelations(col)
-                        .filter(c => !visited.has(c.name) && Math.abs(c.r) >= 0.4);
-                    const feats = corrs.slice(0, Math.min(4, corrs.length)).map(c => c.name);
+                    const feats = selectLowCollinearFeatures(col, visited, 4);
                     if (feats.length > 0) {
                         try {
                             const fit = this.fitAuto(col, feats);
-                            if (fit && (depth === 0 || fit.r2 >= 0.80)) {
+                            if (fit && (depth === 0 || fit.r2 >= 0.78)) {
                                 newNodes[col] = { type: 'fitted', fit, polarity: this.getMetricPolarity(col) };
                                 fitsAdded.push({ col, fitType: fit.fitType, r2: fit.r2, equationStr: fit.equationStr });
                                 feats.forEach(f => tryExpand(f, depth + 1));
