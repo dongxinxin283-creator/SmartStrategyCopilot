@@ -2650,7 +2650,7 @@
         }
 
         if (datasets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:28px;">暂无已保存的数据集。请点击右上角「+ 新建数据」导入 Excel / CSV 文件。</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:28px;">暂无已保存的数据集。请点击右上角「+ 新建数据」导入 Excel / CSV 文件。</td></tr>';
             return;
         }
 
@@ -2667,15 +2667,19 @@
             .sort((a, b) => timeValue(b.updatedAt) - timeValue(a.updatedAt));
 
         if (sortedDatasets.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">当前筛选条件下没有匹配的数据集。</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:24px;">当前筛选条件下没有匹配的数据集。</td></tr>';
             return;
         }
+        const shortDatasetName = (name) => String(name || '').replace(/^(?:金融与商业|财务管理|商业与营销|医疗与健康|教育与文创|航运与物流|运营与供应链)\s*[·•\-—]\s*/, '').trim() || String(name || '');
         tbody.innerHTML = sortedDatasets.map(ds => {
             const schemeCnt = Array.isArray(ds.treeSchemes) ? ds.treeSchemes.length : 0;
             const metricCnt = Math.max(0, (ds.headers || []).length - 1);
+            const domainLabel = inferDatasetCategory(ds);
+            const displayName = shortDatasetName(ds.name);
             return `
                 <tr data-dsid="${escHtml(ds.id)}">
-                    <td style="font-weight:700;">${escHtml(ds.name)}</td>
+                    <td style="font-weight:700;" title="${escHtml(ds.name)}">${escHtml(displayName)}</td>
+                    <td><span class="l-case-tag" style="background:#eef2ff; color:#1e40af; border-color:#c7d2fe;">${escHtml(domainLabel)}</span></td>
                     <td class="tabular-num">${ds.rows.length} 期</td>
                     <td>${ds.timeCol || '时间'}</td>
                     <td><span class="pill-badge-green">${GRAIN_LABELS[ds.timeGrain] || '按月'}</span></td>
