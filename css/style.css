@@ -7610,3 +7610,16 @@ html:root[data-theme="dark"] .main-pane .ai-copilot-btn span {
     color: #be123c !important;
     border-color: #fecdd3 !important;
 }
+/* 修复 Dark 模式下智能助手内的表格偶数行白底与「🛠️ 工具」白底 */
+:root[data-theme="dark"] .assistant-pane .md-table tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .assistant-head-actions .agent-skills-drawer summary {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .assistant-head-actions .agent-skills-drawer summary:hover {
+    background: var(--zc-raised) !important;
+}

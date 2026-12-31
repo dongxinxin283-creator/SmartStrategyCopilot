@@ -2429,6 +2429,8 @@
 
                 if (trimmed === '') {
                     out.push('<div style="height:6px;"></div>');
+                } else if (/^####\s+/.test(trimmed)) {
+                    out.push(`<h4 style="color:var(--navy-deep); margin:9px 0 5px; font-size:13.5px; font-weight:750;">${inline(trimmed.replace(/^####\s+/, ''))}</h4>`);
                 } else if (/^###\s+/.test(trimmed)) {
                     out.push(`<h3 style="color:var(--blue-accent); margin:10px 0 6px; font-size:14.5px; font-weight:700;">${inline(trimmed.replace(/^###\s+/, ''))}</h3>`);
                 } else if (/^##\s+/.test(trimmed)) {
