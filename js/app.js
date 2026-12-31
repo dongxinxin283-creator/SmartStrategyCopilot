@@ -6990,6 +6990,54 @@
             aiAgent.handleUserQuestion(q, engine, leafOverrides, 'aiChatBody', { ...getAssistantExtraCtx(), onBusyChange: setAiBusy });
         };
         document.getElementById('aiChatBody')?.addEventListener('click', (e) => {
+            const actBtn = e.target.closest('[data-msg-act]');
+            if (actBtn) {
+                const act = actBtn.getAttribute('data-msg-act');
+                const bubble = actBtn.closest('.ai-msg-bot');
+                if (!bubble) return;
+                if (act === 'copy') {
+                    const text = bubble.dataset.md || bubble.innerText || '';
+                    const doneCopy = () => {
+                        const prevText = actBtn.textContent;
+                        actBtn.textContent = '✓ 已复制';
+                        actBtn.classList.add('active');
+                        setTimeout(() => {
+                            actBtn.textContent = prevText;
+                            actBtn.classList.remove('active');
+                        }, 1600);
+                        showToast('已复制回复内容', 'success');
+                    };
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(doneCopy).catch(() => {});
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try { document.execCommand('copy'); doneCopy(); } catch (_) {}
+                        document.body.removeChild(ta);
+                    }
+                    return;
+                }
+                if (act === 'up' || act === 'down') {
+                    if (bubble.dataset.vote === act) {
+                        showToast('已记录您的评价', 'info');
+                        return;
+                    }
+                    bubble.dataset.vote = act;
+                    bubble.querySelectorAll('[data-msg-act="up"], [data-msg-act="down"]').forEach(b => {
+                        b.classList.toggle('active', b.getAttribute('data-msg-act') === act);
+                    });
+                    const kbId = bubble.dataset.kbId;
+                    if (kbId && aiAgent && aiAgent.knowledge && typeof aiAgent.knowledge.rate === 'function') {
+                        aiAgent.knowledge.rate(kbId, act === 'up' ? 1 : -1);
+                    }
+                    showToast(act === 'up' ? '感谢认可，已记录正向反馈' : '感谢反馈，将持续优化回答质量', act === 'up' ? 'success' : 'info');
+                    return;
+                }
+            }
             const chip = e.target.closest('[data-ai-prompt]');
             if (!chip) return;
             const prompt = chip.getAttribute('data-ai-prompt');

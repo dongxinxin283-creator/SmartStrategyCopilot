@@ -377,8 +377,9 @@
                     this.chatHistory.push({ role: 'user', content: displayQ });
                     this.chatHistory.push({ role: 'assistant', content: full });
                     if (this.chatHistory.length > 8) this.chatHistory = this.chatHistory.slice(-8);
+                    let addedKbEntry = null;
                     if (full && displayQ) {
-                        this.knowledge.add({
+                        addedKbEntry = this.knowledge.add({
                             question: displayQ,
                             answer: full,
                             module: effectiveRole,
@@ -386,6 +387,10 @@
                             northStarCol: engine ? engine.northStarCol : '',
                             source: 'llm'
                         });
+                    }
+                    if (botBubble) {
+                        this._attachBotActions(botBubble, full, addedKbEntry && addedKbEntry.id ? addedKbEntry.id : '');
+                        if (container) container.scrollTop = container.scrollHeight;
                     }
                     this.isTyping = false;
                     this._abortController = null;
@@ -665,7 +670,7 @@
                     || this.knowledge.query(lookupQ, { domain: kbDomain, minScore: 0.54 });
                 if (hit && hit.entry && hit.entry.answer) {
                     this.knowledge.markHit(hit.entry.id);
-                    this.typewriteMarkdown(targetElOrId, prefix + hit.entry.answer);
+                    this.typewriteMarkdown(targetElOrId, prefix + hit.entry.answer, null, { kbId: hit.entry.id });
                     return;
                 }
             }
@@ -2296,10 +2301,25 @@
             return doc;
         }
 
+        _attachBotActions(botBubble, rawMd = '', kbId = '') {
+            if (!botBubble) return;
+            const prev = botBubble.querySelector('.ai-msg-actions');
+            if (prev) prev.remove();
+            if (rawMd) botBubble.dataset.md = rawMd;
+            if (kbId) botBubble.dataset.kbId = kbId;
+            const bar = document.createElement('div');
+            bar.className = 'ai-msg-actions';
+            bar.innerHTML =
+                '<button type="button" class="ai-msg-act-btn" data-msg-act="copy" title="复制回复内容">📋 复制</button>' +
+                '<button type="button" class="ai-msg-act-btn" data-msg-act="up" title="有帮助">👍</button>' +
+                '<button type="button" class="ai-msg-act-btn" data-msg-act="down" title="需改进">👎</button>';
+            botBubble.appendChild(bar);
+        }
+
         // =====================================================================
         // 渲染工具
         // =====================================================================
-        typewriteMarkdown(targetElOrId, markdownText, onDone = null) {
+        typewriteMarkdown(targetElOrId, markdownText, onDone = null, opts = null) {
             let targetEl = null;
             let scrollParent = null;
             if (typeof targetElOrId === 'string') {
@@ -2336,7 +2356,11 @@
                     this.isTyping = false;
                 }
                 parseAndRender();
-                if (index >= length && typeof onDone === 'function') onDone(targetEl);
+                if (index >= length) {
+                    this._attachBotActions(targetEl, markdownText, opts && opts.kbId ? opts.kbId : '');
+                    if (scrollParent) scrollParent.scrollTop = scrollParent.scrollHeight;
+                    if (typeof onDone === 'function') onDone(targetEl);
+                }
             }, 12);
         }
 
