@@ -7025,3 +7025,128 @@ body:not(.landing-mode) #landingView {
 .l-page-footer-dot {
     color: rgba(203, 220, 238, 0.4);
 }
+
+/* ==============================================================
+   Mobile & Tablet Responsive Layout (终态覆盖，彻底解决错位与溢出)
+   ============================================================== */
+@media (max-width: 960px) {
+    html, body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .agent-shell,
+    .agent-shell.ai-collapsed {
+        height: auto !important;
+        min-height: 100vh;
+        width: 100%;
+        padding: 0 !important;
+        gap: 0 !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: 54px auto minmax(0, 1fr) auto !important;
+    }
+    .topbar {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        border-radius: 0 !important;
+        padding: 0 12px !important;
+        gap: 8px !important;
+    }
+    .nav-rail {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        height: auto !important;
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        padding: 8px 10px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .nav-rail::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-section {
+        display: none !important;
+    }
+    .nav-link {
+        flex: 0 0 auto;
+        margin-bottom: 0;
+        min-height: 32px;
+        padding: 5px 12px !important;
+        font-size: 12.5px;
+    }
+    .main-pane {
+        grid-column: 1 !important;
+        grid-row: 3 !important;
+        padding: 12px !important;
+        gap: 12px !important;
+        overflow: visible !important;
+    }
+    .assistant-pane {
+        grid-column: 1 !important;
+        grid-row: 4 !important;
+        width: 100% !important;
+        height: 480px !important;
+        border-radius: 18px 18px 0 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+    .agent-shell.ai-collapsed .assistant-pane {
+        display: none !important;
+    }
+    .ai-edge-toggle,
+    .assistant-resize-handle {
+        display: none !important;
+    }
+    #toggleAiBtn {
+        display: inline-flex !important;
+    }
+    .card-head-row {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 10px;
+    }
+    .ds-list-filter-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px;
+    }
+    .ds-list-filter-bar input[type="search"],
+    #treeListDatasetFilter {
+        width: 100% !important;
+    }
+    .profile-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .bento-card {
+        padding: 14px !important;
+        border-radius: 16px !important;
+    }
+}
+
+@media (max-width: 640px) {
+    .brand-title-wrap h1 {
+        font-size: 14px !important;
+    }
+    .topbar-actions {
+        gap: 6px;
+    }
+    .ai-assist-btn {
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+    }
+    .profile-kpi-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .l-hero-stats {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+}
