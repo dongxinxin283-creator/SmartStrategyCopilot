@@ -2210,6 +2210,7 @@
 
             const findPairFormula = (target, excludeSet) => {
                 const cands = colNames.filter(c => c !== target && !excludeSet.has(c));
+                // 1) 二元精确恒等式：A-B, A+B, A*B, A/B
                 for (let i = 0; i < cands.length; i++) {
                     const a = cands[i];
                     for (let j = 0; j < cands.length; j++) {
@@ -2221,31 +2222,63 @@
                         if (isCloseSeries(target, r => Math.abs(r[b]) > 1e-9 ? r[a] / r[b] : NaN)) return { formula: `${a}/${b}`, deps: [a, b] };
                     }
                 }
+                // 2) 三元精确恒等式（取相关性前 12 个候选，兼顾速度）：A*B*C, A+B+C, A-B-C
+                const ranked = cands.slice(0, 12);
+                for (let i = 0; i < ranked.length; i++) {
+                    const a = ranked[i];
+                    for (let j = i + 1; j < ranked.length; j++) {
+                        const b = ranked[j];
+                        for (let k = j + 1; k < ranked.length; k++) {
+                            const c = ranked[k];
+                            if (isCloseSeries(target, r => r[a] * r[b] * r[c])) return { formula: `${a}*${b}*${c}`, deps: [a, b, c] };
+                            if (isCloseSeries(target, r => r[a] + r[b] + r[c])) return { formula: `${a}+${b}+${c}`, deps: [a, b, c] };
+                        }
+                    }
+                }
+                for (let i = 0; i < ranked.length; i++) {
+                    const a = ranked[i];
+                    for (let j = 0; j < ranked.length; j++) {
+                        if (i === j) continue;
+                        const b = ranked[j];
+                        for (let k = j + 1; k < ranked.length; k++) {
+                            if (k === i) continue;
+                            const c = ranked[k];
+                            if (isCloseSeries(target, r => r[a] - r[b] - r[c])) return { formula: `${a}-${b}-${c}`, deps: [a, b, c] };
+                        }
+                    }
+                }
                 return null;
             };
 
             const visited = new Set();
             const tryExpand = (col, depth) => {
-                if (depth > 2 || visited.has(col)) return;
+                if (depth > 3 || visited.has(col)) return;
                 visited.add(col);
                 const hit = findPairFormula(col, visited);
                 if (hit) {
                     newNodes[col] = { type: 'formula', formula: hit.formula, polarity: this.getMetricPolarity(col) };
                     formulasAdded.push({ col, formula: hit.formula });
                     hit.deps.forEach(d => tryExpand(d, depth + 1));
+                    return;
+                }
+                // 若未能匹配精确公式，则在深度 <= 2 时尝试多因子强相关拟合（R² >= 0.80），继续向下展开子节点
+                if (depth <= 2) {
+                    const corrs = this.computeCorrelations(col)
+                        .filter(c => !visited.has(c.name) && Math.abs(c.r) >= 0.4);
+                    const feats = corrs.slice(0, Math.min(4, corrs.length)).map(c => c.name);
+                    if (feats.length > 0) {
+                        try {
+                            const fit = this.fitAuto(col, feats);
+                            if (fit && (depth === 0 || fit.r2 >= 0.80)) {
+                                newNodes[col] = { type: 'fitted', fit, polarity: this.getMetricPolarity(col) };
+                                fitsAdded.push({ col, fitType: fit.fitType, r2: fit.r2, equationStr: fit.equationStr });
+                                feats.forEach(f => tryExpand(f, depth + 1));
+                            }
+                        } catch (_) {}
+                    }
                 }
             };
             tryExpand(root, 0);
-
-            if (formulasAdded.length === 0) {
-                const corrs = this.computeCorrelations(root).filter(c => Math.abs(c.r) >= 0.35);
-                const feats = corrs.slice(0, Math.min(2, corrs.length)).map(c => c.name);
-                if (feats.length > 0) {
-                    const fit = this.fitAuto(root, feats);
-                    newNodes[root] = { type: 'fitted', fit, polarity: this.getMetricPolarity(root) };
-                    fitsAdded.push({ col: root, fitType: fit.fitType, r2: fit.r2, equationStr: fit.equationStr });
-                }
-            }
 
             return { nodes: newNodes, formulasAdded, fitsAdded, northStarCol: root };
         }

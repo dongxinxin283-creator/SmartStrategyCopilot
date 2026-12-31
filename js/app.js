@@ -7497,8 +7497,8 @@
             activeTreeSchemeId = newTs.id;
             syncActiveDatasetState();
             renderAllTreeSchemeSelectors();
-            activeTreeStep = 1;
             switchView('tree-design');
+            if (typeof switchTreeStep === 'function') switchTreeStep(4, true);
             const curDs = datasets.find(d => d.id === activeDatasetId);
             const ctxNote = lastResolvedContext && !lastResolvedContext.explicit
                 ? `> 未指定具体数据集，已默认按最新数据集「**${curDs ? curDs.name : eng.northStarCol}**」执行智能建树。\n\n`
