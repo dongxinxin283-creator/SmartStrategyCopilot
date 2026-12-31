@@ -5723,8 +5723,11 @@ body:not(.landing-mode) #landingView {
     border-bottom: 1px solid var(--card-border);
     background: #ffffff;
 }
-.assistant-head-actions .agent-skills-drawer {
+.assistant-head {
     position: relative;
+}
+.assistant-head-actions .agent-skills-drawer {
+    position: static;
     margin: 0;
     padding: 0;
     border: none;
@@ -5754,12 +5757,13 @@ body:not(.landing-mode) #landingView {
 }
 .agent-skills-popover {
     position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
-    width: 280px;
+    left: 12px;
+    right: 12px;
+    top: calc(100% + 4px);
+    width: auto;
     max-height: 320px;
     overflow-y: auto;
-    z-index: 40;
+    z-index: 60;
     background: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 12px;
