@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智策 Copilot · 企业经营因果推演中枢</title>
     <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
-    <link rel="stylesheet" href="css/style.css?v=20261231o">
+    <link rel="stylesheet" href="css/style.css?v=20261231p">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="lib/echarts.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
@@ -329,29 +329,7 @@
                         </div>
                     </div>
 
-                    <!-- 页签 2-A：概况与分布 -->
-                    <div class="bento-card ds-explore-pane" data-explore-pane="charts" style="display:none;">
-                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
-                            <div>
-                                <h3>2. 指标统计与分布</h3>
-                                <p class="card-sub">各指标的数值统计与分布（点击表格任意行可切换右侧分布直方图）</p>
-                            </div>
-                        </div>
-                        <div class="profile-split-layout">
-                            <div>
-                                <div class="studio-table-wrap" style="max-height:360px; overflow:auto;">
-                                    <table class="studio-table" id="profileMetricTable"></table>
-                                </div>
-                            </div>
-                            <div class="dist-chart-card">
-                                <div style="font-size:12px; font-weight:700; color:var(--text-primary); margin-bottom:6px;"
-                                    id="distChartTitle">指标分布直方图</div>
-                                <div id="chartDistribution" style="width:100%; height:330px;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 页签 2-B：数据集级指标口径设定（归属指标统计与分布） -->
+                    <!-- 页签 2-A：数据集级指标口径设定（置于指标统计与分布上方） -->
                     <div class="bento-card ds-explore-pane" data-explore-pane="charts" style="display:none;">
                         <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
                             <div>
@@ -376,6 +354,28 @@
                                 </thead>
                                 <tbody id="datasetMetaTableBody"></tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- 页签 2-B：概况与分布 -->
+                    <div class="bento-card ds-explore-pane" data-explore-pane="charts" style="display:none;">
+                        <div class="card-head-row" style="margin-bottom:10px; padding-bottom:8px;">
+                            <div>
+                                <h3>2. 指标统计与分布</h3>
+                                <p class="card-sub">各指标的数值统计与分布（点击表格任意行可切换右侧分布直方图）</p>
+                            </div>
+                        </div>
+                        <div class="profile-split-layout">
+                            <div>
+                                <div class="studio-table-wrap" style="max-height:360px; overflow:auto;">
+                                    <table class="studio-table" id="profileMetricTable"></table>
+                                </div>
+                            </div>
+                            <div class="dist-chart-card">
+                                <div style="font-size:12px; font-weight:700; color:var(--text-primary); margin-bottom:6px;"
+                                    id="distChartTitle">指标分布直方图</div>
+                                <div id="chartDistribution" style="width:100%; height:330px;"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -1807,12 +1807,12 @@
 
     <script src="js/engine.js?v=20261230a"></script>
     <script src="js/agent/knowledge.js?v=20261230a"></script>
-    <script src="js/agent/llmClient.js?v=20261231o"></script>
-    <script src="js/aiAgent.js?v=20261231o"></script>
+    <script src="js/agent/llmClient.js?v=20261231p"></script>
+    <script src="js/aiAgent.js?v=20261231p"></script>
     <script src="js/dupontCase.js?v=20261230a"></script>
     <script src="js/cases.js?v=20261230s"></script>
     <script src="js/routeCases.js?v=20261230h"></script>
-    <script src="js/app.js?v=20261231o"></script>
+    <script src="js/app.js?v=20261231p"></script>
 </body>
 
 </html>
