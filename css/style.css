@@ -7563,3 +7563,50 @@ html:root[data-theme="dark"] .main-pane .ai-copilot-btn span {
     background: #2d3a4e;
     color: #f8fafc;
 }
+/* 测算报告正文区域在 Dark 模式下整体保持浅色纸张风格（含表格、引用块、代码块、语义色与徽章） */
+:root[data-theme="dark"] .report-preview-box code,
+:root[data-theme="dark"] .report-detail-body code,
+:root[data-theme="dark"] .report-preview-box pre,
+:root[data-theme="dark"] .report-detail-body pre {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+}
+:root[data-theme="dark"] .report-preview-box .md-quote,
+:root[data-theme="dark"] .report-detail-body .md-quote,
+:root[data-theme="dark"] .report-preview-box blockquote,
+:root[data-theme="dark"] .report-detail-body blockquote {
+    background: #eef4fa !important;
+    border-left: 3px solid #1a3c5e !important;
+    color: #1e293b !important;
+}
+:root[data-theme="dark"] .report-preview-box .md-table tr:nth-child(even) td,
+:root[data-theme="dark"] .report-detail-body .md-table tr:nth-child(even) td {
+    background: #f8fafc !important;
+}
+:root[data-theme="dark"] .report-preview-box :is(.good, .delta-good),
+:root[data-theme="dark"] .report-detail-body :is(.good, .delta-good) {
+    color: #be123c !important;
+}
+:root[data-theme="dark"] .report-preview-box :is(.bad, .delta-bad),
+:root[data-theme="dark"] .report-detail-body :is(.bad, .delta-bad) {
+    color: #047857 !important;
+}
+:root[data-theme="dark"] .report-preview-box .pill-badge-blue,
+:root[data-theme="dark"] .report-detail-body .pill-badge-blue {
+    background: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border-color: #bfdbfe !important;
+}
+:root[data-theme="dark"] .report-preview-box .pill-badge-green,
+:root[data-theme="dark"] .report-detail-body .pill-badge-green {
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    border-color: #a7f3d0 !important;
+}
+:root[data-theme="dark"] .report-preview-box .pill-badge-red,
+:root[data-theme="dark"] .report-detail-body .pill-badge-red {
+    background: #fff1f2 !important;
+    color: #be123c !important;
+    border-color: #fecdd3 !important;
+}
