@@ -2516,7 +2516,7 @@
         }
         setTreeDirty(false);
         leafOverrides = {};
-        calcTreeSchemeId = null; // 切换数据集后，经营测算需重新选择方案
+        calcTreeSchemeId = activeTreeSchemeId || (treeSchemes[0] ? treeSchemes[0].id : null); // 默认选中当前数据集的首套体系方案，避免进入经营测算出现空白态
         metaDraft = null;
         metaDraftDsId = null;
         schemes = (Array.isArray(ds.schemes) ? ds.schemes : []).map(s => ({ ...s, overrides: { ...(s.overrides || {}) } }));
@@ -4925,8 +4925,20 @@
         downloadFile(`${name}.md`, md, 'text/markdown;charset=utf-8');
     }
 
+    function ensureDefaultCalcScheme() {
+        if (calcTreeSchemeId && treeSchemes.some(t => t.id === calcTreeSchemeId)) return;
+        if (activeTreeSchemeId && treeSchemes.some(t => t.id === activeTreeSchemeId)) {
+            calcTreeSchemeId = activeTreeSchemeId;
+        } else if (treeSchemes.length > 0) {
+            calcTreeSchemeId = treeSchemes[0].id;
+        } else {
+            calcTreeSchemeId = null;
+        }
+    }
+
     // 3.1 参数联动测算
     function renderCalcSimView() {
+        ensureDefaultCalcScheme();
         renderAllTreeSchemeSelectors();
         const guard = document.getElementById('simEmptyGuard');
         const main = document.getElementById('simMainContent');
@@ -5368,6 +5380,7 @@
 
     // 3.2 目标达标反推独立页面
     function renderCalcGoalView() {
+        ensureDefaultCalcScheme();
         renderAllTreeSchemeSelectors();
         lastGoalSeekResult = null;
         lastCombinedGoalResult = null;
@@ -5882,6 +5895,7 @@
     }
 
     function renderCalcPeriodView() {
+        ensureDefaultCalcScheme();
         renderAllTreeSchemeSelectors();
         const guard = document.getElementById('periodEmptyGuard');
         const main = document.getElementById('periodMainContent');
