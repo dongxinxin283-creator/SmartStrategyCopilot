@@ -7372,3 +7372,122 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .bad {
     color: #6ee7b7 !important;
 }
+/* 全局修复剩余 95 个未覆盖的暗色文字选择器（确保 Dark 模式无任何暗字残留） */
+:root[data-theme="dark"] .step-item.active .step-label,
+:root[data-theme="dark"] .more-menu-item,
+:root[data-theme="dark"] .more-menu-btn:hover,
+:root[data-theme="dark"] .main-mode-tab:hover,
+:root[data-theme="dark"] .top-switcher-trigger,
+:root[data-theme="dark"] .top-switcher-empty,
+:root[data-theme="dark"] .top-switcher-trigger:hover,
+:root[data-theme="dark"] .top-switcher-empty:hover,
+:root[data-theme="dark"] .top-switcher-item-name,
+:root[data-theme="dark"] .top-switcher-new .top-switcher-item-name,
+:root[data-theme="dark"] .onboarding-close-btn:hover,
+:root[data-theme="dark"] .empty-state-title,
+:root[data-theme="dark"] .dataset-item-name,
+:root[data-theme="dark"] .mini-icon-btn:hover,
+:root[data-theme="dark"] .upload-title,
+:root[data-theme="dark"] .ns-card-name,
+:root[data-theme="dark"] .banner-name,
+:root[data-theme="dark"] .banner-kpi-val,
+:root[data-theme="dark"] .leaf-name,
+:root[data-theme="dark"] .tree-node-title,
+:root[data-theme="dark"] .tree-node-val,
+:root[data-theme="dark"] .model-pill,
+:root[data-theme="dark"] .ai-config-banner,
+:root[data-theme="dark"] .ai-config-banner-btn,
+:root[data-theme="dark"] .ai-key-toggle,
+:root[data-theme="dark"] .ai-chat-body,
+:root[data-theme="dark"] .step1-tab:hover,
+:root[data-theme="dark"] .step1-tab.active,
+:root[data-theme="dark"] .scheme-kpi,
+:root[data-theme="dark"] .scheme-list-name,
+:root[data-theme="dark"] .scheme-list-kpi,
+:root[data-theme="dark"] .saved-report-name,
+:root[data-theme="dark"] .compare-params-title,
+:root[data-theme="dark"] .cpi-name,
+:root[data-theme="dark"] .corr-badge,
+:root[data-theme="dark"] .dataset-info-name,
+:root[data-theme="dark"] .dataset-info-select,
+:root[data-theme="dark"] .compass-hub-val,
+:root[data-theme="dark"] .compass-val,
+:root[data-theme="dark"] .guide-text-wrap,
+:root[data-theme="dark"] .goal-step-body {
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .more-menu-btn,
+:root[data-theme="dark"] .main-mode-tab,
+:root[data-theme="dark"] .main-mode-tab .tab-badge,
+:root[data-theme="dark"] .top-switcher-trigger-label,
+:root[data-theme="dark"] .top-switcher-caret,
+:root[data-theme="dark"] .top-switcher-item-meta,
+:root[data-theme="dark"] .onboarding-step,
+:root[data-theme="dark"] .onboarding-close-btn,
+:root[data-theme="dark"] .empty-state-desc,
+:root[data-theme="dark"] .empty-state-select-label,
+:root[data-theme="dark"] .dataset-item-meta,
+:root[data-theme="dark"] .mini-icon-btn,
+:root[data-theme="dark"] .upload-hint,
+:root[data-theme="dark"] .empty-placeholder,
+:root[data-theme="dark"] .rel-tab,
+:root[data-theme="dark"] .banner-desc,
+:root[data-theme="dark"] .banner-kpi-label,
+:root[data-theme="dark"] .leaf-meta-row,
+:root[data-theme="dark"] .tree-node-footer,
+:root[data-theme="dark"] .close-drawer-btn,
+:root[data-theme="dark"] .step1-tab,
+:root[data-theme="dark"] .trend-time-range,
+:root[data-theme="dark"] .tcl-item,
+:root[data-theme="dark"] .scheme-kpi-sub,
+:root[data-theme="dark"] .cell-base,
+:root[data-theme="dark"] .scheme-list-empty-title,
+:root[data-theme="dark"] .scheme-list-empty-sub,
+:root[data-theme="dark"] .saved-report-time,
+:root[data-theme="dark"] .agent-module-hint,
+:root[data-theme="dark"] .compass-col-title,
+:root[data-theme="dark"] .compass-hub-formula,
+:root[data-theme="dark"] .compass-name,
+:root[data-theme="dark"] .compass-delta.flat,
+:root[data-theme="dark"] #landingView .l-page-footer {
+    color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] .step-item.done .step-label,
+:root[data-theme="dark"] .model-pill.is-online,
+:root[data-theme="dark"] .ai-test-result.ok,
+:root[data-theme="dark"] .corr-badge.high,
+:root[data-theme="dark"] .dataset-info-status.saved,
+:root[data-theme="dark"] .compass-delta.good,
+:root[data-theme="dark"] .metric-good,
+:root[data-theme="dark"] .ma-badge.done {
+    color: #5eead4 !important;
+}
+:root[data-theme="dark"] .fit-eq-text,
+:root[data-theme="dark"] .pill-badge-purple,
+:root[data-theme="dark"] .fit-adopt-btn.btn-secondary {
+    color: #ddd6fe !important;
+}
+:root[data-theme="dark"] .pill-badge-purple {
+    background: rgba(139, 92, 246, 0.22) !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
+}
+:root[data-theme="dark"] .fit-feature-count,
+:root[data-theme="dark"] .ai-test-result.loading,
+:root[data-theme="dark"] .trend-metric-chip:hover,
+:root[data-theme="dark"] .ma-badge.running,
+:root[data-theme="dark"] .l-card .l-ico,
+:root[data-theme="dark"] .l-case-tag {
+    color: #93c5fd !important;
+}
+:root[data-theme="dark"] .tree-step-pill .step-num,
+:root[data-theme="dark"] .ma-badge.pending {
+    background: rgba(148, 163, 184, 0.22) !important;
+    color: #e2e8f0 !important;
+}
+:root[data-theme="dark"] .tree-step-pill.active .step-num {
+    background: #0f766e !important;
+    color: #ffffff !important;
+}
+:root[data-theme="dark"] .topbar-ai-input::placeholder {
+    color: #cbd5e1 !important;
+}
