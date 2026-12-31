@@ -6401,107 +6401,154 @@ body:not(.landing-mode) #landingView {
 }
 
 /* ==============================================================
-   Theme Toggle Button & Executive Dark Spatial Glass Mode
+   Theme Toggle Button & Token-First Smoked Glass Architecture
+   (完全对齐 glassy-dashboard-demo 的语义 Token + 烟熏透光玻璃 + 反色主按钮)
    ============================================================== */
+:root {
+    --zc-ink: #0f172a;
+    --zc-muted: #475569;
+    --zc-line: rgba(15, 23, 42, 0.10);
+    --zc-rim: rgba(255, 255, 255, 0.84);
+    --zc-edge-light: rgba(255, 255, 255, 0.94);
+    --zc-edge-shade: rgba(15, 23, 42, 0.05);
+    --zc-gloss: rgba(255, 255, 255, 0.45);
+    --zc-frame: rgba(246, 250, 255, 0.68);
+    --zc-rail: rgba(255, 255, 255, 0.78);
+    --zc-card: rgba(255, 255, 255, 0.82);
+    --zc-card-light: rgba(255, 255, 255, 0.45);
+    --zc-raised: rgba(255, 255, 255, 0.94);
+    --zc-inner: rgba(241, 245, 249, 0.72);
+    --zc-surface: #f1f5f9;
+    --zc-primary: #0f172a;
+    --zc-primary-ink: #f8fafc;
+    --zc-teal: #0f766e;
+    --zc-coral: #be123c;
+    --zc-shadow: 15 23 42;
+}
+
 .theme-toggle-btn {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    border: 1px solid rgba(15, 23, 42, 0.12);
-    background: rgba(255, 255, 255, 0.78);
-    color: #0f172a;
+    border: 1px solid var(--zc-line);
+    background: var(--zc-inner);
+    color: var(--zc-ink);
     display: inline-grid;
     place-items: center;
-    font-size: 15px;
-    line-height: 1;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: background 0.16s ease, transform 0.16s ease;
     flex-shrink: 0;
 }
 .theme-toggle-btn:hover {
-    background: #ffffff;
+    background: var(--zc-raised);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+}
+.theme-toggle-btn svg {
+    width: 17px;
+    height: 17px;
 }
 
 :root[data-theme="dark"] {
-    --navy-deep: #f1f5f9;
+    --zc-ink: #eef4fb;
+    --zc-muted: #b8c9dc;
+    --zc-line: rgba(186, 214, 244, 0.18);
+    --zc-rim: rgba(203, 224, 248, 0.24);
+    --zc-edge-light: rgba(226, 240, 255, 0.34);
+    --zc-edge-shade: rgba(6, 15, 28, 0.34);
+    --zc-gloss: rgba(214, 232, 252, 0.11);
+    --zc-frame: rgba(24, 46, 74, 0.54);
+    --zc-rail: rgba(28, 52, 82, 0.62);
+    --zc-card: rgba(30, 56, 88, 0.54);
+    --zc-card-light: rgba(88, 124, 168, 0.22);
+    --zc-raised: rgba(46, 78, 118, 0.78);
+    --zc-inner: rgba(40, 70, 106, 0.48);
+    --zc-surface: #1b3454;
+    --zc-primary: #e6eef8;
+    --zc-primary-ink: #10243e;
+    --zc-teal: #75dac0;
+    --zc-coral: #ff9f87;
+    --zc-shadow: 5 12 24;
+
+    --navy-deep: #eef4fb;
     --ink-black: #f8fafc;
-    --text-primary: #f1f5f9;
-    --text-secondary: #dbeafe;
-    --text-muted: #93c5fd;
-    --text-dim: #7dd3fc;
-    --canvas-bg: #122643;
-    --surface-card: rgba(24, 51, 86, 0.68);
-    --surface-light: rgba(30, 62, 102, 0.62);
-    --surface-hover: rgba(44, 82, 130, 0.55);
-    --card-border: rgba(147, 197, 253, 0.22);
-    --card-border-subtle: rgba(147, 197, 253, 0.14);
-    --badge-blue-bg: rgba(56, 189, 248, 0.18);
-    --badge-blue-text: #bae6fd;
-    --badge-blue-border: rgba(125, 211, 252, 0.34);
-    --badge-green-bg: rgba(20, 184, 166, 0.18);
+    --text-primary: #eef4fb;
+    --text-secondary: #d4e2f2;
+    --text-muted: #b8c9dc;
+    --text-dim: #8aa3bf;
+    --canvas-bg: #152b47;
+    --surface-card: var(--zc-card);
+    --surface-light: var(--zc-inner);
+    --surface-hover: var(--zc-raised);
+    --card-border: var(--zc-rim);
+    --card-border-subtle: var(--zc-line);
+    --badge-blue-bg: rgba(147, 197, 253, 0.16);
+    --badge-blue-text: #d6e9ff;
+    --badge-blue-border: rgba(147, 197, 253, 0.28);
+    --badge-green-bg: rgba(117, 218, 192, 0.16);
     --badge-green-text: #99f6e4;
-    --badge-green-border: rgba(94, 234, 212, 0.34);
-    --badge-red-bg: rgba(244, 63, 94, 0.18);
+    --badge-green-border: rgba(117, 218, 192, 0.28);
+    --badge-red-bg: rgba(255, 159, 135, 0.16);
     --badge-red-text: #fecdd3;
-    --badge-red-border: rgba(251, 113, 133, 0.34);
+    --badge-red-border: rgba(255, 159, 135, 0.28);
     color-scheme: dark;
 }
-:root[data-theme="dark"] .theme-toggle-btn {
-    border-color: rgba(147, 197, 253, 0.30);
-    background: rgba(30, 62, 102, 0.72);
-    color: #f8fafc;
-}
-:root[data-theme="dark"] .theme-toggle-btn:hover {
-    background: rgba(44, 82, 130, 0.88);
-}
+
+/* 统一消费 --zc-* 玻璃 Token（Light / Dark 一体化切换） */
 :root[data-theme="dark"] .agent-shell,
 :root[data-theme="dark"] #landingView {
     background:
-        radial-gradient(940px 520px at 14% 10%, rgba(56, 189, 248, 0.22), transparent 60%),
-        radial-gradient(800px 460px at 86% 16%, rgba(20, 184, 166, 0.20), transparent 58%),
-        radial-gradient(680px 420px at 50% 90%, rgba(59, 130, 246, 0.18), transparent 62%),
-        linear-gradient(155deg, #10243e 0%, #153052 52%, #1b3d66 100%) !important;
-    color: #f1f5f9;
+        radial-gradient(880px 460px at 14% 12%, rgba(96, 165, 250, 0.14), transparent 62%),
+        radial-gradient(760px 420px at 86% 18%, rgba(45, 212, 191, 0.12), transparent 60%),
+        linear-gradient(155deg, #132742 0%, #193456 54%, #1e3e64 100%) !important;
+    color: var(--zc-ink);
 }
 :root[data-theme="dark"] .agent-shell::before,
 :root[data-theme="dark"] #landingView::before {
     background-image:
-        linear-gradient(rgba(186, 230, 253, 0.055) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(186, 230, 253, 0.055) 1px, transparent 1px);
+        linear-gradient(rgba(214, 232, 252, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(214, 232, 252, 0.04) 1px, transparent 1px);
 }
 :root[data-theme="dark"] .topbar,
 :root[data-theme="dark"] .nav-rail,
 :root[data-theme="dark"] .assistant-pane,
+:root[data-theme="dark"] #landingView .l-hero,
+:root[data-theme="dark"] #landingView .l-footer {
+    background: linear-gradient(155deg, var(--zc-gloss), transparent 28% 74%, var(--zc-gloss)), var(--zc-rail) !important;
+    border-color: var(--zc-rim) !important;
+    box-shadow:
+        inset 1px 1px 1px var(--zc-edge-light),
+        inset -1px -1px 1px var(--zc-edge-shade),
+        0 14px 36px rgb(var(--zc-shadow) / 26%) !important;
+    color: var(--zc-ink);
+}
 :root[data-theme="dark"] .bento-card,
 :root[data-theme="dark"] .route-banner,
-:root[data-theme="dark"] #landingView .l-hero,
-:root[data-theme="dark"] #landingView .l-footer,
 :root[data-theme="dark"] #landingView .l-feature,
 :root[data-theme="dark"] #landingView .l-problem,
 :root[data-theme="dark"] #landingView .l-metric {
-    background: linear-gradient(155deg, rgba(30, 62, 102, 0.62), rgba(20, 44, 76, 0.48)) !important;
-    border-color: rgba(147, 197, 253, 0.24) !important;
+    background: linear-gradient(144deg, var(--zc-card-light), transparent 66%), var(--zc-card) !important;
+    border-color: var(--zc-rim) !important;
     box-shadow:
-        inset 1px 1px 1px rgba(255, 255, 255, 0.12),
-        inset -1px -1px 1px rgba(10, 24, 44, 0.28),
-        0 14px 36px rgba(8, 20, 38, 0.28) !important;
-    color: #f1f5f9;
+        inset 0 1px 1px var(--zc-edge-light),
+        inset 0 -1px 1px var(--zc-edge-shade),
+        0 8px 24px rgb(var(--zc-shadow) / 20%) !important;
+    color: var(--zc-ink);
 }
 :root[data-theme="dark"] #landingView .l-nav,
 :root[data-theme="dark"] #landingView .l-hero-stats,
-:root[data-theme="dark"] .profile-kpi-grid {
-    background: rgba(20, 44, 76, 0.48);
-    border-color: rgba(147, 197, 253, 0.22);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+:root[data-theme="dark"] .profile-kpi-grid,
+:root[data-theme="dark"] .ds-explore-tabs,
+:root[data-theme="dark"] .assistant-toolbar .agent-modules-grid {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-rim) !important;
+    box-shadow: inset 0 1px 0 var(--zc-gloss) !important;
 }
 :root[data-theme="dark"] #landingView .l-stat:not(:first-child),
 :root[data-theme="dark"] .profile-kpi-card:not(:first-child),
 :root[data-theme="dark"] .dist-chart-card {
-    background: rgba(34, 70, 114, 0.48);
-    border-color: rgba(147, 197, 253, 0.20);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    background: linear-gradient(144deg, var(--zc-card-light), transparent 66%), var(--zc-card) !important;
+    border-color: var(--zc-rim) !important;
+    box-shadow: inset 0 1px 1px var(--zc-edge-light), inset 0 -1px 1px var(--zc-edge-shade) !important;
 }
 :root[data-theme="dark"] #landingView .l-brand,
 :root[data-theme="dark"] #landingView .l-hero h1,
@@ -6510,100 +6557,111 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] #landingView .l-domain-name,
 :root[data-theme="dark"] .brand-title-wrap h1,
 :root[data-theme="dark"] .bento-card h3,
-:root[data-theme="dark"] .assistant-title-left h3 {
-    color: #f8fafc !important;
+:root[data-theme="dark"] .assistant-title-left h3,
+:root[data-theme="dark"] .profile-kpi-val {
+    color: var(--zc-ink) !important;
 }
 :root[data-theme="dark"] #landingView .l-hero-sub,
 :root[data-theme="dark"] #landingView .l-footer p,
 :root[data-theme="dark"] #landingView .l-stat span,
-:root[data-theme="dark"] .card-sub {
-    color: #cbd5e1 !important;
+:root[data-theme="dark"] .card-sub,
+:root[data-theme="dark"] .profile-kpi-label {
+    color: var(--zc-muted) !important;
 }
 :root[data-theme="dark"] #landingView .l-hero h1 .l-accent1,
 :root[data-theme="dark"] #landingView .l-hero h1 .l-accent2,
 :root[data-theme="dark"] #landingView .l-hero h1 .l-accent3 {
-    background: linear-gradient(90deg, #7dd3fc, #5eead4);
+    background: linear-gradient(90deg, #b8dcff, #75dac0);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
 }
 :root[data-theme="dark"] #landingView .l-hero-badge {
-    background: rgba(20, 184, 166, 0.16);
-    border-color: rgba(94, 234, 212, 0.34);
-    color: #5eead4;
+    background: rgba(117, 218, 192, 0.14);
+    border-color: rgba(117, 218, 192, 0.30);
+    color: var(--zc-teal);
 }
 :root[data-theme="dark"] #landingView .l-nav-enter,
 :root[data-theme="dark"] #landingView .l-domain-capsule,
 :root[data-theme="dark"] .aux-action-btn,
 :root[data-theme="dark"] .reset-btn,
 :root[data-theme="dark"] .ai-settings-btn,
+:root[data-theme="dark"] .ai-assist-btn,
+:root[data-theme="dark"] .cloud-status-pill,
+:root[data-theme="dark"] .ds-domain-chip,
+:root[data-theme="dark"] .ds-explore-tab,
 :root[data-theme="dark"] .quick-action-pill:not(.quick-action-primary),
 :root[data-theme="dark"] .ai-starter-chip {
-    background: rgba(34, 70, 114, 0.65) !important;
-    border-color: rgba(147, 197, 253, 0.28) !important;
-    color: #eff6ff !important;
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+    color: var(--zc-ink) !important;
 }
 :root[data-theme="dark"] #landingView .l-nav-enter:hover,
 :root[data-theme="dark"] #landingView .l-domain-capsule:hover,
 :root[data-theme="dark"] .aux-action-btn:hover,
 :root[data-theme="dark"] .reset-btn:hover,
 :root[data-theme="dark"] .ai-settings-btn:hover,
+:root[data-theme="dark"] .ai-assist-btn:hover,
+:root[data-theme="dark"] .ds-domain-chip:hover,
+:root[data-theme="dark"] .ds-explore-tab:hover,
 :root[data-theme="dark"] .quick-action-pill:not(.quick-action-primary):hover,
 :root[data-theme="dark"] .ai-starter-chip:hover {
-    background: rgba(48, 92, 146, 0.85) !important;
-    color: #ffffff !important;
+    background: var(--zc-raised) !important;
 }
+/* 主按钮与选中态：按 glassy-dashboard 反色（浅冰白胶囊 + 深墨字），克制高级 */
 :root[data-theme="dark"] #landingView .l-btn-primary,
 :root[data-theme="dark"] .ai-copilot-btn,
 :root[data-theme="dark"] .ai-send-btn,
-:root[data-theme="dark"] .quick-action-primary {
-    background: linear-gradient(145deg, #0d9488, #2563eb) !important;
-    color: #ffffff !important;
-    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.30) !important;
+:root[data-theme="dark"] .quick-action-primary,
+:root[data-theme="dark"] .nav-link.active,
+:root[data-theme="dark"] .ds-domain-chip.active,
+:root[data-theme="dark"] .ds-explore-tab.active,
+:root[data-theme="dark"] .assistant-toolbar .agent-module-btn.active {
+    background: var(--zc-primary) !important;
+    color: var(--zc-primary-ink) !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 14px rgb(var(--zc-shadow) / 24%) !important;
+}
+:root[data-theme="dark"] .nav-link.active .nav-dot {
+    background: #0f766e !important;
 }
 :root[data-theme="dark"] .topbar-ai-pill {
-    background: rgba(20, 44, 76, 0.60) !important;
-    border-color: rgba(147, 197, 253, 0.26) !important;
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+    box-shadow: inset 0 1px 0 var(--zc-gloss) !important;
 }
 :root[data-theme="dark"] .topbar-ai-input {
-    color: #f8fafc;
+    color: var(--zc-ink);
+}
+:root[data-theme="dark"] .topbar-ai-input::placeholder {
+    color: var(--zc-muted);
 }
 :root[data-theme="dark"] .topbar-ai-run {
-    background: #0d9488 !important;
+    background: var(--zc-primary) !important;
+    color: var(--zc-primary-ink) !important;
 }
 :root[data-theme="dark"] .nav-link {
-    color: #dbeafe;
+    color: var(--zc-muted);
 }
 :root[data-theme="dark"] .nav-link:hover {
-    background: rgba(56, 189, 248, 0.14) !important;
-    color: #ffffff !important;
-}
-:root[data-theme="dark"] .nav-link.active {
-    background: linear-gradient(135deg, #0d9488, #1d4ed8) !important;
-    color: #ffffff !important;
+    background: var(--zc-inner) !important;
+    color: var(--zc-ink) !important;
 }
 :root[data-theme="dark"] .assistant-head,
 :root[data-theme="dark"] .assistant-toolbar,
 :root[data-theme="dark"] .assistant-input {
-    background: rgba(20, 44, 76, 0.42) !important;
-    border-color: rgba(147, 197, 253, 0.16) !important;
-}
-:root[data-theme="dark"] .assistant-toolbar .agent-modules-grid {
-    background: rgba(18, 40, 68, 0.72);
+    background: transparent !important;
+    border-color: var(--zc-line) !important;
 }
 :root[data-theme="dark"] .assistant-toolbar .agent-module-btn {
-    color: #bfdbfe;
-}
-:root[data-theme="dark"] .assistant-toolbar .agent-module-btn.active {
-    background: rgba(37, 99, 235, 0.45);
-    color: #ffffff;
+    color: var(--zc-muted);
 }
 :root[data-theme="dark"] .assistant-model-row {
-    background: rgba(26, 56, 94, 0.65);
-    border-color: rgba(147, 197, 253, 0.22);
+    background: var(--zc-inner);
+    border-color: var(--zc-line);
 }
 :root[data-theme="dark"] .assistant-model-action {
-    color: #5eead4;
+    color: var(--zc-teal);
 }
 :root[data-theme="dark"] .assistant-composer,
 :root[data-theme="dark"] .ai-msg-bot,
@@ -6611,52 +6669,56 @@ body:not(.landing-mode) #landingView {
 :root[data-theme="dark"] .ai-trace-step,
 :root[data-theme="dark"] .agent-skills-popover,
 :root[data-theme="dark"] .agent-skill-item {
-    background: rgba(22, 48, 82, 0.78) !important;
-    border-color: rgba(147, 197, 253, 0.24) !important;
-    color: #eff6ff !important;
+    background: var(--zc-card) !important;
+    border-color: var(--zc-rim) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .ai-msg-user {
+    background: var(--zc-primary) !important;
+    color: var(--zc-primary-ink) !important;
 }
 :root[data-theme="dark"] .ai-tool-trace summary,
 :root[data-theme="dark"] .ai-welcome-title {
-    color: #5eead4 !important;
+    color: var(--zc-teal) !important;
 }
 :root[data-theme="dark"] .ai-welcome-desc,
 :root[data-theme="dark"] .ai-welcome-list,
 :root[data-theme="dark"] .ai-trace-meta,
 :root[data-theme="dark"] .ai-trace-res {
-    color: #dbeafe !important;
+    color: var(--zc-muted) !important;
 }
 :root[data-theme="dark"] .studio-table-wrap {
-    background: rgba(20, 44, 76, 0.50);
-    border-color: rgba(147, 197, 253, 0.22);
+    background: var(--zc-inner);
+    border-color: var(--zc-line);
 }
 :root[data-theme="dark"] .studio-table th {
-    background: rgba(28, 59, 98, 0.80) !important;
-    color: #dbeafe !important;
-    border-bottom-color: rgba(147, 197, 253, 0.22) !important;
+    background: var(--zc-rail) !important;
+    color: var(--zc-muted) !important;
+    border-bottom-color: var(--zc-line) !important;
 }
 :root[data-theme="dark"] .studio-table td {
-    color: #f1f5f9 !important;
-    border-bottom-color: rgba(147, 197, 253, 0.12) !important;
+    color: var(--zc-ink) !important;
+    border-bottom-color: var(--zc-line) !important;
 }
 :root[data-theme="dark"] .studio-table tbody tr:hover td {
-    background: rgba(38, 76, 122, 0.50);
+    background: var(--zc-inner);
 }
 :root[data-theme="dark"] input,
 :root[data-theme="dark"] select,
 :root[data-theme="dark"] textarea,
 :root[data-theme="dark"] .modern-input,
 :root[data-theme="dark"] .modern-select {
-    background: rgba(18, 40, 68, 0.72) !important;
-    color: #f8fafc !important;
-    border-color: rgba(147, 197, 253, 0.28) !important;
+    background: var(--zc-inner) !important;
+    color: var(--zc-ink) !important;
+    border-color: var(--zc-line) !important;
 }
 :root[data-theme="dark"] .modal-box,
 :root[data-theme="dark"] .modal-card,
 :root[data-theme="dark"] .compare-modal,
 :root[data-theme="dark"] .report-modal {
-    background: #142c4c !important;
-    border-color: rgba(147, 197, 253, 0.28) !important;
-    color: #f8fafc !important;
+    background: var(--zc-surface) !important;
+    border-color: var(--zc-rim) !important;
+    color: var(--zc-ink) !important;
 }
 .assistant-input {
     padding: 10px 12px 12px;
