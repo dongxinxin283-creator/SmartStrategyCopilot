@@ -6754,3 +6754,373 @@ body:not(.landing-mode) #landingView {
         grid-template-columns: minmax(0, 1fr) !important;
     }
 }
+
+/* ==============================================================
+   Theme Toggle Button & Luminous Twilight Slate Dark Mode
+   (柔和暮色岩灰蓝，不发黑、无白块残留、全站高对比统一)
+   ============================================================== */
+:root {
+    --zc-ink: #0f172a;
+    --zc-muted: #475569;
+    --zc-line: rgba(15, 23, 42, 0.10);
+    --zc-rim: rgba(255, 255, 255, 0.84);
+    --zc-edge-light: rgba(255, 255, 255, 0.94);
+    --zc-edge-shade: rgba(15, 23, 42, 0.05);
+    --zc-gloss: rgba(255, 255, 255, 0.45);
+    --zc-frame: rgba(246, 250, 255, 0.68);
+    --zc-rail: rgba(255, 255, 255, 0.78);
+    --zc-card: rgba(255, 255, 255, 0.82);
+    --zc-card-light: rgba(255, 255, 255, 0.45);
+    --zc-raised: rgba(255, 255, 255, 0.94);
+    --zc-inner: rgba(241, 245, 249, 0.72);
+    --zc-surface: #f1f5f9;
+    --zc-primary: #0f172a;
+    --zc-primary-ink: #f8fafc;
+    --zc-teal: #0f766e;
+    --zc-coral: #be123c;
+    --zc-shadow: 15 23 42;
+}
+
+.theme-toggle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--zc-line);
+    background: var(--zc-inner);
+    color: var(--zc-ink);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.16s ease, transform 0.16s ease;
+    flex-shrink: 0;
+}
+.theme-toggle-btn:hover {
+    background: var(--zc-raised);
+    transform: translateY(-1px);
+}
+.theme-toggle-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+:root[data-theme="dark"] {
+    --zc-ink: #f1f5f9;
+    --zc-muted: #cbd5e1;
+    --zc-line: rgba(203, 213, 225, 0.18);
+    --zc-rim: rgba(226, 232, 240, 0.24);
+    --zc-edge-light: rgba(255, 255, 255, 0.14);
+    --zc-edge-shade: rgba(15, 23, 42, 0.28);
+    --zc-gloss: rgba(255, 255, 255, 0.08);
+    --zc-frame: rgba(45, 58, 78, 0.72);
+    --zc-rail: rgba(48, 62, 84, 0.76);
+    --zc-card: rgba(54, 69, 93, 0.70);
+    --zc-card-light: rgba(255, 255, 255, 0.06);
+    --zc-raised: rgba(71, 88, 116, 0.88);
+    --zc-inner: rgba(61, 77, 102, 0.72);
+    --zc-surface: #2d3a4e;
+    --zc-primary: #eef4fb;
+    --zc-primary-ink: #1e293b;
+    --zc-teal: #5eead4;
+    --zc-coral: #fda4af;
+    --zc-shadow: 15 23 42;
+
+    --navy-deep: #f1f5f9;
+    --ink-black: #f8fafc;
+    --text-primary: #f1f5f9;
+    --text-secondary: #e2e8f0;
+    --text-muted: #cbd5e1;
+    --text-dim: #94a3b8;
+    --canvas-bg: #263143;
+    --surface-card: var(--zc-card);
+    --surface-light: var(--zc-inner);
+    --surface-hover: var(--zc-raised);
+    --card-border: var(--zc-rim);
+    --card-border-subtle: var(--zc-line);
+    --badge-blue-bg: rgba(96, 165, 250, 0.20);
+    --badge-blue-text: #dbeafe;
+    --badge-blue-border: rgba(147, 197, 253, 0.34);
+    --badge-green-bg: rgba(45, 212, 191, 0.20);
+    --badge-green-text: #ccfbf1;
+    --badge-green-border: rgba(94, 234, 212, 0.34);
+    --badge-red-bg: rgba(251, 113, 133, 0.20);
+    --badge-red-text: #ffe4e6;
+    --badge-red-border: rgba(253, 164, 175, 0.34);
+    color-scheme: dark;
+}
+
+:root[data-theme="dark"] .agent-shell,
+:root[data-theme="dark"] #landingView {
+    background:
+        radial-gradient(920px 480px at 14% 10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(800px 440px at 86% 16%, rgba(45, 212, 191, 0.14), transparent 58%),
+        linear-gradient(155deg, #243042 0%, #2b384d 54%, #33425a 100%) !important;
+    color: var(--zc-ink);
+}
+:root[data-theme="dark"] .agent-shell::before,
+:root[data-theme="dark"] #landingView::before {
+    background-image:
+        linear-gradient(rgba(226, 232, 240, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 232, 240, 0.05) 1px, transparent 1px);
+}
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .nav-rail,
+:root[data-theme="dark"] .assistant-pane,
+:root[data-theme="dark"] #landingView .l-hero,
+:root[data-theme="dark"] #landingView .l-footer {
+    background: linear-gradient(155deg, var(--zc-gloss), transparent 28% 74%, var(--zc-gloss)), var(--zc-rail) !important;
+    border-color: var(--zc-rim) !important;
+    box-shadow:
+        inset 1px 1px 1px var(--zc-edge-light),
+        inset -1px -1px 1px var(--zc-edge-shade),
+        0 14px 36px rgb(var(--zc-shadow) / 22%) !important;
+    color: var(--zc-ink);
+}
+:root[data-theme="dark"] .bento-card,
+:root[data-theme="dark"] .route-banner,
+:root[data-theme="dark"] #landingView .l-feature,
+:root[data-theme="dark"] #landingView .l-problem,
+:root[data-theme="dark"] #landingView .l-metric,
+:root[data-theme="dark"] .tuner-card,
+:root[data-theme="dark"] .leaf-row,
+:root[data-theme="dark"] .scheme-card,
+:root[data-theme="dark"] .faq-module,
+:root[data-theme="dark"] .report-preview-box,
+:root[data-theme="dark"] .report-detail-body,
+:root[data-theme="dark"] .tuner-info-box,
+:root[data-theme="dark"] .goal-method-details,
+:root[data-theme="dark"] .goal-framework,
+:root[data-theme="dark"] .tree-step-panel,
+:root[data-theme="dark"] .empty-state,
+:root[data-theme="dark"] .ds-explore-pane,
+:root[data-theme="dark"] .dataset-info-bar,
+:root[data-theme="dark"] .saved-report-item,
+:root[data-theme="dark"] .ai-config-card {
+    background: linear-gradient(144deg, var(--zc-card-light), transparent 66%), var(--zc-card) !important;
+    border-color: var(--zc-rim) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] #landingView .l-nav,
+:root[data-theme="dark"] #landingView .l-hero-stats,
+:root[data-theme="dark"] .profile-kpi-grid,
+:root[data-theme="dark"] .ds-explore-tabs,
+:root[data-theme="dark"] .assistant-toolbar .agent-modules-grid {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-rim) !important;
+}
+:root[data-theme="dark"] #landingView .l-stat:not(:first-child),
+:root[data-theme="dark"] .profile-kpi-card:not(:first-child),
+:root[data-theme="dark"] .dist-chart-card {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-rim) !important;
+}
+:root[data-theme="dark"] .main-pane h1,
+:root[data-theme="dark"] .main-pane h2,
+:root[data-theme="dark"] .main-pane h3,
+:root[data-theme="dark"] .main-pane h4,
+:root[data-theme="dark"] .main-pane label,
+:root[data-theme="dark"] .main-pane th,
+:root[data-theme="dark"] .main-pane strong,
+:root[data-theme="dark"] .main-pane b,
+:root[data-theme="dark"] #landingView .l-brand,
+:root[data-theme="dark"] #landingView .l-hero h1,
+:root[data-theme="dark"] #landingView .l-footer h2,
+:root[data-theme="dark"] #landingView .l-stat b,
+:root[data-theme="dark"] #landingView .l-domain-name,
+:root[data-theme="dark"] .brand-title-wrap h1,
+:root[data-theme="dark"] .bento-card h3,
+:root[data-theme="dark"] .assistant-title-left h3,
+:root[data-theme="dark"] .profile-kpi-val,
+:root[data-theme="dark"] .l-p-pain b,
+:root[data-theme="dark"] .l-p-fix b,
+:root[data-theme="dark"] .l-feature h3,
+:root[data-theme="dark"] .l-metric .l-lab {
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .main-pane p,
+:root[data-theme="dark"] .main-pane span:not([class*="pill-badge"]):not([class*="badge"]):not([style*="color"]),
+:root[data-theme="dark"] #landingView .l-hero-sub,
+:root[data-theme="dark"] #landingView .l-footer p,
+:root[data-theme="dark"] #landingView .l-stat span,
+:root[data-theme="dark"] .card-sub,
+:root[data-theme="dark"] .profile-kpi-label,
+:root[data-theme="dark"] .faq-module p {
+    color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] #landingView .l-hero h1 .l-accent1,
+:root[data-theme="dark"] #landingView .l-hero h1 .l-accent2,
+:root[data-theme="dark"] #landingView .l-hero h1 .l-accent3 {
+    background: linear-gradient(90deg, #bae6fd, #5eead4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+:root[data-theme="dark"] #landingView .l-hero-badge {
+    background: rgba(94, 234, 212, 0.16);
+    border-color: rgba(94, 234, 212, 0.34);
+    color: var(--zc-teal);
+}
+:root[data-theme="dark"] #landingView .l-nav-enter,
+:root[data-theme="dark"] #landingView .l-domain-capsule,
+:root[data-theme="dark"] .aux-action-btn,
+:root[data-theme="dark"] .reset-btn,
+:root[data-theme="dark"] .ai-settings-btn,
+:root[data-theme="dark"] .ai-assist-btn,
+:root[data-theme="dark"] .cloud-status-pill,
+:root[data-theme="dark"] .ds-domain-chip,
+:root[data-theme="dark"] .ds-explore-tab,
+:root[data-theme="dark"] .tree-step-pill,
+:root[data-theme="dark"] .quick-action-pill:not(.quick-action-primary),
+:root[data-theme="dark"] .ai-starter-chip {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] #landingView .l-nav-enter:hover,
+:root[data-theme="dark"] #landingView .l-domain-capsule:hover,
+:root[data-theme="dark"] .aux-action-btn:hover,
+:root[data-theme="dark"] .reset-btn:hover,
+:root[data-theme="dark"] .ai-settings-btn:hover,
+:root[data-theme="dark"] .ai-assist-btn:hover,
+:root[data-theme="dark"] .ds-domain-chip:hover,
+:root[data-theme="dark"] .ds-explore-tab:hover,
+:root[data-theme="dark"] .quick-action-pill:not(.quick-action-primary):hover,
+:root[data-theme="dark"] .ai-starter-chip:hover {
+    background: var(--zc-raised) !important;
+}
+:root[data-theme="dark"] #landingView .l-btn-primary,
+:root[data-theme="dark"] .ai-copilot-btn,
+:root[data-theme="dark"] .ai-send-btn,
+:root[data-theme="dark"] .quick-action-primary,
+:root[data-theme="dark"] .nav-link.active,
+:root[data-theme="dark"] .ds-domain-chip.active,
+:root[data-theme="dark"] .ds-explore-tab.active,
+:root[data-theme="dark"] .tree-step-pill.active,
+:root[data-theme="dark"] .assistant-toolbar .agent-module-btn.active {
+    background: var(--zc-primary) !important;
+    color: var(--zc-primary-ink) !important;
+    border-color: transparent !important;
+}
+:root[data-theme="dark"] .nav-link.active .nav-dot {
+    background: #0f766e !important;
+}
+:root[data-theme="dark"] .topbar-ai-pill {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .topbar-ai-input {
+    color: var(--zc-ink);
+}
+:root[data-theme="dark"] .topbar-ai-run {
+    background: var(--zc-primary) !important;
+    color: var(--zc-primary-ink) !important;
+}
+:root[data-theme="dark"] .nav-link {
+    color: var(--zc-muted);
+}
+:root[data-theme="dark"] .nav-link:hover {
+    background: var(--zc-inner) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .assistant-head,
+:root[data-theme="dark"] .assistant-toolbar,
+:root[data-theme="dark"] .assistant-input {
+    background: transparent !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .assistant-toolbar .agent-module-btn {
+    color: var(--zc-muted);
+}
+:root[data-theme="dark"] .assistant-model-row {
+    background: var(--zc-inner);
+    border-color: var(--zc-line);
+}
+:root[data-theme="dark"] .assistant-model-action,
+:root[data-theme="dark"] .ai-tool-trace summary,
+:root[data-theme="dark"] .ai-welcome-title,
+:root[data-theme="dark"] .l-metric .l-num {
+    color: var(--zc-teal) !important;
+}
+:root[data-theme="dark"] .assistant-composer,
+:root[data-theme="dark"] .ai-msg-bot,
+:root[data-theme="dark"] .ai-tool-trace,
+:root[data-theme="dark"] .ai-trace-step,
+:root[data-theme="dark"] .agent-skills-popover,
+:root[data-theme="dark"] .agent-skill-item {
+    background: var(--zc-card) !important;
+    border-color: var(--zc-rim) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .ai-msg-user {
+    background: var(--zc-primary) !important;
+    color: var(--zc-primary-ink) !important;
+}
+:root[data-theme="dark"] .ai-welcome-desc,
+:root[data-theme="dark"] .ai-welcome-list,
+:root[data-theme="dark"] .ai-trace-meta,
+:root[data-theme="dark"] .ai-trace-res {
+    color: var(--zc-muted) !important;
+}
+:root[data-theme="dark"] .studio-table-wrap,
+:root[data-theme="dark"] .md-table {
+    background: var(--zc-inner) !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .studio-table th,
+:root[data-theme="dark"] .md-table th {
+    background: var(--zc-rail) !important;
+    color: var(--zc-ink) !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .studio-table td,
+:root[data-theme="dark"] .md-table td {
+    color: var(--zc-ink) !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .studio-table tbody tr:hover td {
+    background: var(--zc-raised);
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .modern-input,
+:root[data-theme="dark"] .modern-select {
+    background: var(--zc-inner) !important;
+    color: var(--zc-ink) !important;
+    border-color: var(--zc-line) !important;
+}
+:root[data-theme="dark"] .modal-box,
+:root[data-theme="dark"] .modal-card,
+:root[data-theme="dark"] .compare-modal,
+:root[data-theme="dark"] .report-modal {
+    background: var(--zc-surface) !important;
+    border-color: var(--zc-rim) !important;
+    color: var(--zc-ink) !important;
+}
+:root[data-theme="dark"] .pill-badge-blue {
+    background: var(--badge-blue-bg) !important;
+    color: var(--badge-blue-text) !important;
+    border: 1px solid var(--badge-blue-border) !important;
+}
+:root[data-theme="dark"] .pill-badge-green {
+    background: var(--badge-green-bg) !important;
+    color: var(--badge-green-text) !important;
+    border: 1px solid var(--badge-green-border) !important;
+}
+:root[data-theme="dark"] .pill-badge-red {
+    background: var(--badge-red-bg) !important;
+    color: var(--badge-red-text) !important;
+    border: 1px solid var(--badge-red-border) !important;
+}
+/* 兜底覆盖内联写死的白色/浅灰背景块，确保 Dark 模式无白块残留 */
+:root[data-theme="dark"] [style*="background:#fff"],
+:root[data-theme="dark"] [style*="background: #fff"],
+:root[data-theme="dark"] [style*="background:#ffffff"],
+:root[data-theme="dark"] [style*="background: #ffffff"],
+:root[data-theme="dark"] [style*="background:#f8fafc"],
+:root[data-theme="dark"] [style*="background: #f8fafc"],
+:root[data-theme="dark"] [style*="background:#f8f9fa"],
+:root[data-theme="dark"] [style*="background: #f8f9fa"] {
+    background: var(--zc-inner) !important;
+    color: var(--zc-ink) !important;
+    border-color: var(--zc-line) !important;
+}

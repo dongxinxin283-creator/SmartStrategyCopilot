@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>智策 Copilot · 企业经营因果推演中枢</title>
     <meta name="description" content="智策 Copilot · 企业经营因果推演中枢，集数据集管理、北极星指标体系设计（经营罗盘/公式/拟合）与经营测算于一体。">
-    <link rel="stylesheet" href="css/style.css?v=20261231e">
+    <link rel="stylesheet" href="css/style.css?v=20261231f">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="lib/echarts.min.js"></script>
     <script src="lib/xlsx.full.min.js"></script>
@@ -23,7 +23,12 @@
             <div class="l-hero-bg"></div>
             <nav class="l-nav">
                 <div class="l-brand"><span class="l-logo">智</span>智策 Copilot</div>
-                <button class="l-nav-enter" id="lIntroToggle" type="button">平台简介</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="theme-toggle-btn" id="landingThemeToggleBtn" type="button" title="切换深色 / 浅色模式" aria-label="切换深色或浅色模式">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </button>
+                    <button class="l-nav-enter" id="lIntroToggle" type="button">平台简介</button>
+                </div>
             </nav>
             <div class="l-hero-inner">
                 <div class="l-hero-badge">企业经营 · 多智能体决策中枢</div>
@@ -142,6 +147,9 @@
                 <button type="button" class="topbar-ai-run" id="topbarAiQuickBtn" title="发送指令或启动多智能体">↗</button>
             </div>
             <div class="topbar-actions">
+                <button class="theme-toggle-btn" id="themeToggleBtn" type="button" title="切换深色 / 浅色模式" aria-label="切换深色或浅色模式">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
                 <span class="cloud-status-pill" id="cloudStatusPill" title="数据存储方式：本地浏览器 / 服务器数据库">本地模式</span>
                 <button class="ai-assist-btn" id="toggleAiBtn" title="展开 / 收起智能助手">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1805,12 +1813,12 @@
 
     <script src="js/engine.js?v=20261230a"></script>
     <script src="js/agent/knowledge.js?v=20261230a"></script>
-    <script src="js/agent/llmClient.js?v=20261231e"></script>
-    <script src="js/aiAgent.js?v=20261231e"></script>
+    <script src="js/agent/llmClient.js?v=20261231f"></script>
+    <script src="js/aiAgent.js?v=20261231f"></script>
     <script src="js/dupontCase.js?v=20261230a"></script>
     <script src="js/cases.js?v=20261230s"></script>
     <script src="js/routeCases.js?v=20261230h"></script>
-    <script src="js/app.js?v=20261231e"></script>
+    <script src="js/app.js?v=20261231f"></script>
 </body>
 
 </html>
